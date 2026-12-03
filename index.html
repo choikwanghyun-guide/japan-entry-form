@@ -974,6 +974,7 @@ function detectColumns(rowCells) {
 function parsePassengers(wb) {
   passengers = [];
   let found = false;
+  let _ymdAmbiguousUnresolved = false;  // 생년월일 월/일 순서를 판단 못 한 사람이 있는지
   let __hdr = null;
   // 데이터 문제로 제외된 행 목록 (가이드 알림용)
   skippedPassengers = [];
@@ -1089,6 +1090,16 @@ function parsePassengers(wb) {
       if (_mult > 0 && _sing === 0) { colMap.fullName = colMap.firstName; delete colMap.firstName; }
     }
     __hdr = { sheet: sheetName, header: rows[headerRow].map(function(c){ return String(c==null?'':c).trim(); }), colMap: colMap };
+    // 생년월일이 '05/03/1980'처럼 연도 뒤 형식일 때, 같은 시트의 다른 사람(13↑)으로 월/일 순서 판단
+    let _ymdOrder = null;
+    if (colMap.birth !== undefined) {
+      const _blist = [];
+      for (let _r = headerRow + 1; _r < rows.length; _r++) {
+        const _bv = String((rows[_r] || [])[colMap.birth] || '').trim();
+        if (_bv) _blist.push(_bv);
+      }
+      _ymdOrder = detectYmdOrder(_blist);
+    }
     for (let i = headerRow + 1; i < rows.length; i++) {
       const row = rows[i];
       if (!row || row.every(c => !c)) continue;
@@ -1180,7 +1191,18 @@ function parsePassengers(wb) {
       if (expiryInPassport && !expiryRaw) expiryRaw = expiryInPassport[1];
       passport = passport.replace(/\s*\(.*?\)/, '').trim();
 
-      const birth = parseBirth(birthRaw);
+      let birth = parseBirth(birthRaw, _ymdOrder);
+      const _wasAmbiguous = !!birth.ambiguous;  // 월/일 순서 판단 불가
+      // 생년월일 칸 값이 안 읽히면 주민번호 칸으로 대체 (주민번호 앞 6자리=생년월일)
+      // 생년월일이 정상 파싱된 명단엔 영향 없음(실패했을 때만 동작)
+      if ((!birth.year || !birth.month || !birth.day) && colMap.ssn !== undefined && colMap.ssn !== colMap.birth) {
+        const _ssnRaw = String(row[colMap.ssn] || '').trim();
+        if (_ssnRaw) {
+          const _b2 = parseBirth(_ssnRaw);
+          if (_b2.year && _b2.month && _b2.day) { birth = _b2; if (!birthRaw) birthRaw = _ssnRaw; }
+        }
+      }
+      if (_wasAmbiguous && !birth.year) _ymdAmbiguousUnresolved = true;  // 주민번호로도 못 채움
       const genderNorm = normalizeGender(gender) === '?' || !gender
         ? inferGenderFromBirthRaw(birthRaw)
         : normalizeGender(gender);
@@ -1225,8 +1247,11 @@ function parsePassengers(wb) {
     if (_miss.length) headerHelpMsg = _miss.join(String.fromCharCode(10));
   }
   renderPreview();
+  if (_ymdAmbiguousUnresolved) {
+    showAlert('uploadAlert', 'warning', '⚠️ 생년월일 순서(월·일)를 판단할 수 없어 일부 생년월일을 등록하지 못했어요.\n\n이 명단은 날짜가 05/03/1980처럼 연도가 뒤에 있고, 모든 사람의 월·일이 12 이하라 어느 쪽이 월인지 일인지 알 수 없어요.\n\n👉 해결: 생년월일을 1980-05-03 (연도-월-일) 형식으로 바꿔서 다시 올려주세요.');
+  }
   try { if (typeof window !== 'undefined' && typeof window.__autoReport === 'function') window.__autoReport({ info: __hdr, count: passengers.length }); } catch(e) {}
-  
+
 }
 
 // ── 이름 파싱 ──
@@ -1413,7 +1438,23 @@ function excelSerialToDate(serial) {
 }
 
 // ── 생년월일 파싱 ──
-function parseBirth(raw) {
+// 연도가 뒤에 오는 애매한 날짜(05/03/1980)의 월/일 순서를, 같은 시트 내 13 이상인 날짜로 판단
+// 반환: 'DMY'(일/월) | 'MDY'(월/일) | null(판단 불가 또는 상충)
+function detectYmdOrder(rawList) {
+  let dmy = 0, mdy = 0;
+  (rawList || []).forEach(function (raw) {
+    const m = String(raw == null ? '' : raw).trim().match(/^(\d{1,2})[.\-\/ ]+(\d{1,2})[.\-\/ ]+(\d{4})$/);
+    if (!m) return;
+    const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+    if (a > 12 && b <= 12) dmy++;        // 앞 숫자가 13↑ → 일이 앞 (DMY)
+    else if (b > 12 && a <= 12) mdy++;   // 뒤 숫자가 13↑ → 월이 앞 (MDY)
+  });
+  if (dmy > 0 && mdy === 0) return 'DMY';
+  if (mdy > 0 && dmy === 0) return 'MDY';
+  return null;
+}
+
+function parseBirth(raw, ymdOrder) {
   if (!raw) return { year: '', month: '', day: '' };
 
   // 엑셀 시리얼 숫자 (예: 46986)
@@ -1463,6 +1504,34 @@ function parseBirth(raw) {
     const _mo = parseInt(_ymd[2], 10), _dy = parseInt(_ymd[3], 10);
     if (_mo >= 1 && _mo <= 12 && _dy >= 1 && _dy <= 31)
       return { year: _ymd[1], month: String(_mo).padStart(2, '0'), day: String(_dy).padStart(2, '0') };
+  }
+
+  // 연도가 2자리로 앞에 온 형식 (예: 80.5.3, 92-11-30): 첫 토큰이 13 이상이면 연도로 확정(월/일 안 헷갈림)
+  const _yf2 = raw.match(/^(\d{2})[.\-\/ ]+(\d{1,2})[.\-\/ ]+(\d{1,2})$/);
+  if (_yf2 && parseInt(_yf2[1], 10) > 12) {
+    const _mo = parseInt(_yf2[2], 10), _dy = parseInt(_yf2[3], 10);
+    if (_mo >= 1 && _mo <= 12 && _dy >= 1 && _dy <= 31) {
+      const _yy = parseInt(_yf2[1], 10);
+      return { year: (_yy < 30 ? '20' : '19') + _yf2[1], month: String(_mo).padStart(2, '0'), day: String(_dy).padStart(2, '0') };
+    }
+  }
+
+  // 연도가 뒤에 온 형식 (예: 05/03/1980): 월/일 순서가 애매할 수 있음
+  const _yl = raw.match(/^(\d{1,2})[.\-\/ ]+(\d{1,2})[.\-\/ ]+(\d{4})$/);
+  if (_yl) {
+    const _a = parseInt(_yl[1], 10), _b = parseInt(_yl[2], 10), _yr = _yl[3];
+    let _mo, _dy;
+    if (_a > 12 && _b <= 12) { _dy = _a; _mo = _b; }        // 앞 숫자가 13↑ → 일/월
+    else if (_b > 12 && _a <= 12) { _mo = _a; _dy = _b; }   // 뒤 숫자가 13↑ → 월/일
+    else if (_a <= 12 && _b <= 12) {                         // 둘 다 12↓ → 시트에서 정한 순서 필요
+      if (ymdOrder === 'DMY') { _dy = _a; _mo = _b; }
+      else if (ymdOrder === 'MDY') { _mo = _a; _dy = _b; }
+      else return { year: '', month: '', day: '', ambiguous: true };  // 순서 판단 불가
+    } else {
+      return { year: '', month: '', day: '' };               // 둘 다 13↑ = 이상값
+    }
+    if (_mo >= 1 && _mo <= 12 && _dy >= 1 && _dy <= 31)
+      return { year: _yr, month: String(_mo).padStart(2, '0'), day: String(_dy).padStart(2, '0') };
   }
 
   const digits = raw.replace(/[^0-9]/g, '');
@@ -2613,7 +2682,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1120_2331</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1203_2104</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
