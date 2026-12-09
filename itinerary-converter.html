@@ -924,8 +924,8 @@
       <div id="syncUserMeta" style="font-size:12px; color:var(--text2);">user@gmail.com</div>
       <div id="lastSyncTime" style="font-size:11px; color:var(--text3); margin-top:2px;"></div>
     </div>
-    <button id="btnSyncUpload" class="sync-btn-action sync-up" onclick="syncToCloud()" style="display:none;">☁ 구글 드라이브 동기화</button>
-    <button id="btnSyncDownload" class="sync-btn-action sync-down" onclick="syncFromCloud(false)" style="display:none;">🔄 불러오기</button>
+    <button id="btnSyncUpload" class="sync-btn-action sync-up" onclick="syncToCloud()" style="display:none;">구글 드라이브 동기화</button>
+    <button id="btnSyncDownload" class="sync-btn-action sync-down" onclick="syncFromCloud(false)" style="display:none;">불러오기</button>
     <button id="btnLogout" class="sync-btn-logout" onclick="handleLogout()" style="display:none;">로그아웃</button>
   </div>
   <div id="syncStatus" class="sync-status-msg"></div>
@@ -935,7 +935,7 @@
 <div class="card" id="archiveCard">
   <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
     <div style="display:flex; align-items:center; gap:10px;">
-      <span style="font-size:18px;">🗂️</span>
+      <span style="font-size:18px;"></span>
       <span style="font-weight:700; font-size:16px;">저장된 일정표</span>
       <span class="archive-count" id="archiveCount">0</span>
       <span class="search-result-count" id="searchResultCount" style="display:none;"></span>
@@ -985,10 +985,10 @@
     <button type="button" class="new-itin-btn" onclick="newBlankItinerary()">＋ 새로 만들기</button>
   </div>
 
-  <p class="imp-desc" style="background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.3);border-radius: 4px;padding:10px 12px;">🔗 <b>하나투어·참좋은여행 링크</b>는 <b>클로드 채팅</b>에 붙여넣으면 JSON으로 변환해 드려요.</p>
+  <p class="imp-desc" style="background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.3);border-radius: 4px;padding:10px 12px;"><b>하나투어·참좋은여행 링크</b>는 <b>클로드 채팅</b>에 붙여넣으면 JSON으로 변환해 드려요.</p>
 
   <div class="imp-saved">
-    <span>📂 내 컴퓨터에 저장한 파일 불러오기</span>
+    <span>내 컴퓨터에 저장한 파일 불러오기</span>
     <button onclick="document.getElementById('loadItineraryInput').click()">파일 불러오기</button>
     <input type="file" id="loadItineraryInput" accept=".itinerary,.json" style="display:none" onchange="loadItineraryFile(this)">
   </div>
@@ -996,17 +996,17 @@
   <div class="imp-step">1) 엑셀·워드 파일 불러오기</div>
   <div class="upload-zone" id="uploadZone">
     <input type="file" id="fileInput" accept=".xlsx,.xls,.pdf,.docx,.hwp,.jpg,.jpeg,.png,.gif,.webp" onchange="handleConfirmFile(this)">
-    📊 엑셀·워드 파일 선택 또는 드래그 해서 올려두기
+    엑셀·워드 파일 선택 또는 드래그 해서 올려두기
   </div>
   <div class="file-info" id="fileInfo">
-    <span>📎</span>
+    <span></span>
     <span class="file-info-name" id="fileName">-</span>
     <span class="file-info-size" id="fileSize">-</span>
   </div>
 
   <div class="imp-step">2) 이미지·한글·PDF는 AI로 변환</div>
   <p class="imp-sub">명령어 복사 → AI에 확정서와 함께 붙여넣기 → 받은 JSON을 3번 칸에</p>
-  <button type="button" class="imp-btn imp-copy" onclick="copyConvertPrompt(this)">📋 명령어(프롬프트) 복사</button>
+  <button type="button" class="imp-btn imp-copy" onclick="copyConvertPrompt(this)">명령어(프롬프트) 복사</button>
   <div class="imp-row">
     <a class="imp-btn imp-gpt" href="https://chatgpt.com/" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="margin-right:6px;flex-shrink:0;"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.1419.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>챗GPT ↗</a>
     <a class="imp-btn imp-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="margin-right:6px;flex-shrink:0;"><path d="M12 1.5c.3 5.85 4.65 10.2 10.5 10.5-5.85.3-10.2 4.65-10.5 10.5-.3-5.85-4.65-10.2-10.5-10.5C6.85 11.7 11.2 7.35 11.5 1.5z"/></svg>제미나이 ↗</a>
@@ -1017,7 +1017,7 @@
   <textarea id="jsonInput" class="imp-jsonbox" placeholder="JSON 여기에 붙여넣기" oninput="checkJsonInput(this)"></textarea>
   <button type="button" class="imp-fill" onclick="pasteJson()">채우기</button>
   <div style="display:flex;justify-content:flex-end;margin-top:6px;">
-    <button type="button" onclick="document.getElementById('jsonInput').value=''; document.getElementById('jsonAlert').innerHTML='';" style="background:transparent; color:var(--text2); border:none; font-size:12.5px; cursor:pointer; font-family:inherit;">🗑 지우기</button>
+    <button type="button" onclick="document.getElementById('jsonInput').value=''; document.getElementById('jsonAlert').innerHTML='';" style="background:transparent; color:var(--text2); border:none; font-size:12.5px; cursor:pointer; font-family:inherit;">지우기</button>
   </div>
   <div id="jsonAlert" style="margin-top:6px;"></div>
 
@@ -1031,7 +1031,7 @@
 
   <div class="info-grid">
     <div class="info-field">
-      <label>🗓 출발일</label>
+      <label>출발일</label>
       <div style="position:relative;">
         <input type="text" id="infoStartDate" placeholder="20250506 또는 2025-05-06" maxlength="10"
           oninput="formatStartDate(this)" onblur="normalizeStartDate(this)"
@@ -1041,7 +1041,7 @@
                  font-size:16px; cursor:pointer; opacity:0.6; user-select:none;
                  transition:opacity 0.15s;"
           onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.6"
-          title="달력으로 선택">📅</span>
+          title="달력으로 선택"></span>
         <input type="date" id="infoStartDatePicker"
           onchange="document.getElementById('infoStartDate').value=this.value; renderPreview(); if(typeof syncWeatherStartFromItinerary==='function') syncWeatherStartFromItinerary();"
           style="position:absolute; right:0; top:0; width:1px; height:1px;
@@ -1049,35 +1049,35 @@
       </div>
     </div>
     <div class="info-field">
-      <label>🔢 박수</label>
+      <label>박수</label>
       <input type="number" id="infoNights" min="1" max="14" placeholder="예: 3">
     </div>
     <div class="info-field">
-      <label>🛫 출발 항공편</label>
+      <label>출발 항공편</label>
       <input type="text" id="infoDepartureFlight" placeholder="예: BX134">
     </div>
     <div class="info-field">
-      <label>🛬 귀국 항공편</label>
+      <label>귀국 항공편</label>
       <input type="text" id="infoReturnFlight" placeholder="예: BX133">
     </div>
     <div class="info-field">
-      <label>🚌 차량</label>
+      <label>차량</label>
       <input type="text" id="infoTransport" placeholder="예: 전용버스 45인승">
     </div>
     <div class="info-field">
-      <label>👥 인원</label>
+      <label>인원</label>
       <input type="text" id="infoPax" placeholder="예: 15명 + 1TG">
     </div>
     <div class="info-field full">
-      <label>🏢 단체명 / 상품코드</label>
+      <label>단체명 / 상품코드</label>
       <input type="text" id="infoGroupName" placeholder="예: BJP411BXA (상품코드)">
     </div>
     <div class="info-field full">
-      <label>🏨 지역</label>
+      <label>지역</label>
       <input type="text" id="infoTitle" placeholder="예: 북해도">
     </div>
     <div class="info-field full">
-      <label>🪑 세키와리 (席割り) <span style="color:var(--text3);font-weight:400;font-size:10px;">— 테이블 좌석 배치 (예: 2*1, 4*2, 3*1)</span></label>
+      <label>세키와리 (席割り) <span style="color:var(--text3);font-weight:400;font-size:10px;">— 테이블 좌석 배치 (예: 2*1, 4*2, 3*1)</span></label>
       <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;" id="sekiwariContainer">
         <div class="sekiwari-tag-area" id="sekiwariTags" style="
           flex:1; min-height:38px; min-width:120px;
@@ -1121,25 +1121,25 @@
   <div style="font-size:14px; color:var(--text2); margin-bottom:14px;">검토가 끝나면 아래 버튼으로 저장하거나 출력하세요.</div>
   <div class="action-btn-row">
     <button class="action-btn act-save" onclick="saveAndSyncItinerary()">
-      <span class="act-icon">💾</span><span class="act-label">저장(드라이브)</span>
+      <span class="act-label">저장(드라이브)</span>
     </button>
     <button class="action-btn act-excel" onclick="downloadExcel()">
-      <span class="act-icon">📗</span><span class="act-label">엑셀</span>
+      <span class="act-label">엑셀</span>
     </button>
     <button class="action-btn act-print" onclick="printItinerary()">
-      <span class="act-icon">🖨️</span><span class="act-label">프린트</span>
+      <span class="act-label">프린트</span>
     </button>
     <button class="action-btn act-card" onclick="printCardItinerary()">
-      <span class="act-icon">🎨</span><span class="act-label">카드형</span>
+      <span class="act-label">카드형</span>
     </button>
     <button class="action-btn act-image" onclick="captureItinerary()">
-      <span class="act-icon">📸</span><span class="act-label">이미지</span>
+      <span class="act-label">이미지</span>
     </button>
   </div>
   <!-- 파일 저장/불러오기 (보조) -->
   <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
-    <button onclick="saveItineraryFile()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">💾 파일로 저장</button>
-    <button onclick="document.getElementById('loadItineraryInput').click()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">📂 파일 불러오기</button>
+    <button onclick="saveItineraryFile()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">파일로 저장</button>
+    <button onclick="document.getElementById('loadItineraryInput').click()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">파일 불러오기</button>
   </div>
 </div>
 
@@ -1149,13 +1149,13 @@
 
   <div class="weather-controls">
     <div class="weather-row">
-      <label class="weather-label">🏙️ 도시</label>
+      <label class="weather-label">도시</label>
       <input type="text" id="weatherCity" placeholder="예: Osaka / Fukuoka / Tsushima"
         oninput="onWeatherCityInput()" autocomplete="off">
       <span class="weather-hint">되도록 영어로 입력해 주세요~^^</span>
     </div>
     <div class="weather-row">
-      <label class="weather-label">📅 시작일</label>
+      <label class="weather-label">시작일</label>
       <div style="position:relative;">
         <input type="text" id="weatherStartDate" placeholder="20260524 또는 2026-05-24" maxlength="10"
           oninput="formatStartDate(this); onWeatherStartDateInput();"
@@ -1165,15 +1165,15 @@
           style="position:absolute; right:10px; top:50%; transform:translateY(-50%);
                  font-size:14px; cursor:pointer; opacity:0.6; user-select:none;"
           onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.6"
-          title="달력으로 선택">📅</span>
+          title="달력으로 선택"></span>
         <input type="date" id="weatherStartDatePicker"
           onchange="document.getElementById('weatherStartDate').value=this.value; onWeatherStartDateInput();"
           style="position:absolute; right:0; top:0; width:1px; height:1px; opacity:0; pointer-events:none; border:none; padding:0;">
       </div>
-      <label class="weather-label" style="margin-left:14px;">📆 일수</label>
+      <label class="weather-label" style="margin-left:14px;">일수</label>
       <input type="number" id="weatherDays" min="1" max="16" value="5" style="width:70px;">
       <button class="btn" id="weatherFetchBtn" onclick="fetchWeather()" style="margin-left:auto;">
-        🔍 조회
+        조회
       </button>
     </div>
   </div>
@@ -1182,7 +1182,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1209_2147</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1209_2154</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -1209,7 +1209,7 @@ let searchQuery = '';
 
 // ── 보관함 로컬 자동백업 ──
 // 저장할 때마다 브라우저(localStorage)에도 기록 → 동기화 전에 새로고침해도 저장분이 사라지지 않음
-// ⚠️ 백업은 로그인한 구글 계정에 묶여 저장된다.
+//  백업은 로그인한 구글 계정에 묶여 저장된다.
 //    ① 로그인 전에는 불러오지 않음 → 남의 PC·공용 PC에서 목록이 노출되지 않음
 //    ② 저장된 계정과 지금 로그인한 계정이 다르면 복원하지 않음 → 가이드끼리 데이터가 섞이지 않음
 const LOCAL_ARCHIVE_KEY = 'itineraryArchiveLocal_v1';
@@ -1477,7 +1477,7 @@ async function syncToCloud() {
       showSyncStatus(`동기화 실패: ${msg}`, 'error');
     }
   } finally {
-    btn.disabled = false; btn.textContent = '☁ 구글 드라이브 동기화';
+    btn.disabled = false; btn.textContent = '구글 드라이브 동기화';
   }
 }
 
@@ -1512,7 +1512,7 @@ async function syncFromCloud(silent) {
       renderArchive();
       updateLastSyncDisplay();
       setSyncStatus('connected');
-      const extra = hasUnsavedChanges ? ' (이 기기에만 있는 변경분이 있어요 — "☁ 동기화"를 눌러 올려주세요)' : '';
+      const extra = hasUnsavedChanges ? ' (이 기기에만 있는 변경분이 있어요 — "동기화"를 눌러 올려주세요)' : '';
       if (!silent) showSyncStatus(`✓ 구글 드라이브에서 ${archiveData.length}개 일정표를 불러왔어요!${extra}`, 'success');
       else showSyncStatus(`✓ ${googleUser.name}님 환영합니다! ${archiveData.length}개 일정표를 불러왔어요.${extra}`, 'success');
     } else {
@@ -1523,7 +1523,7 @@ async function syncFromCloud(silent) {
     setSyncStatus('connected');
     showSyncStatus(`불러오기 실패: ${err.message}`, 'error');
   } finally {
-    btn.disabled = false; btn.textContent = '🔄 불러오기';
+    btn.disabled = false; btn.textContent = '불러오기';
   }
 }
 
@@ -1640,7 +1640,7 @@ function saveItineraryToArchive(silent) {
   updateLastSyncDisplay();
   renderArchive();
   if (!silent) {
-    showSyncStatus(`✓ "${displayTitle}" 보관함에 저장됐어요. "☁ 동기화"를 누르면 다른 기기에서도 볼 수 있어요!`, 'success');
+    showSyncStatus(`✓ "${displayTitle}" 보관함에 저장됐어요. "동기화"를 누르면 다른 기기에서도 볼 수 있어요!`, 'success');
   }
   return true;
 }
@@ -1650,7 +1650,7 @@ async function saveAndSyncItinerary() {
   if (!parsedData) { showSyncStatus('저장할 일정표가 없어요. 먼저 확정서를 변환해주세요.', 'error'); return; }
   if (!googleUser) { alert('먼저 위에서 구글 로그인을 해주세요.'); return; }
   // 진행 중임을 바로 알림 (info 토스트는 showToast로 직접)
-  showToast('☁️ 구글 드라이브에 동기화 중...', 'info');
+  showToast(' 구글 드라이브에 동기화 중...', 'info');
   // 1) 보관함에 조용히 저장 (완료 토스트는 동기화 결과로 대체)
   const ok = saveItineraryToArchive(true);
   if (!ok) return;
@@ -1669,7 +1669,7 @@ async function captureItinerary() {
   const target = document.getElementById('itineraryPreview') || document.getElementById('infoCard');
   if (!target) { showSyncStatus('일정표 화면을 찾을 수 없어요.', 'error'); return; }
 
-  showSyncStatus('📸 이미지를 만드는 중...', 'success');
+  showSyncStatus('이미지를 만드는 중...', 'success');
   try {
     const canvas = await html2canvas(target, {
       backgroundColor: '#0d1117', scale: 2, logging: false, useCORS: true
@@ -1697,7 +1697,7 @@ function loadFromArchive(id) {
   parsedData = JSON.parse(JSON.stringify(item.data));
   applyParsedData();          // 내부에서 editingItineraryId=null 로 초기화됨
   editingItineraryId = id;    // 보관함 열기는 그 뒤에 이 항목 id로 지정 (재저장 시 이 항목만 갱신)
-  showSyncStatus(`📂 "${item.title}" 불러왔어요. 수정 후 다시 저장하면 업데이트됩니다.`, 'success');
+  showSyncStatus(`"${item.title}" 불러왔어요. 수정 후 다시 저장하면 업데이트됩니다.`, 'success');
   document.getElementById('infoCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -1715,7 +1715,7 @@ function renameItinerary(id) {
   saveArchiveLocal();
   updateLastSyncDisplay();
   renderArchive();
-  showSyncStatus(`✓ 이름을 "${title}"(으)로 바꿨어요. "☁ 구글 드라이브 동기화"를 누르면 다른 기기에도 반영돼요!`, 'success');
+  showSyncStatus(`✓ 이름을 "${title}"(으)로 바꿨어요. "구글 드라이브 동기화"를 누르면 다른 기기에도 반영돼요!`, 'success');
 }
 
 // ── 보관함 일정표 복사(복제) ──
@@ -1738,14 +1738,14 @@ function duplicateItinerary(id) {
   saveArchiveLocal();
   updateLastSyncDisplay();
   renderArchive();
-  showSyncStatus(`✓ "${title}" 복사본을 만들었어요. "☁ 구글 드라이브 동기화"를 누르면 다른 기기에서도 볼 수 있어요!`, 'success');
+  showSyncStatus(`✓ "${title}" 복사본을 만들었어요. "구글 드라이브 동기화"를 누르면 다른 기기에서도 볼 수 있어요!`, 'success');
 }
 
 // ── 보관함에서 삭제 ──
 function deleteFromArchive(id) {
   const item = archiveData.find(it => it.id === id);
   if (!item) return;
-  if (!confirm(`"${item.title}" 일정표를 보관함에서 삭제할까요?\n삭제 후 "☁ 구글 드라이브 동기화"를 눌러야 드라이브에서도 사라져요.`)) return;
+  if (!confirm(`"${item.title}" 일정표를 보관함에서 삭제할까요?\n삭제 후 "구글 드라이브 동기화"를 눌러야 드라이브에서도 사라져요.`)) return;
   archiveData = archiveData.filter(it => it.id !== id);
   deletedIds[id] = Date.now();
   if (editingItineraryId === id) editingItineraryId = null;
@@ -1805,7 +1805,7 @@ function renderArchive() {
   }
 
   if (filtered.length === 0) {
-    contentEl.innerHTML = '<div class="search-no-result">🔍 검색 결과가 없어요.</div>';
+    contentEl.innerHTML = '<div class="search-no-result">검색 결과가 없어요.</div>';
     return;
   }
 
@@ -1820,7 +1820,7 @@ function renderArchive() {
       <div class="archive-row" onclick="loadFromArchive('${item.id}')">
         <div class="archive-row-name">${escapeHtmlItin(item.title)}</div>
         ${metaStr ? `<div class="archive-row-meta">${metaStr}</div>` : ''}
-        <div class="archive-row-date">💾 ${dateStr}</div>
+        <div class="archive-row-date">${dateStr}</div>
         <button class="archive-row-rename" onclick="event.stopPropagation(); renameItinerary('${item.id}')" title="이름 바꾸기">수정</button>
         <button class="archive-row-copy" onclick="event.stopPropagation(); duplicateItinerary('${item.id}')" title="복사본 만들기">복사</button>
         <button class="archive-row-delete" onclick="event.stopPropagation(); deleteFromArchive('${item.id}')" title="삭제">삭제</button>
@@ -1852,12 +1852,12 @@ function handleConfirmFile(input) {
   } else if (['jpg','jpeg','png','gif','webp'].includes(ext)) {
     parseImageConfirm(file);
   } else {
-    showAlert('uploadAlert', 'error', '❌ 지원하지 않는 파일 형식이에요. xlsx, xls, docx, pdf, jpg, png를 사용해주세요.');
+    showAlert('uploadAlert', 'error', '지원하지 않는 파일 형식이에요. xlsx, xls, docx, pdf, jpg, png를 사용해주세요.');
   }
 }
 
 // ── 변환 프롬프트 복사 ──
-const CONVERT_PROMPT = `아래는 모두투어 여행상품 일정이야. 다음 JSON 스키마로만 변환해줘. 설명 없이 JSON만 출력해.
+const CONVERT_PROMPT = `아래는 여행사 확정서(여행상품 일정)야. 다음 JSON 스키마로만 변환해줘. 설명 없이 JSON만 출력해.
 
 스키마:
 {
@@ -1895,7 +1895,7 @@ const CONVERT_PROMPT = `아래는 모두투어 여행상품 일정이야. 다음
 function copyConvertPrompt(btn) {
   const original = btn.innerHTML;
   const done = () => {
-    btn.innerHTML = '✅ 복사됐어요! 챗GPT , 재미나이 , Claude 셋 중 하나에 붙여 넣어서 JSON 을 복사하세요.';
+    btn.innerHTML = '복사됐어요! 챗GPT , 재미나이 , Claude 셋 중 하나에 붙여 넣어서 JSON 을 복사하세요.';
     setTimeout(() => { btn.innerHTML = original; }, 2800);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1932,7 +1932,7 @@ function checkJsonInput(el) {
 function pasteJson() {
   const val = document.getElementById('jsonInput').value.trim();
   if (!val) {
-    showAlert('jsonAlert', 'error', '❌ JSON을 먼저 붙여넣어 주세요.');
+    showAlert('jsonAlert', 'error', 'JSON을 먼저 붙여넣어 주세요.');
     return;
   }
 
@@ -1942,13 +1942,13 @@ function pasteJson() {
     const clean = val.replace(/```json|```/g, '').trim();
     data = JSON.parse(clean);
   } catch(e) {
-    showAlert('jsonAlert', 'error', '❌ JSON 형식이 올바르지 않아요.\nClaude가 만들어준 내용을 그대로 붙여넣어 주세요.');
+    showAlert('jsonAlert', 'error', 'JSON 형식이 올바르지 않아요.\nClaude가 만들어준 내용을 그대로 붙여넣어 주세요.');
     return;
   }
 
   // days 배열 없으면 오류
   if (!data.days || !Array.isArray(data.days) || data.days.length === 0) {
-    showAlert('jsonAlert', 'error', '❌ 일정(days) 정보가 없어요. Claude에게 다시 요청해주세요.');
+    showAlert('jsonAlert', 'error', '일정(days) 정보가 없어요. Claude에게 다시 요청해주세요.');
     return;
   }
 
@@ -1956,7 +1956,7 @@ function pasteJson() {
   data.days = data.days.map(day => ({
     ...day,
     items: (day.items || []).map(item => {
-      let desc = (item.desc || '').replace(/^[🏨✈️🚌🗺️🍽️•]\s*/, '');
+      let desc = (item.desc || '').replace(/^[•]\s*/, '');
       const place = item.place || '';
       // 호텔은 이름이 place에만 있으면 화면(장소 칸)에 안 보이므로 desc 앞에 붙여줌
       if (item.type === 'hotel' && place && !desc.includes(place)) {
@@ -1987,7 +1987,7 @@ function pasteJson() {
   document.getElementById('fileInfo').style.display = 'flex';
 
   applyParsedData();
-  showAlert('jsonAlert', 'success', `✅ ${data.days.length}일 일정을 불러왔어요!`);
+  showAlert('jsonAlert', 'success', `${data.days.length}일 일정을 불러왔어요!`);
   document.getElementById('jsonInput').value = '';
 }
 
@@ -2000,7 +2000,7 @@ function formatSize(bytes) {
 
 // ── 알림 ──
 function showAlert(id, type, msg) {
-  const icons = { success:'✅', warning:'⚠️', error:'❌', info:'ℹ️' };
+  const icons = { success:'', warning:'', error:'', info:'' };
   const el = document.getElementById(id);
   if (!el) return;
   el.innerHTML = `<div class="alert alert-${type}"><span>${icons[type]}</span><div style="white-space:pre-line">${msg}</div></div>`;
@@ -2030,7 +2030,7 @@ function showFormatBadge(format) {
     'unknown':   '알 수 없는 형식',
   };
   el.style.display = 'block';
-  el.innerHTML = `<span class="format-badge">🔍 감지된 형식: ${names[format] || format}</span>`;
+  el.innerHTML = `<span class="format-badge">감지된 형식: ${names[format] || format}</span>`;
 }
 
 // ── 엑셀 확정서 파싱 ──
@@ -2066,7 +2066,7 @@ function parseExcelConfirm(file) {
     else if (format === 'hanasaku') data = parseHanasaku(rows);
     else if (format === 'etravel') data = parseEtravel(rows);
     else {
-      showAlert('uploadAlert', 'error', '❌ 지원하지 않는 엑셀 형식이에요.\n투어폰, KTA, TW, 하나사쿠/여행펀, 이트레블, 가이드 일정표 형식을 지원해요.');
+      showAlert('uploadAlert', 'error', '지원하지 않는 엑셀 형식이에요.\n투어폰, KTA, TW, 하나사쿠/여행펀, 이트레블, 가이드 일정표 형식을 지원해요.');
       return;
     }
 
@@ -2093,7 +2093,7 @@ function detectExcelFormat(rows) {
   // KTA: DATE, PLACE, TRANS, TIME 헤더
   if (/\bDATE\b.*\bPLACE\b.*\bTRANS\b/i.test(rows.slice(0,20).map(r=>r.join(' ')).join('\n'))) return 'kta';
 
-  // TW: ♥ 확정일정 or 날짜/장소/교통편/시각/일정
+  // TW: 확정일정 or 날짜/장소/교통편/시각/일정
   if (flat.includes('확 정 일 정') || flat.includes('확정일정')) return 'tw';
   if (/날짜.*장소.*교통편.*시각/i.test(flat)) return 'tw';
 
@@ -2221,7 +2221,7 @@ function parseTourPhone(rows) {
           time: col6 || '',
           transport: col3 || '',
           place: col1 || '',
-          desc: '🏨 ' + hotelName.split('\n')[0].trim(),
+          desc: '' + hotelName.split('\n')[0].trim(),
           meal: '',
           type: 'hotel'
         });
@@ -2436,8 +2436,8 @@ function parseEtravel(rows) {
 
     // 숙박(호텔) 줄: "숙박: ..." / "HOTEL : 도야 썬팔레스 T. 0142-..." → 호텔명만
     if (/^(숙박|HOTEL|호텔)\s*[:：]/i.test(desc)) {
-      const hotelName = desc.replace(/^(숙박|HOTEL|호텔)\s*[:：]\s*/i,'').split(/\sT\.|TEL|☎/)[0].trim();
-      currentDay.items.push({ time, transport: trans, place, desc: '🏨 ' + hotelName, meal, type: 'hotel' });
+      const hotelName = desc.replace(/^(숙박|HOTEL|호텔)\s*[:：]\s*/i,'').split(/\sT\.|TEL|/)[0].trim();
+      currentDay.items.push({ time, transport: trans, place, desc: '' + hotelName, meal, type: 'hotel' });
       continue;
     }
 
@@ -2546,7 +2546,7 @@ function parseKTA(rows) {
       if (currentDay && desc) {
         currentDay.items.push({
           time: '', transport: '', place: '',
-          desc: '🏨 ' + desc.split('\n')[0].trim(),
+          desc: '' + desc.split('\n')[0].trim(),
           meal: '', type: 'hotel'
         });
       }
@@ -2629,7 +2629,7 @@ function parseTW(rows) {
     if (/^HOTEL\s*:/.test(col4)) {
       currentDay.items.push({
         time: '', transport: col2, place: col1,
-        desc: '🏨 ' + col4.replace(/^HOTEL\s*:\s*/,'').split('\n')[0].trim(),
+        desc: '' + col4.replace(/^HOTEL\s*:\s*/,'').split('\n')[0].trim(),
         meal: '', type: 'hotel'
       });
       continue;
@@ -2917,7 +2917,7 @@ function parseHanasaku(rows) {
       if (hotelName) {
         currentDay.items.push({
           time: '', transport: '', place: place || '',
-          desc: '🏨 ' + hotelName, meal: '', type: 'hotel'
+          desc: '' + hotelName, meal: '', type: 'hotel'
         });
       }
       continue;
@@ -2991,11 +2991,11 @@ async function parseDocxConfirm(file) {
       parsedData.format = 'lotte';
       applyParsedData();
     } else {
-      showAlert('uploadAlert', 'error', '❌ 이 워드 문서는 아직 자동 인식이 안 돼요. 명령어(프롬프트)를 복사해 AI에 변환을 맡겨주세요.');
+      showAlert('uploadAlert', 'error', '이 워드 문서는 아직 자동 인식이 안 돼요. 명령어(프롬프트)를 복사해 AI에 변환을 맡겨주세요.');
     }
   } catch (err) {
     console.error('docx 분석 오류:', err);
-    showAlert('uploadAlert', 'error', '❌ 문서를 읽는 중 문제가 발생했어요. 파일을 확인해주세요.');
+    showAlert('uploadAlert', 'error', '문서를 읽는 중 문제가 발생했어요. 파일을 확인해주세요.');
   }
 }
 
@@ -3082,7 +3082,7 @@ function parseHansDocx(xml, fileName) {
       if (/^상\s*동$/.test(hotel.replace(/\s/g,''))) {   // "상동" = 전날과 같은 호텔
         for (let k = data.days.length-2; k >= 0; k--) { const h = data.days[k].items.find(it => it.type==='hotel'); if (h) { hotel = h.place; break; } }
       }
-      if (hotel) currentDay.items.push({ arrive:'', depart:'', moveDur:'', stayDur:'', transport:'', place: hotel, desc:'🏨 '+hotel, meal:'', type:'hotel' });
+      if (hotel) currentDay.items.push({ arrive:'', depart:'', moveDur:'', stayDur:'', transport:'', place: hotel, desc:''+hotel, meal:'', type:'hotel' });
     }
   }
   data.region = [...cities].join(', ');
@@ -3136,7 +3136,7 @@ function parseDocxText(text) {
 // ── PDF 파싱 (PDF.js 텍스트 추출) ──
 async function parsePdfConfirm(file) {
   if (!window['pdfjsLib']) {
-    showAlert('uploadAlert', 'error', '❌ PDF 라이브러리를 불러오지 못했어요. 페이지를 새로고침해주세요.');
+    showAlert('uploadAlert', 'error', 'PDF 라이브러리를 불러오지 못했어요. 페이지를 새로고침해주세요.');
     return;
   }
 
@@ -3198,7 +3198,7 @@ async function parsePdfConfirm(file) {
 
   } catch (err) {
     console.error('PDF 파싱 오류:', err);
-    showAlert('uploadAlert', 'error', '❌ PDF를 읽지 못했어요: ' + err.message);
+    showAlert('uploadAlert', 'error', 'PDF를 읽지 못했어요: ' + err.message);
   }
 }
 
@@ -3322,7 +3322,7 @@ function parseYballoonEventPdf(lines, fullText, fileName) {
             arrive: '', depart: '', time: '',
             moveDur: '', stayDur: '',
             transport: '', place: '',
-            desc: `🏨 ${hotelName.replace(/\s+/g,'')} (${phone})`,
+            desc: `${hotelName.replace(/\s+/g,'')} (${phone})`,
             meal: '', note: '', type: 'hotel'
           });
         }
@@ -3351,7 +3351,7 @@ function parseYballoonEventPdf(lines, fullText, fileName) {
             arrive: '', depart: time, time: time,
             moveDur: '', stayDur: '',
             transport: '', place: '',
-            desc: `🍽️ ${name}`,
+            desc: ` ${name}`,
             meal: '', note: '', type: 'meal'
           });
         }
@@ -3382,7 +3382,7 @@ function parseYballoonEventPdf(lines, fullText, fileName) {
           arrive: '', depart: time, time: time,
           moveDur: '', stayDur: '',
           transport: '', place: '',
-          desc: `🍽️ ${name.replace(/\s+/g,'')}${phone ? ' (' + phone + ')' : ''}`,
+          desc: ` ${name.replace(/\s+/g,'')}${phone ? ' (' + phone + ')' : ''}`,
           meal: '', note: '', type: 'meal'
         });
       } else if (name && isHotelMeal) {
@@ -3391,7 +3391,7 @@ function parseYballoonEventPdf(lines, fullText, fileName) {
           arrive: '', depart: '', time: '',
           moveDur: '', stayDur: '',
           transport: '', place: '',
-          desc: `🍽️ ${name.replace(/\s+/g,'')} (호텔식)`,
+          desc: ` ${name.replace(/\s+/g,'')} (호텔식)`,
           meal: '', note: '', type: 'meal'
         });
       }
@@ -3411,7 +3411,7 @@ function parseYballoonEventPdf(lines, fullText, fileName) {
           arrive: '', depart: f[2], time: f[2],
           moveDur: '', stayDur: '',
           transport: f[1], place: '',
-          desc: `✈️ ${f[1]} 출발 (${f[2]}-${f[3]})`,
+          desc: ` ${f[1]} 출발 (${f[2]}-${f[3]})`,
           meal: '', note: '', type: 'flight'
         });
       }
@@ -3422,7 +3422,7 @@ function parseYballoonEventPdf(lines, fullText, fileName) {
           arrive: '', depart: f[2], time: f[2],
           moveDur: '', stayDur: '',
           transport: f[1], place: '',
-          desc: `✈️ ${f[1]} 귀국 (${f[2]}-${f[3]})`,
+          desc: ` ${f[1]} 귀국 (${f[2]}-${f[3]})`,
           meal: '', note: '', type: 'flight'
         });
       }
@@ -3462,8 +3462,8 @@ function parseYballoonEventPdf(lines, fullText, fileName) {
 
     const itemCount = result.days.reduce((s, d) => s + d.items.length, 0);
     showAlert('uploadAlert', 'success',
-      `✅ ${fileName} 분석 완료! (${result.days.length}일 · ${itemCount}개 항목)\n` +
-      `💡 행사개요서는 호텔/식당/관광지 정보 중심이에요. 시간순 일정은 직접 정리해주세요.`
+      `${fileName} 분석 완료! (${result.days.length}일 · ${itemCount}개 항목)\n` +
+      `행사개요서는 호텔/식당/관광지 정보 중심이에요. 시간순 일정은 직접 정리해주세요.`
     );
 
   } catch (err) {
@@ -3566,7 +3566,7 @@ function parseHiJapanConfirmPdf(lines, fullText, fileName) {
           arrive: '', depart: fm[2], time: fm[2],
           moveDur: '', stayDur: '',
           transport: fm[1], place: '',
-          desc: `✈️ ${fm[1]} (${fm[2]})`,
+          desc: ` ${fm[1]} (${fm[2]})`,
           meal: '', note: '', type: 'flight'
         });
       });
@@ -3593,7 +3593,7 @@ function parseHiJapanConfirmPdf(lines, fullText, fileName) {
           arrive: '', depart: '', time: '',
           moveDur: '', stayDur: '',
           transport: '', place: '',
-          desc: `🗺️ ${l.replace(/^▷\s*/, '').trim()}`,
+          desc: ` ${l.replace(/^▷\s*/, '').trim()}`,
           meal: '', note: '', type: 'tour'
         });
       });
@@ -3611,7 +3611,7 @@ function parseHiJapanConfirmPdf(lines, fullText, fileName) {
           arrive: '', depart: time, time: time,
           moveDur: '', stayDur: '',
           transport: '', place: '',
-          desc: `🍽️ ${mealType} ${mealKind}${detail ? ' - ' + detail : ''}`,
+          desc: ` ${mealType} ${mealKind}${detail ? ' - ' + detail : ''}`,
           meal: '', note: '', type: 'meal'
         });
       }
@@ -3628,7 +3628,7 @@ function parseHiJapanConfirmPdf(lines, fullText, fileName) {
           arrive: '', depart: '', time: '',
           moveDur: '', stayDur: '',
           transport: '', place: '',
-          desc: `🏨 ${hotelName} (${hm[2]})`,
+          desc: `${hotelName} (${hm[2]})`,
           meal: '', note: '', type: 'hotel'
         });
       }
@@ -3654,7 +3654,7 @@ function parseHiJapanConfirmPdf(lines, fullText, fileName) {
 
     const itemCount = result.days.reduce((s, d) => s + d.items.length, 0);
     showAlert('uploadAlert', 'success',
-      `✅ ${fileName} 분석 완료! (${result.days.length}일 · ${itemCount}개 항목)`
+      `${fileName} 분석 완료! (${result.days.length}일 · ${itemCount}개 항목)`
     );
 
   } catch (err) {
@@ -3694,8 +3694,8 @@ function showPdfFallbackGuide(extractedText, fileName) {
 ${extractedText}`;
 
   showAlert('uploadAlert', 'warning',
-    '⚠️ 이 PDF 양식은 아직 자동 인식이 안 돼요. 두 가지 방법으로 진행할 수 있어요:\n\n' +
-    '【방법 1】 아래 "📋 클로드용 텍스트 복사" 버튼을 누르고 → 클로드 채팅에 붙여넣기 → 받은 JSON을 위의 "JSON 붙여넣기" 칸에 입력\n\n' +
+    ' 이 PDF 양식은 아직 자동 인식이 안 돼요. 두 가지 방법으로 진행할 수 있어요:\n\n' +
+    '【방법 1】 아래 "클로드용 텍스트 복사" 버튼을 누르고 → 클로드 채팅에 붙여넣기 → 받은 JSON을 위의 "JSON 붙여넣기" 칸에 입력\n\n' +
     '【방법 2】 PDF를 엑셀이나 워드로 변환 후 다시 업로드'
   );
 
@@ -3710,13 +3710,13 @@ ${extractedText}`;
         color: white; border: none; border-radius: 4px;
         padding: 10px 18px; font-size: 14px; font-weight: 600;
         cursor: pointer; font-family: inherit;
-      ">📋 클로드용 변환 프롬프트 복사</button>
+      ">클로드용 변환 프롬프트 복사</button>
       <button onclick="window.open('https://claude.ai/new', '_blank')" style="
         background: rgba(79,142,247,0.2); border: 1px solid rgba(79,142,247,0.5);
         color: var(--accent); border-radius: 4px;
         padding: 10px 18px; font-size: 14px; font-weight: 600;
         cursor: pointer; font-family: inherit; margin-left: 8px;
-      ">🤖 Claude 채팅 열기</button>
+      ">Claude 채팅 열기</button>
     `;
     alertEl.appendChild(btnWrap);
     // 프롬프트도 저장
@@ -3730,7 +3730,7 @@ function copyPdfPrompt() {
     const btn = document.getElementById('pdfCopyBtn');
     if (btn) {
       const orig = btn.textContent;
-      btn.textContent = '✅ 복사됨!';
+      btn.textContent = '복사됨!';
       setTimeout(() => btn.textContent = orig, 2000);
     }
   }).catch(() => {
@@ -3806,7 +3806,7 @@ function parseImageConfirm(file) {
       const result = await response.json();
 
       if (result.error) {
-        showAlert('uploadAlert', 'error', '❌ AI 분석 실패: ' + result.error.message);
+        showAlert('uploadAlert', 'error', 'AI 분석 실패: ' + result.error.message);
         return;
       }
 
@@ -3820,12 +3820,12 @@ function parseImageConfirm(file) {
         showFormatBadge('image');
         applyParsedData();
       } catch(pe) {
-        showAlert('uploadAlert', 'error', '❌ 일정 정보를 추출하지 못했어요.\n이미지가 선명한지 확인해주세요.');
+        showAlert('uploadAlert', 'error', '일정 정보를 추출하지 못했어요.\n이미지가 선명한지 확인해주세요.');
         console.error('JSON 파싱 오류:', clean);
       }
 
     } catch(err) {
-      showAlert('uploadAlert', 'error', '❌ 오류: ' + err.message);
+      showAlert('uploadAlert', 'error', '오류: ' + err.message);
     }
   };
   reader.readAsDataURL(file);
@@ -3838,7 +3838,7 @@ function parseImageConfirm(file) {
 function cleanupParsedSymbols() {
   if (!parsedData || !parsedData.days) return;
   // 줄 맨 앞에 자주 붙는 장식 기호들
-  const leadSymbols = /^[\s▶▷◆◇●○■□★☆※◎◉▪▫•·❖✦✧♦♥♠♣→⇒➔➤▲▼]+/;
+  const leadSymbols = /^[\s▶▷◆◇●○■□※◎◉▪▫•·→⇒➔➤▲▼]+/;
   parsedData.days.forEach(day => {
     (day.items || []).forEach(it => {
       if (typeof it.desc === 'string') it.desc = it.desc.replace(leadSymbols, '').trim();
@@ -3850,17 +3850,17 @@ function cleanupParsedSymbols() {
 function applyParsedData() {
   if (!parsedData) return;
 
-  // ⚠️ 새로 불러온/변환한 일정은 기본적으로 "새 일정"으로 간주 → editingItineraryId 초기화.
+  //  새로 불러온/변환한 일정은 기본적으로 "새 일정"으로 간주 → editingItineraryId 초기화.
   //    (보관함 열기(loadFromArchive)만 이 함수 호출 뒤에 해당 항목 id를 다시 지정한다.)
   //    이게 없으면: A일정 편집 중 파일/JSON/확정서로 B를 불러오면, 저장 시 B가 A 자리에 덮어써져 A가 사라짐.
   editingItineraryId = null;
 
   // 저장 파일에서 불러온 경우(_savedAt 표시 있음)는 사용자가 편집한 상태 그대로 두고,
-  // 새로 변환된 경우에만 줄 맨 앞 장식 기호(▶ ◆ ● ★ 등)를 자동으로 떼어냄
+  // 새로 변환된 경우에만 줄 맨 앞 장식 기호(▶ ◆ ● 등)를 자동으로 떼어냄
   if (!parsedData._savedAt) cleanupParsedSymbols();
 
   clearAlert('uploadAlert');
-  showAlert('uploadAlert', 'success', `✅ 확정서 분석 완료! ${parsedData.days.length}일 일정을 인식했어요.`);
+  showAlert('uploadAlert', 'success', `확정서 분석 완료! ${parsedData.days.length}일 일정을 인식했어요.`);
 
   // 공통정보 카드 표시
   document.getElementById('infoCard').style.display = 'block';
@@ -3908,7 +3908,7 @@ function renderPreview() {
 
   let html = '';
   // 모바일 전용 안내 (좁은 화면에서만 보임)
-  html += `<div class="mobile-scroll-hint">📱 휴대폰에서는 카드 형태로 보여요. 각 항목을 위아래로 넘기며 확인하세요</div>`;
+  html += `<div class="mobile-scroll-hint">휴대폰에서는 카드 형태로 보여요. 각 항목을 위아래로 넘기며 확인하세요</div>`;
   if (groupName) {
     html += `<div style="
       background: rgba(79,142,247,0.07);
@@ -3923,7 +3923,7 @@ function renderPreview() {
       font-weight: 700;
       color: var(--text);
     ">
-      <span style="font-size:18px;">🏢</span>
+      <span style="font-size:18px;"></span>
       <span>${groupName}</span>
     </div>`;
   }
@@ -3931,7 +3931,7 @@ function renderPreview() {
     const dowStr = day.date ? formatDateKo(day.date) : '';
     html += `<div class="day-block" id="day-${di}">
       <div class="day-header">
-        📅 <input type="number" class="day-no-input" min="1" max="30" value="${day.dayNo || di+1}"
+        <input type="number" class="day-no-input" min="1" max="30" value="${day.dayNo || di+1}"
           onchange="updateDayNo(${di}, this.value)" title="일차 번호">일차
         <input type="date" class="day-date-input" value="${day.date || ''}"
           onchange="updateDayDate(${di}, this.value)" title="날짜 (직접 변경)">
@@ -3939,7 +3939,7 @@ function renderPreview() {
         ${day.dateManual ? `<button class="day-date-reset" onclick="resetDayDate(${di})" title="출발일 기준 자동날짜로 되돌리기">↺자동</button>` : ''}
         <button class="day-move-btn" onclick="moveDay(${di},-1)" ${di===0?'disabled':''} title="이 날을 하루 앞으로 이동">▲</button>
         <button class="day-move-btn" onclick="moveDay(${di},1)" ${di===parsedData.days.length-1?'disabled':''} title="이 날을 하루 뒤로 이동">▼</button>
-        <button class="day-copy-btn" onclick="duplicateDay(${di})" title="이 날 일정을 통째로 복사해 맨 뒤에 추가">📋 이 날 복사</button>
+        <button class="day-copy-btn" onclick="duplicateDay(${di})" title="이 날 일정을 통째로 복사해 맨 뒤에 추가">이 날 복사</button>
       </div>
       <table class="sched-table">
         <thead>
@@ -4005,7 +4005,7 @@ window.addEventListener('orientationchange', () => {
 
 function renderRow(di, ii, item) {
   const rowCls = item.type === 'hotel' ? 'hotel-row' : item.type === 'flight' ? 'flight-row' : item.type === 'meal' ? 'meal-row' : '';
-  const typeIcon = { flight:'✈️', move:'🚌', tour:'🗺️', hotel:'🏨', meal:'🍽️', other:'•' }[item.type] || '•';
+  const typeIcon = { flight:'', move:'', tour:'', hotel:'', meal:'', other:'•' }[item.type] || '•';
   const hlCls = item.hl ? ' row-hl' : '';
   const tcCls = item.textColor ? ' row-tc-' + item.textColor : '';
   const boldCls = item.bold ? ' row-bold' : '';
@@ -4061,7 +4061,7 @@ function renderRow(di, ii, item) {
         padding:2px 0; cursor:pointer; font-family:inherit; line-height:1.4;
         transition:all 0.15s;
       " onmouseover="this.style.background='rgba(62,207,142,0.3)'"
-         onmouseout="this.style.background='rgba(62,207,142,0.15)'">🗺️지도</button>` : ''}
+         onmouseout="this.style.background='rgba(62,207,142,0.15)'">지도</button>` : ''}
     </td>
     <td data-label="체류"><input class="sched-input dur-input" id="stayDur-${di}-${ii}" value="${item.stayDur||''}" placeholder="00:00"
       onchange="updateItem(${di},${ii},'stayDur',this.value)"
@@ -4071,7 +4071,7 @@ function renderRow(di, ii, item) {
     <td data-label="장소"><textarea class="sched-input desc-input" id="desc-${di}-${ii}" placeholder="장소" rows="1"
       oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'; updateItem(${di},${ii},'desc',this.value);"
       onkeydown="handleDurTab(event, ${di}, ${ii}, 'desc')"
-      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;">${(item.desc||'').replace(/^[🏨✈️🚌🗺️🍽️•]\s*/,'')}</textarea></td>
+      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;">${(item.desc||'').replace(/^[•]\s*/,'')}</textarea></td>
     <td data-label="내용" style="min-width:500px"><textarea class="sched-input note-input" placeholder="" rows="1"
       oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'; updateItem(${di},${ii},'note',this.value); refreshLinkChips(this);"
       style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;">${item.note != null ? item.note : (item.meal || '')}</textarea>${linkChipsHtml(item.note != null ? item.note : (item.meal || ''))}</td>
@@ -4190,7 +4190,7 @@ function getPlaceVal(di, ii) {
   const desc  = (descEl  ? descEl.value.trim()  : (parsedData.days[di].items[ii].desc  || ''));
   // 내용칸이 있으면 내용칸 우선, 없으면 장소칸
   const val = desc || place;
-  return val.replace(/^[🏨✈️🚌🗺️🍽️•]\s*/, '').trim();
+  return val.replace(/^[•]\s*/, '').trim();
 }
 
 function openGoogleMap(di, ii) {
@@ -4313,13 +4313,13 @@ async function aiGetDriveTime(di, ii) {
 
       // 이동시간 적용
       updateItem(di, ii, 'moveDur', timeStr);
-      if (btn) { btn.textContent = '✅'; btn.classList.remove('loading'); setTimeout(() => { btn.textContent = '🤖AI'; }, 1500); }
+      if (btn) { btn.textContent = ''; btn.classList.remove('loading'); setTimeout(() => { btn.textContent = 'AI'; }, 1500); }
     } else {
-      if (btn) { btn.textContent = '❌'; btn.classList.remove('loading'); setTimeout(() => { btn.textContent = '🤖AI'; }, 1500); }
+      if (btn) { btn.textContent = ''; btn.classList.remove('loading'); setTimeout(() => { btn.textContent = 'AI'; }, 1500); }
     }
 
   } catch(err) {
-    if (btn) { btn.textContent = '❌'; btn.classList.remove('loading'); setTimeout(() => { btn.textContent = '🤖AI'; }, 1500); }
+    if (btn) { btn.textContent = ''; btn.classList.remove('loading'); setTimeout(() => { btn.textContent = 'AI'; }, 1500); }
     console.error(err);
   }
 }
@@ -4448,7 +4448,7 @@ function linkChipsHtml(text) {
     seen.add(url);
     let label = url.replace(/^https?:\/\//, '').replace(/^www\./, '');
     if (label.length > 34) label = label.slice(0, 34) + '…';
-    chips.push(`<a class="link-chip" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(url)}">🔗 ${esc(label)}</a>`);
+    chips.push(`<a class="link-chip" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(url)}">${esc(label)}</a>`);
   });
   return chips.length ? `<div class="link-chips">${chips.join('')}</div>` : '';
 }
@@ -4491,7 +4491,7 @@ function newBlankItinerary() {
   };
   editingItineraryId = null;                     // 저장 시 새 항목으로 저장되게
   applyParsedData();
-  showSyncStatus('🆕 빈 일정표를 만들었어요. 내용을 채운 뒤 저장하세요.', 'success');
+  showSyncStatus('빈 일정표를 만들었어요. 내용을 채운 뒤 저장하세요.', 'success');
   document.getElementById('infoCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -4543,7 +4543,7 @@ function duplicateDay(di) {
   if (nightsEl) nightsEl.value = parsedData.nights;
   renderPreview();
   document.getElementById(`day-${parsedData.days.length - 1}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  showSyncStatus(`📋 ${di + 1}일차를 복사해 맨 뒤(${parsedData.days.length}일차)에 추가했어요.`, 'success');
+  showSyncStatus(`${di + 1}일차를 복사해 맨 뒤(${parsedData.days.length}일차)에 추가했어요.`, 'success');
 }
 
 // ── 일정 하루(일차) 추가 ──
@@ -4587,7 +4587,7 @@ async function aiEstimateTimes(di) {
   const day = parsedData.days[di];
   const places = day.items
     .filter(it => it.place || it.desc)
-    .map(it => it.place || it.desc.replace(/^[🏨✈️🚌🗺️🍽️•]\s*/,''))
+    .map(it => it.place || it.desc.replace(/^[•]\s*/,''))
     .filter(Boolean);
 
   if (places.length < 2) {
@@ -4640,10 +4640,10 @@ async function aiEstimateTimes(di) {
     });
 
     reRenderDay(di);
-    if (btn) { btn.textContent = '✅ 추정 완료'; btn.disabled = false; setTimeout(() => { btn.textContent = '🤖 이동시간 AI 추정'; }, 2000); }
+    if (btn) { btn.textContent = '추정 완료'; btn.disabled = false; setTimeout(() => { btn.textContent = '이동시간 AI 추정'; }, 2000); }
 
   } catch(err) {
-    if (btn) { btn.textContent = '❌ 오류'; btn.disabled = false; setTimeout(() => { btn.textContent = '🤖 이동시간 AI 추정'; }, 2000); }
+    if (btn) { btn.textContent = '오류'; btn.disabled = false; setTimeout(() => { btn.textContent = '이동시간 AI 추정'; }, 2000); }
     console.error(err);
   }
 }
@@ -4786,7 +4786,7 @@ async function fetchWeather() {
     console.error(err);
     setWeatherStatus('날씨를 가져오는 중 문제가 발생했어요. 인터넷 연결을 확인하거나 잠시 후 다시 시도해 주세요.', 'error');
   } finally {
-    btn.disabled = false; btn.textContent = '🔍 조회';
+    btn.disabled = false; btn.textContent = '조회';
   }
 }
 
@@ -4891,15 +4891,15 @@ function renderWeatherTable(wx, wave, showWave, geo) {
     let amount;
     if (isSnow) {
       const sv = ssum[i];
-      amount = (sv != null) ? `<span class="snow-cell">❄️ ${sv} cm</span>` : '-';
+      amount = (sv != null) ? `<span class="snow-cell">${sv} cm</span>` : '-';
     } else {
       const pv = psum[i];
-      amount = (pv != null) ? `🌧️ ${pv} mm` : '-';
+      amount = (pv != null) ? ` ${pv} mm` : '-';
     }
     let row = `<tr>
       <td>${dateLabel}</td>
       <td><span class="temp-high">${Math.round(tmax[i])}°</span> / <span class="temp-low">${Math.round(tmin[i])}°</span></td>
-      <td>${isSnow ? '❄️ ' : '🌧️ '}${prob}</td>
+      <td>${isSnow ? ' ' : ' '}${prob}</td>
       <td>${amount}</td>`;
     if (showWave) {
       const wv = waveMap[t[i]];
@@ -4954,20 +4954,20 @@ async function saveItineraryFile() {
       const writable = await handle.createWritable();
       await writable.write(jsonText);
       await writable.close();
-      showAlert('uploadAlert', 'success', `💾 일정표를 저장했어요: ${fileName}`);
+      showAlert('uploadAlert', 'success', `일정표를 저장했어요: ${fileName}`);
     } catch (err) {
       // 사용자가 저장 창에서 취소한 경우는 조용히 넘어감
       if (err && err.name === 'AbortError') return;
       // 그 외 오류는 기존 다운로드 방식으로 대체
       downloadAsFile(jsonText, fileName);
-      showAlert('uploadAlert', 'success', `💾 일정표를 저장했어요: ${fileName}`);
+      showAlert('uploadAlert', 'success', `일정표를 저장했어요: ${fileName}`);
     }
     return;
   }
 
   // 2순위: 위치 선택을 지원하지 않는 브라우저 → 다운로드 폴더로 저장
   downloadAsFile(jsonText, fileName);
-  showAlert('uploadAlert', 'success', `💾 일정표를 저장했어요: ${fileName} (다운로드 폴더)`);
+  showAlert('uploadAlert', 'success', `일정표를 저장했어요: ${fileName} (다운로드 폴더)`);
 }
 
 // 파일 다운로드 (위치 선택 미지원 브라우저용)
@@ -4999,20 +4999,20 @@ function loadItineraryFile(input) {
     try {
       data = JSON.parse(e.target.result);
     } catch (err) {
-      showAlert('uploadAlert', 'error', '❌ 파일을 읽을 수 없어요. 올바른 일정표 파일인지 확인해 주세요.');
+      showAlert('uploadAlert', 'error', '파일을 읽을 수 없어요. 올바른 일정표 파일인지 확인해 주세요.');
       return;
     }
     // 형식 확인: 일정표 파일이 맞는지
     if (!data || !Array.isArray(data.days)) {
-      showAlert('uploadAlert', 'error', '❌ 이 파일은 일정표 파일이 아니에요.');
+      showAlert('uploadAlert', 'error', '이 파일은 일정표 파일이 아니에요.');
       return;
     }
     parsedData = data;
     applyParsedData();
-    showAlert('uploadAlert', 'success', `📂 저장해 둔 일정표를 불러왔어요. (${data.days.length}일 일정)`);
+    showAlert('uploadAlert', 'success', `저장해 둔 일정표를 불러왔어요. (${data.days.length}일 일정)`);
   };
   reader.onerror = () => {
-    showAlert('uploadAlert', 'error', '❌ 파일을 읽는 중 문제가 발생했어요.');
+    showAlert('uploadAlert', 'error', '파일을 읽는 중 문제가 발생했어요.');
   };
   reader.readAsText(file);
 }
@@ -5079,7 +5079,7 @@ function downloadExcel() {
         timeCell(departNum),
         durCell(moveNum),
         durCell(stayNum),
-        (item.desc || '').replace(/^[🏨✈️🚌🗺️🍽️•]\s*/, ''),
+        (item.desc || '').replace(/^[•]\s*/, ''),
         // 내용 칸은 화면 편집표와 100% 동일하게 note만 사용
         // (예전엔 transport(전용버스/도보/항공편)를 우선 써서, 손으로 적은 내용이 덮어써졌음)
         (item.note != null ? item.note : (item.meal || '')) || '',
@@ -5117,7 +5117,7 @@ function downloadExcel() {
   const fileName = `가이드일정표_${mm}${dd}_${title}.xlsx`;
   XLSX.writeFile(wb, fileName);
 
-  showAlert('infoAlert', 'success', `✅ ${fileName} 다운로드 완료!`);
+  showAlert('infoAlert', 'success', `${fileName} 다운로드 완료!`);
 }
 
 // ── 인쇄용 보기 ──
@@ -5164,9 +5164,9 @@ function printItinerary() {
   @media print { body { margin:5px; } @page { margin:8mm; size:A4 landscape; } }
 </style>
 </head><body>
-${groupName ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;background:#eef2ff;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">🏢 단체명 / 상품코드 : ${groupName}</div>` : ''}
-${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;background:#fff3cd;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">🪑 세키와리(좌석배치) : ${getSekiwariText()}</div>` : ''}
-<h1>✈️ ${title}</h1>
+${groupName ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;background:#eef2ff;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">단체명 / 상품코드 : ${groupName}</div>` : ''}
+${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;background:#fff3cd;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">세키와리(좌석배치) : ${getSekiwariText()}</div>` : ''}
+<h1> ${title}</h1>
 <div class="info-box">
 <table>
   ${groupName ? `<tr><td class="label">단체명</td><td class="value">${groupName}</td></tr>` : ''}
@@ -5188,7 +5188,7 @@ ${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;b
 
     day.items.forEach(item => {
       const cls = item.type === 'hotel' ? ' class="hotel-row"' : item.type === 'flight' ? ' class="flight-row"' : item.type === 'meal' ? ' class="meal-row"' : '';
-      const descText = (item.desc || '').replace(/^[🏨✈️🚌🗺️🍽️•]\s*/,'');
+      const descText = (item.desc || '').replace(/^[•]\s*/,'');
       const noteText = item.note != null ? item.note : (item.meal || '');
       html += `<tr${cls}>
 <td class="time-col">${item.arrive||''}</td>
@@ -5248,15 +5248,15 @@ function printCardItinerary() {
     const dateStr = day.date ? formatDateKo(day.date) : '';
     let items = '';
     day.items.forEach(item => {
-      const icon = { flight:'✈️', hotel:'🏨', meal:'🍽️', move:'🚌', tour:'📍' }[item.type] || '•';
+      const icon = { flight:'', hotel:'', meal:'', move:'', tour:'' }[item.type] || '•';
       const t = (item.arrive && item.depart && item.arrive !== item.depart)
         ? `${item.arrive}~${item.depart}`
         : (item.depart || item.arrive || ((item.depart == null && item.arrive == null) ? (item.time || '') : ''));
-      const txt = (item.desc || item.place || '').replace(/^[🏨✈️🚌🗺️🍽️•]\s*/, '').trim();
+      const txt = (item.desc || item.place || '').replace(/^[•]\s*/, '').trim();
       const noteText = [item.note != null ? item.note : (item.meal || ''), item.note2 || ''].filter(Boolean).join(' · ');
       if (!txt && !noteText) return;
       const mv = durText(item.moveDur);
-      if (mv) items += `<div class="mv">🚌 ${mv} 이동</div>`;
+      if (mv) items += `<div class="mv">${mv} 이동</div>`;
       const typeCls = item.type === 'hotel' ? ' it-hotel' : item.type === 'flight' ? ' it-flight' : item.type === 'meal' ? ' it-meal' : '';
       items += `<div class="it${typeCls}">
         <div class="it-time" style="color:${c}">${t}</div>
@@ -5299,12 +5299,12 @@ function printCardItinerary() {
   .foot { text-align:center; font-size:9px; color:#aaa; margin-top:8px; }
   @media print { body { margin:5px; } @page { margin:8mm; size:A4 ${dayCount > 3 ? 'landscape' : 'portrait'}; } }
 </style></head><body>
-${groupName ? `<div style="border:2px solid #2e86de;border-radius: 4px;background:#eef2ff;padding:8px 14px;margin-bottom:8px;text-align:center;font-size:15px;font-weight:800;color:#1a1a2e;">🏢 단체명 / 상품코드 : ${groupName}</div>` : ''}
-${getSekiwariText() ? `<div style="border:2px solid #2e86de;border-radius: 4px;background:#fff3cd;padding:8px 14px;margin-bottom:8px;text-align:center;font-size:15px;font-weight:800;color:#1a1a2e;">🪑 세키와리(좌석배치) : ${getSekiwariText()}</div>` : ''}
-<h1>✈️ ${mainTitle}</h1>
+${groupName ? `<div style="border:2px solid #2e86de;border-radius: 4px;background:#eef2ff;padding:8px 14px;margin-bottom:8px;text-align:center;font-size:15px;font-weight:800;color:#1a1a2e;">단체명 / 상품코드 : ${groupName}</div>` : ''}
+${getSekiwariText() ? `<div style="border:2px solid #2e86de;border-radius: 4px;background:#fff3cd;padding:8px 14px;margin-bottom:8px;text-align:center;font-size:15px;font-weight:800;color:#1a1a2e;">세키와리(좌석배치) : ${getSekiwariText()}</div>` : ''}
+<h1> ${mainTitle}</h1>
 <div class="sub">${subParts}</div>
 <div class="days">${daysHtml}</div>
-<div class="notice"><b>📌 유의사항</b> &nbsp; 일정은 현지 사정에 따라 변경될 수 있습니다 · 여권을 반드시 지참해주세요 · 미팅 시간과 장소를 꼭 확인해주세요</div>
+<div class="notice"><b>유의사항</b> &nbsp; 일정은 현지 사정에 따라 변경될 수 있습니다 · 여권을 반드시 지참해주세요 · 미팅 시간과 장소를 꼭 확인해주세요</div>
 <div class="foot">Created by Choi KwangHyun · © 2026</div>
 </body></html>`;
 
