@@ -62,7 +62,7 @@
     --text2: #8b949e;
     --text3: #484f58;
     --red: #f85149;
-    --radius: 12px;
+    --radius: 4px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -114,15 +114,16 @@
   .new-itin-btn {
     margin-left: auto; background: rgba(62,207,142,0.15);
     border: 1px solid rgba(62,207,142,0.45); color: var(--accent2);
-    border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 700;
+    border-radius: 4px; padding: 7px 14px; font-size: 13px; font-weight: 700;
     cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.15s;
   }
   .new-itin-btn:hover { background: rgba(62,207,142,0.28); border-color: var(--accent2); }
   .step-badge {
-    background: var(--accent);
-    color: white;
-    width: 24px; height: 24px;
-    border-radius: 50%;
+    background: var(--bg3);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    width: 22px; height: 22px;
+    border-radius: 4px;
     font-size: 12px;
     font-weight: 700;
     display: flex; align-items: center; justify-content: center;
@@ -132,7 +133,7 @@
   /* 업로드 영역 */
   .upload-zone {
     border: 2px dashed var(--border);
-    border-radius: 10px;
+    border-radius: 4px;
     padding: 24px 20px;
     cursor: pointer;
     transition: all 0.2s;
@@ -157,14 +158,14 @@
   .upload-btn {
     flex-shrink: 0;
     background: var(--accent);
-    color: white; border-radius: 8px;
+    color: white; border-radius: 4px;
     padding: 10px 20px; font-size: 15px; font-weight: 600;
     pointer-events: none;
   }
 
   /* 알림 */
   .alert {
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 13px 16px;
     font-size: 15px;
     margin-bottom: 12px;
@@ -186,7 +187,7 @@
     background: rgba(79,142,247,0.15);
     border: 1px solid rgba(79,142,247,0.4);
     color: var(--accent);
-    border-radius: 20px;
+    border-radius: 4px;
     padding: 4px 12px;
     font-size: 12px;
     font-weight: 600;
@@ -211,7 +212,7 @@
     width: 100%;
     background: var(--bg3);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 11px 12px;
     color: var(--text);
     font-size: 15px;
@@ -224,7 +225,7 @@
 
   /* 일정 미리보기 */
   .itinerary-preview { display: none; }
-  .day-block { margin-bottom: 20px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .day-block { margin-bottom: 20px; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
   .day-header {
     background: rgba(79,142,247,0.08);
     padding: 12px 14px; font-size: 15px; font-weight: 700; color: var(--accent);
@@ -234,39 +235,39 @@
   .day-no-input {
     width: 46px; text-align: center; font-size: 15px; font-weight: 700;
     color: var(--accent); background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(79,142,247,0.4); border-radius: 6px; padding: 3px 4px;
+    border: 1px solid rgba(79,142,247,0.4); border-radius: 3px; padding: 3px 4px;
     font-family: inherit;
   }
   .day-date-input {
     font-size: 14px; font-weight: 700; color: var(--accent);
     background: rgba(255,255,255,0.08); border: 1px solid rgba(79,142,247,0.4);
-    border-radius: 6px; padding: 3px 6px; font-family: inherit; color-scheme: dark;
+    border-radius: 3px; padding: 3px 6px; font-family: inherit; color-scheme: dark;
   }
   .day-dow { color: var(--accent); }
   .day-date-reset {
     background: rgba(243,156,18,0.15); border: 1px solid rgba(243,156,18,0.45);
-    color: #f39c12; border-radius: 6px; padding: 3px 8px; font-size: 11px;
+    color: #f39c12; border-radius: 3px; padding: 3px 8px; font-size: 11px;
     font-weight: 700; cursor: pointer; font-family: inherit;
   }
   .day-date-reset:hover { background: rgba(243,156,18,0.3); }
   /* 이 날 복사 버튼 */
   .day-copy-btn {
     background: rgba(79,142,247,0.15); border: 1px solid rgba(79,142,247,0.45);
-    color: var(--accent); border-radius: 6px; padding: 3px 10px; font-size: 12px;
+    color: var(--accent); border-radius: 3px; padding: 3px 10px; font-size: 12px;
     font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
   }
   .day-copy-btn:hover { background: rgba(79,142,247,0.3); }
   /* 일차 위/아래 이동 버튼 */
   .day-move-btn {
     background: rgba(255,255,255,0.08); border: 1px solid var(--border);
-    color: var(--accent); border-radius: 6px; padding: 3px 9px; font-size: 12px;
+    color: var(--accent); border-radius: 3px; padding: 3px 9px; font-size: 12px;
     font-weight: 700; cursor: pointer; font-family: inherit;
   }
   .day-move-btn:hover:not(:disabled) { background: rgba(79,142,247,0.25); }
   .day-move-btn:disabled { opacity: 0.3; cursor: default; }
   .day-header .day-ai-btn {
     margin-left: auto; background: rgba(79,142,247,0.2); border: 1px solid rgba(79,142,247,0.4);
-    color: var(--accent); border-radius: 6px; padding: 4px 12px; font-size: 13px;
+    color: var(--accent); border-radius: 3px; padding: 4px 12px; font-size: 13px;
     font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap;
   }
 
@@ -295,7 +296,7 @@
       display: block;
       background: rgba(79,142,247,0.12);
       border: 1px solid rgba(79,142,247,0.3);
-      border-radius: 8px;
+      border-radius: 4px;
       padding: 8px 12px;
       margin-bottom: 12px;
       font-size: 13px;
@@ -322,7 +323,7 @@
     /* 각 행(tr) = 카드 — padding 0으로 해서 색이 카드 끝까지 꽉 차게 */
     .sched-table tr {
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 4px;
       margin-bottom: 12px;
       padding: 0;
       background: var(--bg3);
@@ -522,7 +523,7 @@
     position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
     margin-left: 4px; padding: 4px 6px;
     background: var(--bg2); border: 1px solid var(--border);
-    border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
     z-index: 50; white-space: nowrap;
   }
   .tc-swatch {
@@ -546,14 +547,14 @@
   .weather-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .weather-label { font-size: 13px; color: var(--text2); font-weight: 600; min-width: 56px; }
   #weatherCity { flex: 1; min-width: 200px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 6px; color: var(--text); font-family: inherit; font-size: 14px; }
+    border-radius: 3px; color: var(--text); font-family: inherit; font-size: 14px; }
   #weatherStartDate, #weatherDays { padding: 8px 10px; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 6px; color: var(--text); font-family: inherit; font-size: 14px; }
+    border-radius: 3px; color: var(--text); font-family: inherit; font-size: 14px; }
   .weather-hint { font-size: 11px; color: var(--text3); }
   .weather-status { margin: 8px 0; font-size: 13px; color: var(--text2); min-height: 18px; }
   .weather-status.error { color: var(--red, #e23b3b); }
   .weather-status.warn  { color: #f0a020; }
-  .weather-result table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 8px; overflow: hidden; }
+  .weather-result table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 4px; overflow: hidden; }
   .weather-result th, .weather-result td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: center; font-size: 13px; color: var(--text); }
   .weather-result th { background: var(--bg3); color: var(--text2); font-weight: 600; font-size: 12px; }
   .weather-result tr:last-child td { border-bottom: none; }
@@ -584,7 +585,7 @@
   .add-day-btn {
     background: rgba(62,207,142,0.15); border: 1px solid rgba(62,207,142,0.45);
     color: var(--accent2); font-size: 14px; font-weight: 700; padding: 10px 22px;
-    border-radius: 10px; cursor: pointer; font-family: inherit; transition: all 0.15s;
+    border-radius: 4px; cursor: pointer; font-family: inherit; transition: all 0.15s;
   }
   .add-day-btn:hover { background: rgba(62,207,142,0.28); border-color: var(--accent2); }
 
@@ -613,7 +614,7 @@
     width: 100%;
     padding: 14px;
     border: none;
-    border-radius: 10px;
+    border-radius: 4px;
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
@@ -667,7 +668,7 @@
     gap: 10px;
     background: rgba(62,207,142,0.08);
     border: 1px solid rgba(62,207,142,0.25);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 10px 14px;
     font-size: 13px;
     margin-bottom: 12px;
@@ -708,7 +709,7 @@
     min-width: 240px;
     max-width: 90vw;
     padding: 14px 20px;
-    border-radius: 12px;
+    border-radius: 4px;
     font-size: 15px;
     font-weight: 600;
     color: #fff;
@@ -741,14 +742,14 @@
   .sync-btn-google {
     display: inline-flex; align-items: center; gap: 8px;
     background: #fff; color: #3c4043; border: none;
-    border-radius: 8px; padding: 10px 18px;
+    border-radius: 4px; padding: 10px 18px;
     font-size: 14px; font-weight: 600; cursor: pointer;
     font-family: inherit;
   }
   .sync-btn-google:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
 
   .sync-btn-action {
-    border: none; border-radius: 8px; padding: 10px 16px;
+    border: none; border-radius: 4px; padding: 10px 16px;
     font-size: 13px; font-weight: 600; cursor: pointer;
     font-family: inherit; color: #fff;
   }
@@ -758,7 +759,7 @@
 
   .sync-btn-logout {
     background: transparent; color: var(--text2);
-    border: 1px solid var(--border); border-radius: 8px;
+    border: 1px solid var(--border); border-radius: 4px;
     padding: 9px 14px; font-size: 13px; cursor: pointer;
     font-family: inherit;
   }
@@ -774,18 +775,19 @@
 
   /* ===== 보관함 ===== */
   .archive-count {
-    background: var(--accent); color: #fff;
-    border-radius: 999px; padding: 2px 10px;
+    background: var(--bg3); color: var(--text2);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 2px 9px;
     font-size: 12px; font-weight: 700;
   }
   .search-result-count {
     background: var(--bg3); color: var(--text2);
-    border-radius: 999px; padding: 3px 10px; font-size: 11px;
+    border-radius: 4px; padding: 3px 10px; font-size: 11px;
   }
   .collapse-btn {
     background: transparent; border: none; color: var(--text2);
     font-size: 16px; cursor: pointer; padding: 4px 10px;
-    border-radius: 6px;
+    border-radius: 3px;
   }
   .collapse-btn:hover { background: var(--bg3); color: var(--text); }
 
@@ -795,7 +797,7 @@
   .archive-search input {
     width: 100%; padding: 10px 36px 10px 14px;
     background: var(--bg3); border: 1px solid var(--border);
-    border-radius: 8px; color: var(--text);
+    border-radius: 4px; color: var(--text);
     font-family: inherit; font-size: 13px; outline: none;
     box-sizing: border-box;
   }
@@ -813,7 +815,7 @@
   }
 
   .archive-list-rows {
-    border: 1px solid var(--border); border-radius: 8px;
+    border: 1px solid var(--border); border-radius: 4px;
     overflow: hidden; background: var(--bg3);
   }
   .archive-row {
@@ -838,7 +840,7 @@
   .archive-row-delete, .archive-row-copy, .archive-row-rename {
     background: transparent; border: 1px solid var(--border); color: var(--text3);
     cursor: pointer; font-size: 12px; font-family: inherit; font-weight: 600;
-    padding: 3px 9px; border-radius: 5px; white-space: nowrap; transition: all 0.15s;
+    padding: 3px 9px; border-radius: 3px; white-space: nowrap; transition: all 0.15s;
   }
   .archive-row-rename:hover { background: rgba(62,207,142,0.15); color: var(--accent2); border-color: var(--accent2); }
   .archive-row-copy:hover   { background: rgba(79,142,247,0.15); color: var(--accent); border-color: var(--accent); }
@@ -856,7 +858,7 @@
   .action-btn {
     flex: 1; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 5px;
-    padding: 14px 8px; border-radius: 14px;
+    padding: 14px 8px; border-radius: 4px;
     border: 1.5px solid transparent; background: var(--bg3);
     cursor: pointer; font-family: inherit; transition: all 0.18s ease;
   }
@@ -896,8 +898,8 @@
 <div id="toastContainer" aria-live="polite"></div>
 
 <div class="header">
-  <h1>✈️ 확정서 → 일정표 변환기</h1>
-  <p>여행사 확정서를 업로드하면 가이드 일정표로 자동변환</p>
+  <h1>일정표 변환기</h1>
+  <p>여행사 확정서 → 가이드 일정표</p>
 </div>
 
 <!-- 구글 드라이브 동기화 -->
@@ -906,8 +908,8 @@
   <div id="syncInfoLoggedOut" style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
     <span class="sync-dot"></span>
     <div style="flex:1; min-width:200px; font-size:14px; color:var(--text2); line-height:1.6;">
-      <strong style="color:var(--text);">구글 드라이브에 일정표 저장</strong><br>
-      구글 계정으로 로그인하여 저장된 일정표를 확인 할 수 있음
+      <strong style="color:var(--text);">구글 드라이브에 저장</strong><br>
+      로그인하면 저장한 일정표를 어디서든 불러와요
     </div>
     <button id="btnGoogleLogin" class="sync-btn-google" onclick="handleGoogleLogin()">
       <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.5-2.1 14.3-5.6l-6.6-5.6c-2 1.5-4.6 2.4-7.7 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4 5.6l6.6 5.6c-.5.4 7.1-5.2 7.1-15.2 0-1.3-.1-2.3-.4-3.5z"/></svg>
@@ -958,12 +960,12 @@
 <style>
   .imp-desc { font-size:13px; color:var(--text2); line-height:1.65; margin-bottom:12px; }
   .imp-desc b { color:var(--text); }
-  .imp-saved { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; margin-bottom:18px; }
+  .imp-saved { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; background:var(--bg3); border:1px solid var(--border); border-radius: 4px; margin-bottom:18px; }
   .imp-saved span { font-size:12.5px; color:var(--text2); }
-  .imp-saved button { margin-left:auto; background:var(--accent); color:#fff; border:none; border-radius:6px; padding:7px 14px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .imp-saved button { margin-left:auto; background:var(--accent); color:#fff; border:none; border-radius: 3px; padding:7px 14px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; }
   .imp-step { font-size:13.5px; color:var(--text); font-weight:700; margin:18px 0 8px; }
   .imp-row { display:flex; gap:8px; flex-wrap:wrap; }
-  .imp-btn { padding:11px 14px; border-radius:9px; font-size:14px; font-weight:600; border:none; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; flex:1; text-align:center; font-family:inherit; transition:filter 0.15s; }
+  .imp-btn { padding:11px 14px; border-radius: 4px; font-size:14px; font-weight:600; border:none; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; flex:1; text-align:center; font-family:inherit; transition:filter 0.15s; }
   .imp-btn:hover { filter:brightness(1.12); }
   .imp-copy { background:var(--bg3); color:var(--text); border:1px solid var(--border); width:100%; margin-bottom:8px; }
   .imp-gpt { background:#10a37f; color:#fff; }
@@ -971,11 +973,11 @@
   .imp-claude { background:#d97757; color:#fff; }
   .imp-sub { font-size:12.5px; color:var(--text2); line-height:1.65; margin:4px 0 10px; }
   .imp-sub b { color:var(--text); }
-  .imp-quote { display:block; background:var(--bg3); color:var(--accent3); border:1px solid var(--border); border-radius:8px; padding:9px 11px; margin:6px 0; font-size:13px; line-height:1.5; }
-  #uploadZone { border:none !important; background:#1e7e4f; color:#fff; justify-content:center; padding:13px; border-radius:9px; font-weight:600; font-size:14px; margin-bottom:0; }
+  .imp-quote { display:block; background:var(--bg3); color:var(--accent3); border:1px solid var(--border); border-radius: 4px; padding:9px 11px; margin:6px 0; font-size:13px; line-height:1.5; }
+  #uploadZone { border:none !important; background:#1e7e4f; color:#fff; justify-content:center; padding:13px; border-radius: 4px; font-weight:600; font-size:14px; margin-bottom:0; }
   #uploadZone:hover, #uploadZone.dragover { background:#25925f !important; }
-  .imp-jsonbox { width:100%; box-sizing:border-box; min-height:110px; background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:12px; color:var(--text); font-size:13px; font-family:monospace; outline:none; resize:vertical; line-height:1.5; margin-top:2px; }
-  .imp-fill { width:100%; padding:13px; margin-top:10px; background:var(--accent); color:#fff; border:none; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .imp-jsonbox { width:100%; box-sizing:border-box; min-height:110px; background:var(--bg3); border:1px solid var(--border); border-radius: 4px; padding:12px; color:var(--text); font-size:13px; font-family:monospace; outline:none; resize:vertical; line-height:1.5; margin-top:2px; }
+  .imp-fill { width:100%; padding:13px; margin-top:10px; background:var(--accent); color:#fff; border:none; border-radius: 4px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
   .imp-fill:hover { filter:brightness(1.05); }
 </style>
 <div class="card">
@@ -983,12 +985,10 @@
     <button type="button" class="new-itin-btn" onclick="newBlankItinerary()">＋ 새로 만들기</button>
   </div>
 
-  <p class="imp-desc">확정서 엑셀,워드 파일을 로딩하면 자동으로 내용이 채워짐. <b>이미지·한글·PDF</b>는 코드가 못 읽으니, 아래 명령어를 복사해 AI(챗GPT·재미나이·클로드)에 확정서를 첨부하고 받은 <b>JSON</b>을 붙여넣기.</p>
-
-  <p class="imp-desc" style="background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.3);border-radius:8px;padding:10px 12px;">🔗 <b>하나투어·참좋은여행 상품 링크</b>는 <b>클로드(채팅)</b>에 붙여넣으면 JSON으로 변환해 줘요. 받은 JSON을 아래 3번 칸에 붙여넣기.</p>
+  <p class="imp-desc" style="background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.3);border-radius: 4px;padding:10px 12px;">🔗 <b>하나투어·참좋은여행 링크</b>는 <b>클로드 채팅</b>에 붙여넣으면 JSON으로 변환해 드려요.</p>
 
   <div class="imp-saved">
-    <span>📂 내 컴퓨터에 저장한 일정표 파일 불러오기 <span style="color:var(--text3);font-weight:400;font-size:11px;">(로그인 없이 가능 · "💾 파일로 저장"으로 만든 파일)</span></span>
+    <span>📂 내 컴퓨터에 저장한 파일 불러오기</span>
     <button onclick="document.getElementById('loadItineraryInput').click()">파일 불러오기</button>
     <input type="file" id="loadItineraryInput" accept=".itinerary,.json" style="display:none" onchange="loadItineraryFile(this)">
   </div>
@@ -1004,8 +1004,8 @@
     <span class="file-info-size" id="fileSize">-</span>
   </div>
 
-  <div class="imp-step">2) 확정서가 이미지 / 한글 / PDF 파일이면 — AI로 분석해서 json 형식으로 바꿔야 함.</div>
-  <p class="imp-sub">👉 아래 AI 중 하나를 열고, "📋 명령어(프롬프트) 복사" 후 버튼을 누른 내용과 함께 확정서(이미지·한글·PDF)를 첨부함. 받은 JSON을 3번 칸에 붙여넣으면 내용 채워짐</p>
+  <div class="imp-step">2) 이미지·한글·PDF는 AI로 변환</div>
+  <p class="imp-sub">명령어 복사 → AI에 확정서와 함께 붙여넣기 → 받은 JSON을 3번 칸에</p>
   <button type="button" class="imp-btn imp-copy" onclick="copyConvertPrompt(this)">📋 명령어(프롬프트) 복사</button>
   <div class="imp-row">
     <a class="imp-btn imp-gpt" href="https://chatgpt.com/" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="margin-right:6px;flex-shrink:0;"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.1419.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>챗GPT ↗</a>
@@ -1081,7 +1081,7 @@
       <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;" id="sekiwariContainer">
         <div class="sekiwari-tag-area" id="sekiwariTags" style="
           flex:1; min-height:38px; min-width:120px;
-          background:var(--bg3); border:1px solid var(--border); border-radius:8px;
+          background:var(--bg3); border:1px solid var(--border); border-radius: 4px;
           padding:5px 8px; display:flex; flex-wrap:wrap; gap:5px; align-items:center;
           cursor:text;
         " onclick="document.getElementById('sekiwariInput').focus()">
@@ -1089,12 +1089,12 @@
         <div style="display:flex;gap:6px;flex-shrink:0;">
           <input type="text" id="sekiwariInput" placeholder="인원*팀수" style="
             width:90px; background:var(--bg3); border:1px solid var(--border);
-            border-radius:8px; padding:9px 10px; color:var(--text);
+            border-radius: 4px; padding:9px 10px; color:var(--text);
             font-size:13px; font-family:inherit; outline:none;
           " onkeydown="sekiwariKeydown(event)">
           <button onclick="addSekiwari()" style="
             background:var(--accent);
-            color:white; border:none; border-radius:8px;
+            color:white; border:none; border-radius: 4px;
             padding:9px 14px; font-size:13px; font-weight:600;
             cursor:pointer; font-family:inherit; white-space:nowrap;
           ">추가</button>
@@ -1138,8 +1138,8 @@
   </div>
   <!-- 파일 저장/불러오기 (보조) -->
   <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
-    <button onclick="saveItineraryFile()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">💾 파일로 저장</button>
-    <button onclick="document.getElementById('loadItineraryInput').click()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">📂 파일 불러오기</button>
+    <button onclick="saveItineraryFile()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">💾 파일로 저장</button>
+    <button onclick="document.getElementById('loadItineraryInput').click()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">📂 파일 불러오기</button>
   </div>
 </div>
 
@@ -1160,7 +1160,7 @@
         <input type="text" id="weatherStartDate" placeholder="20260524 또는 2026-05-24" maxlength="10"
           oninput="formatStartDate(this); onWeatherStartDateInput();"
           onblur="normalizeStartDate(this);"
-          style="padding:8px 30px 8px 10px; background:var(--surface); border:1px solid var(--border); border-radius:6px; color:var(--text); font-family:inherit; font-size:14px; width:240px;">
+          style="padding:8px 30px 8px 10px; background:var(--surface); border:1px solid var(--border); border-radius: 3px; color:var(--text); font-family:inherit; font-size:14px; width:240px;">
         <span onclick="document.getElementById('weatherStartDatePicker').showPicker ? document.getElementById('weatherStartDatePicker').showPicker() : document.getElementById('weatherStartDatePicker').click()"
           style="position:absolute; right:10px; top:50%; transform:translateY(-50%);
                  font-size:14px; cursor:pointer; opacity:0.6; user-select:none;"
@@ -1182,7 +1182,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1209_2140</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1209_2147</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -3707,13 +3707,13 @@ ${extractedText}`;
     btnWrap.innerHTML = `
       <button id="pdfCopyBtn" onclick="copyPdfPrompt()" style="
         background: var(--accent);
-        color: white; border: none; border-radius: 8px;
+        color: white; border: none; border-radius: 4px;
         padding: 10px 18px; font-size: 14px; font-weight: 600;
         cursor: pointer; font-family: inherit;
       ">📋 클로드용 변환 프롬프트 복사</button>
       <button onclick="window.open('https://claude.ai/new', '_blank')" style="
         background: rgba(79,142,247,0.2); border: 1px solid rgba(79,142,247,0.5);
-        color: var(--accent); border-radius: 8px;
+        color: var(--accent); border-radius: 4px;
         padding: 10px 18px; font-size: 14px; font-weight: 600;
         cursor: pointer; font-family: inherit; margin-left: 8px;
       ">🤖 Claude 채팅 열기</button>
@@ -3913,7 +3913,7 @@ function renderPreview() {
     html += `<div style="
       background: rgba(79,142,247,0.07);
       border: 1px solid rgba(79,142,247,0.3);
-      border-radius: 10px;
+      border-radius: 4px;
       padding: 12px 16px;
       margin-bottom: 16px;
       display: flex;
@@ -5164,8 +5164,8 @@ function printItinerary() {
   @media print { body { margin:5px; } @page { margin:8mm; size:A4 landscape; } }
 </style>
 </head><body>
-${groupName ? `<div style="border:2px solid #1a1a2e;border-radius:6px;background:#eef2ff;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">🏢 단체명 / 상품코드 : ${groupName}</div>` : ''}
-${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius:6px;background:#fff3cd;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">🪑 세키와리(좌석배치) : ${getSekiwariText()}</div>` : ''}
+${groupName ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;background:#eef2ff;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">🏢 단체명 / 상품코드 : ${groupName}</div>` : ''}
+${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;background:#fff3cd;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">🪑 세키와리(좌석배치) : ${getSekiwariText()}</div>` : ''}
 <h1>✈️ ${title}</h1>
 <div class="info-box">
 <table>
@@ -5283,10 +5283,10 @@ function printCardItinerary() {
   h1 { text-align:center; font-size:22px; margin:0 0 3px; color:#2e86de; letter-spacing:1px; }
   .sub { text-align:center; font-size:11px; color:#666; margin-bottom:12px; }
   .days { display:grid; grid-template-columns:repeat(${cols},1fr); gap:10px; align-items:start; }
-  .day { border:2px solid #ccc; border-radius:12px; overflow:hidden; page-break-inside:avoid; background:#fff; }
+  .day { border:2px solid #ccc; border-radius: 4px; overflow:hidden; page-break-inside:avoid; background:#fff; }
   .day-h { color:#fff; text-align:center; font-weight:800; padding:6px 4px; font-size:14px; }
   .items { padding:8px 8px 5px; }
-  .it { display:flex; gap:6px; align-items:flex-start; padding:4px; border-radius:6px; margin-bottom:2px; }
+  .it { display:flex; gap:6px; align-items:flex-start; padding:4px; border-radius: 3px; margin-bottom:2px; }
   .it-time { flex:0 0 72px; font-weight:700; font-size:11px; text-align:right; white-space:nowrap; }
   .it-txt { flex:1; font-size:11.5px; line-height:1.45; word-break:break-word; }
   .it-note { font-size:9.5px; color:#777; margin-top:1px; }
@@ -5294,13 +5294,13 @@ function printCardItinerary() {
   .it-flight { background:#e8f0fe; }
   .it-meal { background:#eafaf1; }
   .mv { text-align:center; color:#999; font-size:10px; margin:2px 0; }
-  .notice { margin-top:12px; border:1.5px solid #f5c26b; background:#fff8ec; border-radius:10px; padding:8px 12px; font-size:10.5px; color:#7a5b1e; }
+  .notice { margin-top:12px; border:1.5px solid #f5c26b; background:#fff8ec; border-radius: 4px; padding:8px 12px; font-size:10.5px; color:#7a5b1e; }
   .notice b { font-size:11px; }
   .foot { text-align:center; font-size:9px; color:#aaa; margin-top:8px; }
   @media print { body { margin:5px; } @page { margin:8mm; size:A4 ${dayCount > 3 ? 'landscape' : 'portrait'}; } }
 </style></head><body>
-${groupName ? `<div style="border:2px solid #2e86de;border-radius:8px;background:#eef2ff;padding:8px 14px;margin-bottom:8px;text-align:center;font-size:15px;font-weight:800;color:#1a1a2e;">🏢 단체명 / 상품코드 : ${groupName}</div>` : ''}
-${getSekiwariText() ? `<div style="border:2px solid #2e86de;border-radius:8px;background:#fff3cd;padding:8px 14px;margin-bottom:8px;text-align:center;font-size:15px;font-weight:800;color:#1a1a2e;">🪑 세키와리(좌석배치) : ${getSekiwariText()}</div>` : ''}
+${groupName ? `<div style="border:2px solid #2e86de;border-radius: 4px;background:#eef2ff;padding:8px 14px;margin-bottom:8px;text-align:center;font-size:15px;font-weight:800;color:#1a1a2e;">🏢 단체명 / 상품코드 : ${groupName}</div>` : ''}
+${getSekiwariText() ? `<div style="border:2px solid #2e86de;border-radius: 4px;background:#fff3cd;padding:8px 14px;margin-bottom:8px;text-align:center;font-size:15px;font-weight:800;color:#1a1a2e;">🪑 세키와리(좌석배치) : ${getSekiwariText()}</div>` : ''}
 <h1>✈️ ${mainTitle}</h1>
 <div class="sub">${subParts}</div>
 <div class="days">${daysHtml}</div>
@@ -5508,7 +5508,7 @@ function renderSekiwariTags() {
     <span onclick="removeSekiwari('${v}')" style="
       display:inline-flex; align-items:center; gap:4px;
       background:rgba(79,142,247,0.18); border:1px solid rgba(79,142,247,0.4);
-      color:var(--accent); border-radius:20px;
+      color:var(--accent); border-radius: 4px;
       padding:3px 10px; font-size:12px; font-weight:700;
       cursor:pointer; white-space:nowrap;
       transition:background 0.15s;
