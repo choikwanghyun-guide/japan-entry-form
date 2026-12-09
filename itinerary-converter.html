@@ -1039,6 +1039,25 @@
   .imp-jsonbox { width:100%; box-sizing:border-box; min-height:110px; background:var(--bg3); border:1px solid var(--border); border-radius: 4px; padding:12px; color:var(--text); font-size:13px; font-family:monospace; outline:none; resize:vertical; line-height:1.5; margin-top:2px; }
   .imp-fill { width:100%; padding:13px; margin-top:10px; background:var(--accent); color:#fff; border:none; border-radius: 4px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
   .imp-fill:hover { filter:brightness(1.05); }
+  /* 입력 방법 가로 3칸 (노션식 드래그) */
+  .method-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:12px; margin:14px 0 16px; align-items:stretch; }
+  .method-card { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:14px; display:flex; flex-direction:column; }
+  .method-card.dragging { opacity:0.4; }
+  .method-card.drop-target { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .method-head { cursor:grab; user-select:none; }
+  .method-head:active { cursor:grabbing; }
+  .method-title { font-size:14px; font-weight:700; color:var(--text); }
+  .method-desc { font-size:12px; color:var(--text2); line-height:1.5; margin:3px 0 0; }
+  .method-body { margin-top:auto; padding-top:12px; }
+  .method-btn { width:100%; box-sizing:border-box; padding:11px 10px; border-radius:4px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; border:1px solid transparent; }
+  .method-btn.primary { background:var(--accent); color:var(--on-accent); }
+  .method-btn.ghost { background:var(--bg2); color:var(--text); border-color:var(--border); }
+  .method-btn.ghost:hover { border-color:var(--text3); }
+  .method-ai-row { display:flex; gap:6px; margin-top:7px; }
+  .method-ai-row a { flex:1; display:inline-flex; align-items:center; justify-content:center; padding:8px 4px; border-radius:4px; font-size:11.5px; font-weight:600; text-decoration:none; background:var(--bg2); color:var(--text); border:1px solid var(--border); }
+  .method-ai-row a:hover { border-color:var(--text3); }
+  .method-card .upload-zone { margin:0; padding:13px 10px; justify-content:center; text-align:center; font-size:13px; }
+  .method-card .file-info { margin-top:8px; }
 </style>
 <div class="card">
   <div class="card-title"><div class="step-badge">1</div> 확정서/일정표로 내용 채우기
@@ -1047,33 +1066,55 @@
 
   <p class="imp-desc" style="background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.3);border-radius: 4px;padding:10px 12px;"><b>하나투어·참좋은여행 링크</b>는 <b>클로드 채팅</b>에 붙여넣으면 JSON으로 변환해 드려요.</p>
 
-  <div class="imp-saved">
-    <span>내 컴퓨터에 저장한 파일 불러오기</span>
-    <button onclick="document.getElementById('loadItineraryInput').click()">파일 불러오기</button>
-    <input type="file" id="loadItineraryInput" accept=".itinerary,.json" style="display:none" onchange="loadItineraryFile(this)">
+  <div class="method-grid" id="methodGrid">
+
+    <div class="method-card" data-method="excel" draggable="true" ondragstart="methodDragStart(event)" ondragend="methodDragEnd(event)" ondragover="methodDragOver(event)" ondrop="methodDrop(event)">
+      <div class="method-head" title="끌어서 순서 변경">
+        <div class="method-title">엑셀·워드</div>
+        <div class="method-desc">확정서 엑셀·워드 올리기</div>
+      </div>
+      <div class="method-body">
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.pdf,.docx,.hwp,.jpg,.jpeg,.png,.gif,.webp" onchange="handleConfirmFile(this)">
+          파일 선택·드래그
+        </div>
+        <div class="file-info" id="fileInfo">
+          <span></span>
+          <span class="file-info-name" id="fileName">-</span>
+          <span class="file-info-size" id="fileSize">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="method-card" data-method="ai" draggable="true" ondragstart="methodDragStart(event)" ondragend="methodDragEnd(event)" ondragover="methodDragOver(event)" ondrop="methodDrop(event)">
+      <div class="method-head" title="끌어서 순서 변경">
+        <div class="method-title">AI로 변환</div>
+        <div class="method-desc">이미지·한글·PDF를 AI로</div>
+      </div>
+      <div class="method-body">
+        <button type="button" class="method-btn primary" onclick="copyConvertPrompt(this)">명령어 복사</button>
+        <div class="method-ai-row">
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener">챗GPT</a>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener">제미나이</a>
+          <a href="https://claude.ai/new" target="_blank" rel="noopener">클로드</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="method-card" data-method="load" draggable="true" ondragstart="methodDragStart(event)" ondragend="methodDragEnd(event)" ondragover="methodDragOver(event)" ondrop="methodDrop(event)">
+      <div class="method-head" title="끌어서 순서 변경">
+        <div class="method-title">저장 파일 열기</div>
+        <div class="method-desc">내 컴퓨터의 일정표 파일</div>
+      </div>
+      <div class="method-body">
+        <button type="button" class="method-btn ghost" onclick="document.getElementById('loadItineraryInput').click()">파일 불러오기</button>
+        <input type="file" id="loadItineraryInput" accept=".itinerary,.json" style="display:none" onchange="loadItineraryFile(this)">
+      </div>
+    </div>
+
   </div>
 
-  <div class="imp-step"><span class="step-badge">1</span>엑셀·워드 파일 불러오기</div>
-  <div class="upload-zone" id="uploadZone">
-    <input type="file" id="fileInput" accept=".xlsx,.xls,.pdf,.docx,.hwp,.jpg,.jpeg,.png,.gif,.webp" onchange="handleConfirmFile(this)">
-    엑셀·워드 파일 선택 또는 드래그 해서 올려두기
-  </div>
-  <div class="file-info" id="fileInfo">
-    <span></span>
-    <span class="file-info-name" id="fileName">-</span>
-    <span class="file-info-size" id="fileSize">-</span>
-  </div>
-
-  <div class="imp-step"><span class="step-badge">2</span>이미지·한글·PDF는 AI로 변환</div>
-  <p class="imp-sub">명령어 복사 → AI에 확정서와 함께 붙여넣기 → 받은 JSON을 3번 칸에</p>
-  <button type="button" class="imp-btn imp-copy" onclick="copyConvertPrompt(this)">명령어(프롬프트) 복사</button>
-  <div class="imp-row">
-    <a class="imp-btn imp-gpt" href="https://chatgpt.com/" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="margin-right:6px;flex-shrink:0;"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.1419.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>챗GPT ↗</a>
-    <a class="imp-btn imp-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="margin-right:6px;flex-shrink:0;"><path d="M12 1.5c.3 5.85 4.65 10.2 10.5 10.5-5.85.3-10.2 4.65-10.5 10.5-.3-5.85-4.65-10.2-10.5-10.5C6.85 11.7 11.2 7.35 11.5 1.5z"/></svg>제미나이 ↗</a>
-    <a class="imp-btn imp-claude" href="https://claude.ai/new" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="margin-right:6px;flex-shrink:0;"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="5.3" y2="18.7"/></svg>클로드 ↗</a>
-  </div>
-
-  <div class="imp-step"><span class="step-badge">3</span>AI로 변환한 JSON 붙여넣기</div>
+  <p class="imp-sub" style="margin:2px 0 6px;"><b>AI에서 받은 JSON</b>을 붙여넣고 아래 "채우기"를 누르세요.</p>
   <textarea id="jsonInput" class="imp-jsonbox" placeholder="JSON 여기에 붙여넣기" oninput="checkJsonInput(this)"></textarea>
   <button type="button" class="imp-fill" onclick="pasteJson()">채우기</button>
   <div style="display:flex;justify-content:flex-end;margin-top:6px;">
@@ -1084,6 +1125,51 @@
   <div id="uploadAlert"></div>
   <div id="formatBadge" style="display:none"></div>
 </div>
+
+<script>
+(function(){
+  var dragEl = null;
+  window.methodDragStart = function(e){
+    dragEl = e.currentTarget;
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', dragEl.dataset.method || ''); } catch(_){}
+    var el = dragEl;
+    setTimeout(function(){ if (el) el.classList.add('dragging'); }, 0);
+  };
+  window.methodDragEnd = function(e){
+    if (dragEl) dragEl.classList.remove('dragging');
+    dragEl = null;
+  };
+  window.methodDragOver = function(e){
+    if (!dragEl) return;            // 파일 업로드 드래그는 건드리지 않음
+    e.preventDefault();
+    var t = e.currentTarget;
+    if (t === dragEl) return;
+    var grid = t.parentNode;
+    var cards = Array.prototype.slice.call(grid.children);
+    if (cards.indexOf(dragEl) < cards.indexOf(t)) grid.insertBefore(dragEl, t.nextSibling);
+    else grid.insertBefore(dragEl, t);
+  };
+  window.methodDrop = function(e){
+    if (!dragEl) return;            // 파일 드롭은 uploadZone(파일 입력)이 처리
+    e.preventDefault();
+    try {
+      var ids = Array.prototype.slice.call(document.getElementById('methodGrid').children).map(function(c){return c.dataset.method;});
+      localStorage.setItem('methodOrder', JSON.stringify(ids));
+    } catch(_){}
+  };
+  try {
+    var o = JSON.parse(localStorage.getItem('methodOrder'));
+    var grid = document.getElementById('methodGrid');
+    if (o && o.length && grid) {
+      o.forEach(function(id){
+        var el = grid.querySelector('[data-method="'+id+'"]');
+        if (el) grid.appendChild(el);
+      });
+    }
+  } catch(_){}
+})();
+</script>
 
 <!-- STEP 2: 공통 정보 -->
 <div class="card" id="infoCard" style="display:none">
@@ -1242,7 +1328,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_0723</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_0735</span></div>
 
 <script>
 // ── 전역 상태 ──
