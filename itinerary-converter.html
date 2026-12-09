@@ -82,9 +82,8 @@
   .header h1 {
     font-size: 26px;
     font-weight: 800;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text);
+    letter-spacing: -0.02em;
     margin-bottom: 6px;
   }
   .header p { font-size: 15px; color: var(--text2); }
@@ -96,6 +95,12 @@
     border-radius: var(--radius);
     padding: 20px;
     margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    transition: box-shadow 0.18s ease, transform 0.18s ease;
+  }
+  .card:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    transform: translateY(-1px);
   }
   .card-title {
     font-size: 17px;
@@ -114,7 +119,7 @@
   }
   .new-itin-btn:hover { background: rgba(62,207,142,0.28); border-color: var(--accent2); }
   .step-badge {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    background: var(--accent);
     color: white;
     width: 24px; height: 24px;
     border-radius: 50%;
@@ -151,7 +156,7 @@
   .upload-text strong { color: var(--accent); display: block; font-size: 16px; margin-bottom: 3px; }
   .upload-btn {
     flex-shrink: 0;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    background: var(--accent);
     color: white; border-radius: 8px;
     padding: 10px 20px; font-size: 15px; font-weight: 600;
     pointer-events: none;
@@ -221,7 +226,7 @@
   .itinerary-preview { display: none; }
   .day-block { margin-bottom: 20px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
   .day-header {
-    background: linear-gradient(135deg, rgba(79,142,247,0.2), rgba(62,207,142,0.1));
+    background: rgba(79,142,247,0.08);
     padding: 12px 14px; font-size: 15px; font-weight: 700; color: var(--accent);
     display: flex; align-items: center; justify-content: center; gap: 8px;
   }
@@ -621,15 +626,15 @@
   }
   .btn:active { transform: scale(0.98); }
   .btn-excel {
-    background: linear-gradient(135deg, #1d6f42, #2e9c5c);
+    background: #2e9c5c;
     color: white;
   }
   .btn-print {
-    background: linear-gradient(135deg, #555, #777);
+    background: #5a616b;
     color: white;
   }
   .btn-web {
-    background: linear-gradient(135deg, var(--accent), #6b42f7);
+    background: var(--accent);
     color: white;
   }
   .btn-disabled {
@@ -718,9 +723,9 @@
     word-break: break-word;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
-  .toast.success { background: linear-gradient(135deg, #1f9d55, #15803d); }
-  .toast.error   { background: linear-gradient(135deg, #dc2626, #b91c1c); }
-  .toast.info    { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+  .toast.success { background: #1f9d55; }
+  .toast.error   { background: #dc2626; }
+  .toast.info    { background: #2563eb; }
 
   /* ===== 구글 드라이브 동기화 ===== */
   #syncCard { border-left: 3px solid var(--accent); }
@@ -747,8 +752,8 @@
     font-size: 13px; font-weight: 600; cursor: pointer;
     font-family: inherit; color: #fff;
   }
-  .sync-up { background: linear-gradient(135deg, var(--accent), #2563eb); }
-  .sync-down { background: linear-gradient(135deg, var(--accent2), #2eb87a); }
+  .sync-up { background: var(--accent); }
+  .sync-down { background: var(--accent2); }
   .sync-btn-action:hover { transform: translateY(-1px); }
 
   .sync-btn-logout {
@@ -970,7 +975,7 @@
   #uploadZone { border:none !important; background:#1e7e4f; color:#fff; justify-content:center; padding:13px; border-radius:9px; font-weight:600; font-size:14px; margin-bottom:0; }
   #uploadZone:hover, #uploadZone.dragover { background:#25925f !important; }
   .imp-jsonbox { width:100%; box-sizing:border-box; min-height:110px; background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:12px; color:var(--text); font-size:13px; font-family:monospace; outline:none; resize:vertical; line-height:1.5; margin-top:2px; }
-  .imp-fill { width:100%; padding:13px; margin-top:10px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .imp-fill { width:100%; padding:13px; margin-top:10px; background:var(--accent); color:#fff; border:none; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
   .imp-fill:hover { filter:brightness(1.05); }
 </style>
 <div class="card">
@@ -1088,7 +1093,7 @@
             font-size:13px; font-family:inherit; outline:none;
           " onkeydown="sekiwariKeydown(event)">
           <button onclick="addSekiwari()" style="
-            background:linear-gradient(135deg,var(--accent),var(--accent2));
+            background:var(--accent);
             color:white; border:none; border-radius:8px;
             padding:9px 14px; font-size:13px; font-weight:600;
             cursor:pointer; font-family:inherit; white-space:nowrap;
@@ -1177,7 +1182,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1125_1143</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1209_2140</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2009,20 +2014,20 @@ function clearAlert(id) {
 function showFormatBadge(format) {
   const el = document.getElementById('formatBadge');
   const names = {
-    'tourphone': '🟦 투어폰형',
-    'kta':       '🟩 KTA / 현대드림투어형',
-    'tw':        '🟧 TW 확정서형',
-    'guide':     '📑 가이드 일정표 (자체 양식)',
-    'lotte':     '🟥 롯데 / 부산롯데형',
-    'hanastar':  '🟨 노랑풍선 / 스타재팬형',
-    'hanasaku':  '🟧 하나사쿠 / 여행펀형',
-    'hans':      '📘 한스트래블 (워드)',
-    'yballoon_event': '📄 노랑풍선 행사개요서 (PDF)',
-    'hijapan_confirm': '📄 HI JAPAN 확정서 (PDF)',
-    'url':       '🌐 웹 상품페이지',
-    'image':     '📸 이미지 (AI 인식)',
-    'json':      '📋 JSON 직접 입력',
-    'unknown':   '❓ 알 수 없는 형식',
+    'tourphone': '투어폰형',
+    'kta':       'KTA / 현대드림투어형',
+    'tw':        'TW 확정서형',
+    'guide':     '가이드 일정표 (자체 양식)',
+    'lotte':     '롯데 / 부산롯데형',
+    'hanastar':  '노랑풍선 / 스타재팬형',
+    'hanasaku':  '하나사쿠 / 여행펀형',
+    'hans':      '한스트래블 (워드)',
+    'yballoon_event': '노랑풍선 행사개요서 (PDF)',
+    'hijapan_confirm': 'HI JAPAN 확정서 (PDF)',
+    'url':       '웹 상품페이지',
+    'image':     '이미지 (AI 인식)',
+    'json':      'JSON 직접 입력',
+    'unknown':   '알 수 없는 형식',
   };
   el.style.display = 'block';
   el.innerHTML = `<span class="format-badge">🔍 감지된 형식: ${names[format] || format}</span>`;
@@ -3701,7 +3706,7 @@ ${extractedText}`;
     btnWrap.style.marginTop = '10px';
     btnWrap.innerHTML = `
       <button id="pdfCopyBtn" onclick="copyPdfPrompt()" style="
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        background: var(--accent);
         color: white; border: none; border-radius: 8px;
         padding: 10px 18px; font-size: 14px; font-weight: 600;
         cursor: pointer; font-family: inherit;
@@ -3906,7 +3911,7 @@ function renderPreview() {
   html += `<div class="mobile-scroll-hint">📱 휴대폰에서는 카드 형태로 보여요. 각 항목을 위아래로 넘기며 확인하세요</div>`;
   if (groupName) {
     html += `<div style="
-      background: linear-gradient(135deg, rgba(79,142,247,0.15), rgba(62,207,142,0.1));
+      background: rgba(79,142,247,0.07);
       border: 1px solid rgba(79,142,247,0.3);
       border-radius: 10px;
       padding: 12px 16px;
