@@ -1014,8 +1014,9 @@
   .imp-desc b { color:var(--text); }
   .imp-saved { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; background:var(--bg3); border:1px solid var(--border); border-radius: 4px; margin-bottom:18px; }
   .imp-saved span { font-size:12.5px; color:var(--text2); }
-  .imp-saved button { margin-left:auto; background:var(--accent); color:var(--on-accent); border:1px solid transparent; border-radius: 4px; padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
-  .imp-step { font-size:13.5px; color:var(--text); font-weight:700; margin:18px 0 8px; }
+  .imp-saved button { margin-left:auto; margin-right:-12px; background:var(--accent); color:var(--on-accent); border:1px solid transparent; border-radius: 4px; padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .imp-step { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--text); font-weight:700; margin:18px 0 8px; }
+  .imp-step .step-badge { width:18px; height:18px; font-size:11px; }
   .imp-row { display:flex; gap:8px; flex-wrap:wrap; }
   .imp-btn { padding:11px 14px; border-radius: 4px; font-size:14px; font-weight:600; border:none; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; flex:1; text-align:center; font-family:inherit; transition:filter 0.15s; }
   .imp-btn:hover { filter:brightness(1.12); }
@@ -1044,7 +1045,7 @@
     <input type="file" id="loadItineraryInput" accept=".itinerary,.json" style="display:none" onchange="loadItineraryFile(this)">
   </div>
 
-  <div class="imp-step">1) 엑셀·워드 파일 불러오기</div>
+  <div class="imp-step"><span class="step-badge">1</span>엑셀·워드 파일 불러오기</div>
   <div class="upload-zone" id="uploadZone">
     <input type="file" id="fileInput" accept=".xlsx,.xls,.pdf,.docx,.hwp,.jpg,.jpeg,.png,.gif,.webp" onchange="handleConfirmFile(this)">
     엑셀·워드 파일 선택 또는 드래그 해서 올려두기
@@ -1055,7 +1056,7 @@
     <span class="file-info-size" id="fileSize">-</span>
   </div>
 
-  <div class="imp-step">2) 이미지·한글·PDF는 AI로 변환</div>
+  <div class="imp-step"><span class="step-badge">2</span>이미지·한글·PDF는 AI로 변환</div>
   <p class="imp-sub">명령어 복사 → AI에 확정서와 함께 붙여넣기 → 받은 JSON을 3번 칸에</p>
   <button type="button" class="imp-btn imp-copy" onclick="copyConvertPrompt(this)">명령어(프롬프트) 복사</button>
   <div class="imp-row">
@@ -1064,7 +1065,7 @@
     <a class="imp-btn imp-claude" href="https://claude.ai/new" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="margin-right:6px;flex-shrink:0;"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="5.3" y2="18.7"/></svg>클로드 ↗</a>
   </div>
 
-  <div class="imp-step">3) AI로 변환한 JSON 붙여넣기</div>
+  <div class="imp-step"><span class="step-badge">3</span>AI로 변환한 JSON 붙여넣기</div>
   <textarea id="jsonInput" class="imp-jsonbox" placeholder="JSON 여기에 붙여넣기" oninput="checkJsonInput(this)"></textarea>
   <button type="button" class="imp-fill" onclick="pasteJson()">채우기</button>
   <div style="display:flex;justify-content:flex-end;margin-top:6px;">
@@ -1233,7 +1234,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_0713</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_0719</span></div>
 
 <script>
 // ── 전역 상태 ──
