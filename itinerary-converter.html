@@ -1341,7 +1341,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_1958</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_2119</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -4350,8 +4350,8 @@ function showFoodModal(di, places, list){
         ${meta.length?'<div class="fm-meta">'+meta.join(' &nbsp;·&nbsp; ')+'</div>':''}
         ${note}
         <div class="fm-acts">
-          <button onclick="addFood(${di},${idx},'중식')">중식 비고에 넣기</button>
-          <button onclick="addFood(${di},${idx},'석식')">석식 비고에 넣기</button>
+          <button onclick="addFood(${di},${idx},'중식')">중식 내용에 넣기</button>
+          <button onclick="addFood(${di},${idx},'석식')">석식 내용에 넣기</button>
           <button onclick="copyFood(${idx})">복사</button>
           <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">지도</a>
         </div>
@@ -4376,14 +4376,16 @@ function copyFood(idx){
 }
 function addFood(di, idx, slot){
   const item=(window._foodList||[])[idx]; if(!item) return;
-  const text=_foodText(item.r);
+  const r=item.r;
+  // 내용 칸(item.note)에 넣는 형식: 식당명 / 전화번호 / 메뉴 / 주소 / 기타메모
+  const text=[r.name, r.tel, r.menu, r.addr, r.note].filter(Boolean).join(' / ');
   const day=parsedData.days[di];
-  let target=(day.items||[]).find(it => (it.desc||'').includes(slot));
-  if(!target){ target={arrive:'',depart:'',transport:'',place:item.r.name,desc:slot,meal:item.r.menu||'',note:'',type:'meal'}; day.items.push(target); }
+  let target=(day.items||[]).find(it => ((it.desc||'')+' '+(it.meal||'')).includes(slot));
+  if(!target){ target={arrive:'',depart:'',transport:'',place:r.name,desc:slot,meal:'',note:'',type:'meal'}; day.items.push(target); }
   target.note = (target.note ? target.note+' · ' : '') + text;
   renderPreview();
   closeFoodModal();
-  if (typeof showSyncStatus==='function') showSyncStatus(`${slot} 비고에 "${item.r.name}" 추가했어요.`, 'success');
+  if (typeof showSyncStatus==='function') showSyncStatus(`${slot} 내용 칸에 "${r.name}" 추가했어요.`, 'success');
 }
 
 // 인쇄(표)·엑셀 출력도 편집표의 열 순서(timeColOrder)를 그대로 따르게 하는 헬퍼
