@@ -291,6 +291,12 @@
     font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
   }
   .day-copy-btn:hover { background: rgba(79,142,247,0.3); }
+  .day-food-btn {
+    background: rgba(62,207,142,0.15); border: 1px solid rgba(62,207,142,0.45);
+    color: var(--accent2); border-radius: 3px; padding: 3px 10px; font-size: 12px;
+    font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .day-food-btn:hover { background: rgba(62,207,142,0.3); }
   /* 일차 위/아래 이동 버튼 */
   .day-move-btn {
     background: rgba(255,255,255,0.08); border: 1px solid var(--border);
@@ -1335,7 +1341,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_1932</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_1958</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -4166,6 +4172,220 @@ function colDrop(e, k){
 }
 function colDragEnd(e){ _colDrag = null; }
 
+// ===== 근처 식당 추천 (일가방 식당 수첩 연동) =====
+let _restaurants = null, _restLoading = null;
+function loadRestaurants(){
+  if (_restaurants) return Promise.resolve(_restaurants);
+  if (_restLoading) return _restLoading;
+  _restLoading = fetch('restaurants.json?_cb=' + Date.now())
+    .then(r => r.ok ? r.json() : [])
+    .then(d => { _restaurants = Array.isArray(d) ? d : []; return _restaurants; })
+    .catch(() => { _restaurants = []; return _restaurants; });
+  return _restLoading;
+}
+// 같은 곳의 여러 표기를 한 묶음으로 (canon=대표명, city=주소매칭용 도시). 빠진 곳은 한 줄씩 추가만 하면 됨.
+const PLACE_ALIASES = [
+ {canon:'동대사', city:'나라', names:['동대사','도다이지','東大寺','도다이사']},
+ {canon:'가스가타이샤', city:'나라', names:['가스가타이샤','카스가타이샤','가스가다이샤','카스가다이샤','춘일대사','春日大社','가스가대사']},
+ {canon:'나라공원', city:'나라', names:['나라공원','사슴공원','나라사슴공원']},
+ {canon:'호류지', city:'나라', names:['호류지','法隆寺']},
+ {canon:'청수사', city:'교토', names:['청수사','기요미즈데라','清水寺']},
+ {canon:'후시미이나리', city:'교토', names:['후시미이나리','후시미이나리신사','伏見稲荷']},
+ {canon:'아라시야마', city:'교토', names:['아라시야마','嵐山']},
+ {canon:'기온', city:'교토', names:['기온','하나미코지','祇園']},
+ {canon:'야사카신사', city:'교토', names:['야사카신사','八坂神社']},
+ {canon:'겐로쿠엔', city:'가나자와', names:['겐로쿠엔','겐로쿠원','兼六園']},
+ {canon:'오사카성', city:'오사카', names:['오사카성','오사카죠','大阪城']},
+ {canon:'도톤보리', city:'오사카', names:['도톤보리','道頓堀']},
+ {canon:'신사이바시', city:'오사카', names:['신사이바시','심사이바시','心斎橋']},
+ {canon:'해유관', city:'오사카', names:['해유관','가이유칸','海遊館','덴포잔']},
+ {canon:'USJ', city:'오사카', names:['usj','유니버설','유니버셜','유니버설스튜디오','유니버설스튜디오재팬','유니버셜스튜디오']},
+ {canon:'신세카이', city:'오사카', names:['신세카이','츠텐카쿠','通天閣','新世界','텐노지','아베노하루카스']},
+ {canon:'구로몬시장', city:'오사카', names:['구로몬','구로몬시장','쿠로몬']},
+ {canon:'우메다', city:'오사카', names:['우메다','梅田']},
+ {canon:'고베난킨마치', city:'고베', names:['난킨마치','고베난킨마치','고베모토마치','모토마치','南京町']},
+ {canon:'고베하버랜드', city:'고베', names:['하버랜드','모자이크','고베하버랜드','기타노이진칸']},
+ {canon:'다자이후텐만구', city:'다자이후', names:['다자이후텐만구','다자이후천만궁','태제부천만궁','태재부천만궁','太宰府天満宮','다자이후']},
+ {canon:'캐널시티', city:'후쿠오카', names:['캐널시티','캐널시티하카타']},
+ {canon:'하카타역', city:'후쿠오카', names:['하카타역','하카타','博多駅']},
+ {canon:'후쿠오카타워', city:'후쿠오카', names:['후쿠오카타워','모모치','마크이즈']},
+ {canon:'텐진', city:'후쿠오카', names:['텐진','天神']},
+ {canon:'야나가와', city:'야나가와', names:['야나가와','야나가와뱃놀이','가와구다리']},
+ {canon:'유후인', city:'유후인', names:['유후인','由布院','湯布院']},
+ {canon:'벳푸지옥', city:'벳푸', names:['벳푸','벳부','가마도지옥','지옥순례','지옥계곡']},
+ {canon:'구마모토성', city:'구마모토', names:['구마모토성','熊本城','죠사이엔','스이젠지']},
+ {canon:'아소', city:'아소', names:['아소','아소다이칸보','다이칸보','아소팜','대관봉','아소대관봉']},
+ {canon:'하우스텐보스', city:'사세보', names:['하우스텐보스']},
+ {canon:'구주쿠시마', city:'사세보', names:['구주쿠시마','구주구시마','九十九島']},
+ {canon:'사쿠라지마', city:'가고시마', names:['사쿠라지마','桜島']},
+ {canon:'오타루운하', city:'오타루', names:['오타루','오타루운하','小樽運河']},
+ {canon:'스스키노', city:'삿포로', names:['스스키노','스스키','すすきの']},
+ {canon:'오도리공원', city:'삿포로', names:['오도리공원','오오도리공원','tv타워','삿포로시계탑','삿포로맥주박물관','大通','시로이고이비토','시로이코이비토']},
+ {canon:'노보리베츠', city:'노보리베츠', names:['노보리베츠','노보리베쓰','지다이무라']},
+ {canon:'시코츠호', city:'치토세', names:['시코츠호','支笏湖']},
+ {canon:'하코다테', city:'하코다테', names:['하코다테','고료카쿠','五稜郭']},
+ {canon:'후라노비에이', city:'후라노', names:['후라노','비에이','팜도미타','시키사이','흰수염폭포','청의호수','청의호수','닝구르테라스']},
+ {canon:'알펜루트', city:'도야마', names:['알펜루트','다테야마','구로베','무로도']},
+ {canon:'가와구치코', city:'가와구치코', names:['가와구치코','가와구치호','후지산','河口湖','고텐바']},
+ {canon:'신주쿠', city:'도쿄', names:['신주쿠','가부키초','카부키초','新宿']},
+ {canon:'아사쿠사', city:'도쿄', names:['아사쿠사','센소지','浅草','스카이트리']},
+ {canon:'나리타신쇼지', city:'나리타', names:['신쇼지','신승사','나리타','나리타공항','成田']},
+ {canon:'나고야', city:'나고야', names:['나고야','나고야역','오아시스21']},
+ {canon:'센트레아', city:'도코나메', names:['센트레아','세토레아','주부국제공항','도코나메']},
+ {canon:'다카마츠', city:'다카마츠', names:['다카마츠','리츠린','高松']},
+ {canon:'마쓰야마', city:'마쓰야마', names:['마쓰야마','마츠야마','도고온천','松山']},
+ {canon:'우치코', city:'우치코', names:['우치코','우치코마을','内子']},
+ {canon:'이마바리', city:'이마바리', names:['이마바리','타월미술관','구루시마','今治']},
+ {canon:'닛코', city:'닛코', names:['닛코','도쇼구','日光']},
+ {canon:'오키나와', city:'오키나와', names:['오키나와','국제거리','아메리칸빌리지','우미카지','만좌모','만좌','오키나와월드','나하','차탄']},
+ {canon:'쓰시마', city:'쓰시마', names:['쓰시마','대마도','이즈하라','히타카츠','와타즈미','미우다','한국전망대']},
+];
+function _norm(s){ return String(s||'').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[\s·,./\-_()\[\]{}]/g,''); }
+const _aliasMap = {};
+PLACE_ALIASES.forEach(g => g.names.forEach(n => { _aliasMap[_norm(n)] = g; }));
+function _canonOf(place){
+  const np = _norm(place); if (!np) return null;
+  if (_aliasMap[np]) return _aliasMap[np];
+  for (const key in _aliasMap){ if (key.length>=2 && (np.includes(key) || key.includes(np))) return _aliasMap[key]; }
+  return null;
+}
+const CITY_KEYS = {
+ '나라':['나라','nara','奈良'],'교토':['교토','kyoto','京都'],'오사카':['오사카','osaka','大阪'],'고베':['고베','kobe','神戸'],
+ '가나자와':['가나자와','kanazawa','金沢'],'후쿠오카':['후쿠오카','fukuoka','福岡'],'다자이후':['다자이후','dazaifu','太宰府'],
+ '유후인':['유후인','yufu','由布','湯布'],'벳푸':['벳푸','beppu','別府'],'구마모토':['구마모토','kumamoto','熊本'],
+ '아소':['아소','aso','阿蘇'],'사세보':['사세보','sasebo','佐世保'],'가고시마':['가고시마','kagoshima','鹿児島'],
+ '오타루':['오타루','otaru','小樽'],'삿포로':['삿포로','sapporo','札幌'],'하코다테':['하코다테','hakodate','函館'],
+ '후라노':['후라노','furano','富良野','비에이','美瑛'],'도야마':['도야마','toyama','富山'],
+ '가와구치코':['가와구치코','kawaguchi','河口湖','山梨'],'도쿄':['도쿄','tokyo','東京'],'나리타':['나리타','narita','成田'],
+ '나고야':['나고야','nagoya','名古屋'],'도코나메':['도코나메','tokoname','常滑'],'다카마츠':['다카마츠','takamatsu','高松'],
+ '마쓰야마':['마쓰야마','마츠야마','matsuyama','松山'],'우치코':['우치코','uchiko','内子'],'이마바리':['이마바리','imabari','今治'],
+ '닛코':['닛코','nikko','日光'],'오키나와':['오키나와','okinawa','沖縄','那覇'],'쓰시마':['쓰시마','대마도','tsushima','対馬'],
+ '치토세':['치토세','chitose','千歳'],'노보리베츠':['노보리베츠','noboribetsu','登別'],
+};
+function _restCity(r){
+  const hay = (String(r.addr||'')+' '+String(r.area||'')+' '+String(r.near||'')).toLowerCase();
+  for (const city in CITY_KEYS){ if (CITY_KEYS[city].some(k => hay.includes(String(k).toLowerCase()))) return city; }
+  const g = _canonOf(r.near); return g ? g.city : '';
+}
+function _dayPlaces(day){
+  const out = [];
+  (day.items||[]).forEach(it => {
+    if (it.type==='meal' || it.type==='flight') return;
+    const p = (it.place || it.desc || '').trim();
+    if (p && !/^(중식|석식|조식|식사|면세|자유|호텔\s*이동|호텔\s*체크인|휴식)/.test(p)) out.push(p);
+  });
+  return out;
+}
+function recommendFood(di){
+  loadRestaurants().then(rests => {
+    if (!rests.length){ alert('식당 데이터를 불러오지 못했어요. 인터넷 연결을 확인해주세요.'); return; }
+    const day = parsedData.days[di];
+    const places = _dayPlaces(day);
+    const scored = [];
+    rests.forEach(r => {
+      const gR = _canonOf(r.near), cityR = _restCity(r);
+      let best = 0, reason = '';
+      places.forEach(p => {
+        const gP = _canonOf(p); let sc=0, rs='';
+        if (gP && gR && gP.canon===gR.canon){ sc=100; rs=gP.canon+' 근처'; }
+        else {
+          const np=_norm(p), nn=_norm(r.near);
+          if (np && nn && (np.includes(nn)||nn.includes(np)) && Math.min(np.length,nn.length)>=2){ sc=85; rs=(r.near||p)+' 근처'; }
+          else if (gP && cityR && gP.city===cityR){ sc=55; rs=gP.city+' 지역'; }
+        }
+        if (sc>best){ best=sc; reason=rs; }
+      });
+      if (best>0) scored.push({r, sc:best, reason});
+    });
+    scored.sort((a,b)=> b.sc-a.sc || (b.r.n||0)-(a.r.n||0));
+    window._foodList = scored.slice(0, 50);
+    window._foodDay = di;
+    showFoodModal(di, places, window._foodList);
+  });
+}
+function _foodCss(){
+  if (document.getElementById('foodModalCss')) return;
+  const s = document.createElement('style'); s.id='foodModalCss';
+  s.textContent = `
+  #foodModal{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.55);padding:36px 12px;overflow:auto}
+  #foodModal .fm-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;max-width:740px;width:100%;padding:18px 18px 22px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  #foodModal h3{margin:0 0 4px;font-size:17px;color:var(--text)}
+  #foodModal .fm-sub{font-size:12.5px;color:var(--text2);margin:0 0 14px}
+  #foodModal .fm-close{float:right;background:none;border:0;color:var(--text2);font-size:22px;cursor:pointer;line-height:1;padding:0 2px}
+  #foodModal .fm-card{border:1px solid var(--border);border-radius:9px;padding:11px 12px;margin-bottom:9px;background:var(--bg3)}
+  #foodModal .fm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  #foodModal .fm-name{font-weight:700;font-size:14.5px;color:var(--text)}
+  #foodModal .fm-badge{flex:none;font-size:11px;font-weight:600;color:var(--on-accent);background:var(--accent);border-radius:5px;padding:2px 7px;white-space:nowrap}
+  #foodModal .fm-badge.area{background:var(--accent3)}
+  #foodModal .fm-meta{font-size:12.5px;color:var(--text2);margin:5px 0 0;line-height:1.5}
+  #foodModal .fm-meta b{color:var(--text)}
+  #foodModal .fm-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  #foodModal .fm-acts button,#foodModal .fm-acts a{font-size:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:6px;padding:4px 9px;cursor:pointer;text-decoration:none}
+  #foodModal .fm-acts button:hover,#foodModal .fm-acts a:hover{border-color:var(--accent)}
+  #foodModal .fm-empty{padding:26px 0;text-align:center;color:var(--text2)}
+  `;
+  document.head.appendChild(s);
+}
+function closeFoodModal(){ const m=document.getElementById('foodModal'); if(m) m.remove(); }
+function showFoodModal(di, places, list){
+  _foodCss(); closeFoodModal();
+  const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const dayNo = (parsedData.days[di].dayNo || di+1);
+  let cards = '';
+  if (!list.length){
+    cards = `<div class="fm-empty">이 날 관광지(${esc(places.join(', '))}) 근처로 등록된 식당을 못 찾았어요.<br>장소명이 다르게 적혔을 수 있어요(별칭 사전 보강 가능).</div>`;
+  } else {
+    list.forEach((item, idx) => {
+      const r = item.r;
+      const meta = [];
+      if (r.menu)  meta.push('<b>메뉴</b> ' + esc(r.menu));
+      if (r.price) meta.push('<b>단가</b> ' + esc(r.price));
+      if (r.tel)   meta.push('<b>전화</b> ' + esc(r.tel));
+      if (r.r)     meta.push('<b>R</b> ' + esc(r.r));
+      const note = r.note ? ('<div class="fm-meta" style="color:var(--text3)">'+esc(String(r.note).slice(0,90))+(String(r.note).length>90?'…':'')+'</div>') : '';
+      const q = encodeURIComponent(r.addr ? r.addr : (r.name+' '+(r.area||'')));
+      const areaBadge = item.sc>=85 ? '' : ' area';
+      cards += `<div class="fm-card">
+        <div class="fm-top"><span class="fm-name">${esc(r.name)}</span><span class="fm-badge${areaBadge}">${esc(item.reason)}</span></div>
+        ${meta.length?'<div class="fm-meta">'+meta.join(' &nbsp;·&nbsp; ')+'</div>':''}
+        ${note}
+        <div class="fm-acts">
+          <button onclick="addFood(${di},${idx},'중식')">중식 비고에 넣기</button>
+          <button onclick="addFood(${di},${idx},'석식')">석식 비고에 넣기</button>
+          <button onclick="copyFood(${idx})">복사</button>
+          <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">지도</a>
+        </div>
+      </div>`;
+    });
+  }
+  const html = `<div class="fm-box" onclick="event.stopPropagation()">
+    <button class="fm-close" onclick="closeFoodModal()" title="닫기">×</button>
+    <h3>🍴 ${dayNo}일차 근처 식당 추천</h3>
+    <p class="fm-sub">이 날 관광지: ${esc(places.join(' · ')) || '(관광지 없음)'} — 가까운 순으로 ${list.length}곳</p>
+    ${cards}
+  </div>`;
+  const m = document.createElement('div'); m.id='foodModal'; m.innerHTML = html;
+  m.addEventListener('click', closeFoodModal);
+  document.body.appendChild(m);
+}
+function _foodText(r){ return [r.name, r.menu, r.price, r.tel, r.r && ('R '+r.r)].filter(Boolean).join(' / '); }
+function copyFood(idx){
+  const item=(window._foodList||[])[idx]; if(!item) return;
+  const t=_foodText(item.r)+(item.r.note?(' / '+item.r.note):'');
+  navigator.clipboard.writeText(t).then(()=>{ alert('복사됐어요:\n'+t); }).catch(()=>{ prompt('복사하세요:', t); });
+}
+function addFood(di, idx, slot){
+  const item=(window._foodList||[])[idx]; if(!item) return;
+  const text=_foodText(item.r);
+  const day=parsedData.days[di];
+  let target=(day.items||[]).find(it => (it.desc||'').includes(slot));
+  if(!target){ target={arrive:'',depart:'',transport:'',place:item.r.name,desc:slot,meal:item.r.menu||'',note:'',type:'meal'}; day.items.push(target); }
+  target.note = (target.note ? target.note+' · ' : '') + text;
+  renderPreview();
+  closeFoodModal();
+  if (typeof showSyncStatus==='function') showSyncStatus(`${slot} 비고에 "${item.r.name}" 추가했어요.`, 'success');
+}
+
 // 인쇄(표)·엑셀 출력도 편집표의 열 순서(timeColOrder)를 그대로 따르게 하는 헬퍼
 // 표 인쇄: 라벨 도착/출발/이동/체류
 function printTimeHeadHtml(){
@@ -4237,6 +4457,7 @@ function renderPreview() {
         <button class="day-move-btn" onclick="moveDay(${di},-1)" ${di===0?'disabled':''} title="이 날을 하루 앞으로 이동">▲</button>
         <button class="day-move-btn" onclick="moveDay(${di},1)" ${di===parsedData.days.length-1?'disabled':''} title="이 날을 하루 뒤로 이동">▼</button>
         <button class="day-copy-btn" onclick="duplicateDay(${di})" title="이 날 일정을 통째로 복사해 맨 뒤에 추가">이 날 복사</button>
+        <button class="day-food-btn" onclick="recommendFood(${di})" title="이 날 관광지 근처 식당 추천(일가방 식당 수첩)">🍴 근처 식당</button>
       </div>
       <table class="sched-table">
         <thead>
