@@ -1335,7 +1335,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_1849</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_1932</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -1923,14 +1923,16 @@ function duplicateItinerary(id) {
   if (input === null) return;                       // 취소
   const title = input.trim() || suggested;
   const newId = 'itin_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
-  archiveData.push({
+  const newEntry = {
     id: newId,
     title: title,
     data: JSON.parse(JSON.stringify(item.data)),    // 원본과 완전히 분리된 사본
     savedAt: Date.now()
-  });
+  };
+  archiveData.push(newEntry);
   hasUnsavedChanges = true;
   saveArchiveLocal();
+  collectToShared(newEntry);   // 복사본도 팀 공유 시트로 전송
   updateLastSyncDisplay();
   renderArchive();
   showSyncStatus(`✓ "${title}" 복사본을 만들었어요. "구글 드라이브 동기화"를 누르면 다른 기기에서도 볼 수 있어요!`, 'success');
