@@ -989,6 +989,11 @@
       <div id="syncUserName" style="font-weight:600; color:var(--text); font-size:14px;">사용자명</div>
       <div id="syncUserMeta" style="font-size:12px; color:var(--text2);">user@gmail.com</div>
       <div id="lastSyncTime" style="font-size:11px; color:var(--text3); margin-top:2px;"></div>
+      <div style="margin-top:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <label for="guideRealName" style="font-size:12px; color:var(--text2); white-space:nowrap;">가이드 이름</label>
+        <input id="guideRealName" type="text" placeholder="실명 입력 (이 이름으로 저장돼요)" oninput="saveGuideName(this.value)"
+          style="font-size:13px; padding:3px 8px; border:1px solid var(--border); border-radius:4px; background:var(--bg3); color:var(--text); width:230px; max-width:100%;">
+      </div>
     </div>
     <button id="btnSyncUpload" class="sync-btn-action sync-up" onclick="syncToCloud()" style="display:none;">구글 드라이브 동기화</button>
     <button id="btnSyncDownload" class="sync-btn-action sync-down" onclick="syncFromCloud(false)" style="display:none;">불러오기</button>
@@ -1341,7 +1346,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_2119</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_2127</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -1359,6 +1364,10 @@ const ARCHIVE_FILENAME = 'itinerary-archive.json';
 const SHARED_COLLECT_URL = 'https://script.google.com/macros/s/AKfycby2mb6AZRFVCfcKsZyZeDdnuETHvBlHq1Nr5VFLtYE4hl8IiPflHbYlyl3wX8UccOua7A/exec';
 const SHARED_COLLECT_TOKEN = '66812cafbf3d86f0';   // 시트 스크립트의 SHARED_TOKEN과 동일
 
+// 가이드가 입력한 실명(로컬 저장). 없으면 구글 프로필 이름(닉네임)으로 대체.
+function getGuideName() { try { return (localStorage.getItem('guideRealName') || '').trim(); } catch(e){ return ''; } }
+function saveGuideName(v) { try { localStorage.setItem('guideRealName', (v || '').trim()); } catch(e){} }
+
 function collectToShared(entry) {
   try {
     if (!SHARED_COLLECT_URL) return;      // 미설정 시 아무것도 안 함
@@ -1367,7 +1376,7 @@ function collectToShared(entry) {
     const payload = {
       token: SHARED_COLLECT_TOKEN,
       savedAt: new Date((entry && entry.savedAt) || Date.now()).toISOString(),
-      guideName: g.name || '',
+      guideName: getGuideName() || g.name || '',
       guideEmail: g.email || '',
       region: d.region || '',
       startDate: d.startDate || '',
@@ -1561,6 +1570,7 @@ function updateLoginUI(loggedIn) {
   if (loggedIn && googleUser) {
     document.getElementById('syncUserName').textContent = googleUser.name;
     document.getElementById('syncUserMeta').textContent = googleUser.email;
+    var gn = document.getElementById('guideRealName'); if (gn && !gn.value) gn.value = getGuideName();
   }
 }
 
