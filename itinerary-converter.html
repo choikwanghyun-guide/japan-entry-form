@@ -1335,7 +1335,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_1827</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_1849</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -1345,6 +1345,46 @@ let parsedData = null; // { format, title, startDate, nights, flights, transport
 const GOOGLE_CLIENT_ID = '12813919900-1bkc0ce3q32126efepta5b182mpru4ea.apps.googleusercontent.com';
 const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
 const ARCHIVE_FILENAME = 'itinerary-archive.json';
+
+// ===== 팀 공유 수집 (에이전시 기준 일정표용) =====
+// 가이드가 일정표를 저장할 때마다, 사본을 광현님 소유 구글 시트로 자동 전송한다.
+// 전송 통로는 앱스 스크립트 웹앱(아래 URL). URL이 비어 있으면 전송하지 않는다(비활성).
+// 이 URL은 '쓰기 전용 접수처'일 뿐, 광현님 계정/시트 읽기 권한은 주지 않는다.
+const SHARED_COLLECT_URL = 'https://script.google.com/macros/s/AKfycby2mb6AZRFVCfcKsZyZeDdnuETHvBlHq1Nr5VFLtYE4hl8IiPflHbYlyl3wX8UccOua7A/exec';
+const SHARED_COLLECT_TOKEN = '66812cafbf3d86f0';   // 시트 스크립트의 SHARED_TOKEN과 동일
+
+function collectToShared(entry) {
+  try {
+    if (!SHARED_COLLECT_URL) return;      // 미설정 시 아무것도 안 함
+    const g = googleUser || {};
+    const d = (entry && entry.data) || {};
+    const payload = {
+      token: SHARED_COLLECT_TOKEN,
+      savedAt: new Date((entry && entry.savedAt) || Date.now()).toISOString(),
+      guideName: g.name || '',
+      guideEmail: g.email || '',
+      region: d.region || '',
+      startDate: d.startDate || '',
+      groupName: d.groupName || '',
+      nights: d.nights || '',
+      pax: d.pax || '',
+      transport: d.transport || '',
+      departureFlight: d.departureFlight || '',
+      returnFlight: d.returnFlight || '',
+      dayCount: (d.days || []).length,
+      itineraryId: (entry && entry.id) || '',
+      title: (entry && entry.title) || '',
+      dataJson: JSON.stringify(d)
+    };
+    // 응답은 읽지 않는 fire-and-forget. 실패해도 저장 흐름엔 영향 없음.
+    fetch(SHARED_COLLECT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  } catch (e) { /* 수집 실패는 조용히 무시 */ }
+}
 
 let gapiInited = false;
 let gisInited = false;
@@ -1791,6 +1831,7 @@ function saveItineraryToArchive(silent) {
   editingItineraryId = id;
   hasUnsavedChanges = true;
   saveArchiveLocal();
+  collectToShared(entry);   // 팀 공유 시트로 사본 자동 전송(설정됐을 때만)
   updateLastSyncDisplay();
   renderArchive();
   if (!silent) {
