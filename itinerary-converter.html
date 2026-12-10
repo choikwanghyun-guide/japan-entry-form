@@ -1335,7 +1335,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_1700</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1210_1827</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -4123,6 +4123,25 @@ function colDrop(e, k){
 }
 function colDragEnd(e){ _colDrag = null; }
 
+// 인쇄(표)·엑셀 출력도 편집표의 열 순서(timeColOrder)를 그대로 따르게 하는 헬퍼
+// 표 인쇄: 라벨 도착/출발/이동/체류
+function printTimeHeadHtml(){
+  const L = { arrive:'도착', depart:'출발', move:'이동', stay:'체류' };
+  return timeColOrder.map(k => `<th>${L[k]}</th>`).join('');
+}
+function printTimeCellHtml(item){
+  const c = {
+    arrive: `<td class="time-col">${item.arrive||''}</td>`,
+    depart: `<td class="time-col">${item.depart != null ? item.depart : (item.time||'')}</td>`,
+    move:   `<td class="dur-col">${item.moveDur||''}</td>`,
+    stay:   `<td class="dur-col">${item.stayDur||''}</td>`,
+  };
+  return timeColOrder.map(k => c[k]).join('');
+}
+// 엑셀: 라벨 도착/출발/이동시간/체류시간, 열너비(도착·출발 8, 이동·체류 10)
+const EXCEL_TIME_LABEL = { arrive:'도착', depart:'출발', move:'이동시간', stay:'체류시간' };
+const EXCEL_TIME_WIDTH = { arrive:8, depart:8, move:10, stay:10 };
+
 function renderPreview() {
   const container = document.getElementById('itineraryPreview');
   const previewCard = document.getElementById('previewCard');
@@ -5263,7 +5282,7 @@ function downloadExcel() {
 
     // 일자 헤더
     wsData.push([null, `${day.dayNo}일차 ${dateStr} ${guideInfo}`]);
-    wsData.push([null, '도착', '출발', '이동시간', '체류시간', '장소', '내용', '비고']);
+    wsData.push([null].concat(timeColOrder.map(k => EXCEL_TIME_LABEL[k]), ['장소', '내용', '비고']));
 
     const startRow = wsData.length + 1; // 1-based
 
@@ -5282,18 +5301,22 @@ function downloadExcel() {
       const timeCell = (val) => val !== null ? { v: val, t: 'n', z: 'hh:mm', s: { alignment: { horizontal: 'center' } } } : null;
       const durCell  = (val) => val !== null ? { v: val, t: 'n', z: 'hh:mm', s: { alignment: { horizontal: 'center' } } } : null;
 
-      wsData.push([
-        null,
-        timeCell(arriveNum),
-        timeCell(departNum),
-        durCell(moveNum),
-        durCell(stayNum),
-        (item.desc || '').replace(/^[•]\s*/, ''),
-        // 내용 칸은 화면 편집표와 100% 동일하게 note만 사용
-        // (예전엔 transport(전용버스/도보/항공편)를 우선 써서, 손으로 적은 내용이 덮어써졌음)
-        (item.note != null ? item.note : (item.meal || '')) || '',
-        item.note2 || ''
-      ]);
+      const excelTimeCells = {
+        arrive: timeCell(arriveNum),
+        depart: timeCell(departNum),
+        move:   durCell(moveNum),
+        stay:   durCell(stayNum),
+      };
+      wsData.push([null].concat(
+        timeColOrder.map(k => excelTimeCells[k]),
+        [
+          (item.desc || '').replace(/^[•]\s*/, ''),
+          // 내용 칸은 화면 편집표와 100% 동일하게 note만 사용
+          // (예전엔 transport(전용버스/도보/항공편)를 우선 써서, 손으로 적은 내용이 덮어써졌음)
+          (item.note != null ? item.note : (item.meal || '')) || '',
+          item.note2 || ''
+        ]
+      ));
     });
 
     // 빈 행 4개 (일자 구분)
@@ -5306,16 +5329,11 @@ function downloadExcel() {
   const ws = XLSX.utils.aoa_to_sheet(wsData);
 
   // 열 너비 설정
-  ws['!cols'] = [
-    { wch: 3 },  // A
-    { wch: 8 },  // B 도착
-    { wch: 8 },  // C 출발
-    { wch: 10 }, // D 이동시간
-    { wch: 10 }, // E 체류시간
-    { wch: 25 }, // F 장소
-    { wch: 20 }, // G 비고
-    { wch: 15 }, // H 비고
-  ];
+  // A(3) + 시간4열(편집표 순서대로) + 장소(25)/내용(20)/비고(15)
+  ws['!cols'] = [{ wch: 3 }].concat(
+    timeColOrder.map(k => ({ wch: EXCEL_TIME_WIDTH[k] })),
+    [{ wch: 25 }, { wch: 20 }, { wch: 15 }]
+  );
 
   XLSX.utils.book_append_sheet(wb, ws, title.substring(0, 31));
 
@@ -5393,17 +5411,14 @@ ${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;b
     html += `<div class="day-block">
 <div class="day-title">[ ${day.dayNo}일차 ${dateStr} ]</div>
 <table>
-<tr><th>도착</th><th>출발</th><th>이동</th><th>체류</th><th>장소</th><th>내용</th><th>비고</th></tr>`;
+<tr>${printTimeHeadHtml()}<th>장소</th><th>내용</th><th>비고</th></tr>`;
 
     day.items.forEach(item => {
       const cls = item.type === 'hotel' ? ' class="hotel-row"' : item.type === 'flight' ? ' class="flight-row"' : item.type === 'meal' ? ' class="meal-row"' : '';
       const descText = (item.desc || '').replace(/^[•]\s*/,'');
       const noteText = item.note != null ? item.note : (item.meal || '');
       html += `<tr${cls}>
-<td class="time-col">${item.arrive||''}</td>
-<td class="time-col">${item.depart != null ? item.depart : (item.time||'')}</td>
-<td class="dur-col">${item.moveDur||''}</td>
-<td class="dur-col">${item.stayDur||''}</td>
+${printTimeCellHtml(item)}
 <td class="desc-col">${descText}</td>
 <td class="note-col">${noteText}</td>
 <td class="note-col">${item.note2||''}</td>
