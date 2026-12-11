@@ -1009,8 +1009,8 @@
   </div>
   <!-- 로그인 된 상태 -->
   <div id="syncInfoLoggedIn" style="display:none; align-items:center; gap:14px; flex-wrap:wrap;">
-    <span class="sync-dot connected" id="syncStatusDot"></span>
-    <div style="flex:1; min-width:160px;">
+    <span class="sync-dot connected" id="syncStatusDot" style="display:none;"></span>
+    <div style="flex:1; min-width:160px; display:none;">
       <div id="syncUserName" style="font-weight:600; color:var(--text); font-size:14px;">사용자명</div>
       <div id="syncUserMeta" style="font-size:12px; color:var(--text2);">user@gmail.com</div>
       <div id="lastSyncTime" style="font-size:11px; color:var(--text3); margin-top:2px;"></div>
@@ -1152,7 +1152,7 @@
 
   </div>
 
-  <p class="imp-sub" style="margin:2px 0 6px;"><b>AI에서 받은 JSON</b>을 붙여넣고 아래 "채우기"를 누르세요.</p>
+  <p class="imp-sub" style="margin:2px 0 6px;"><b>AI로 바꾼 JSON</b>을 붙여넣고 아래 "채우기"를 누르세요.</p>
   <textarea id="jsonInput" class="imp-jsonbox" placeholder="JSON 여기에 붙여넣기" oninput="checkJsonInput(this)"></textarea>
   <button type="button" class="imp-fill" onclick="pasteJson()">채우기</button>
   <div style="display:flex;justify-content:flex-end;margin-top:6px;">
@@ -1366,7 +1366,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_0013</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_0743</span></div>
 
 <script>
 // ── 전역 상태 ──
