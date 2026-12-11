@@ -1016,7 +1016,7 @@
       <div id="lastSyncTime" style="font-size:11px; color:var(--text3); margin-top:2px;"></div>
     </div>
     <button id="btnSyncUpload" class="sync-btn-action sync-up" onclick="syncToCloud()" style="display:none;">구글 드라이브 동기화</button>
-    <button id="btnSyncDownload" class="sync-btn-action sync-down" onclick="syncFromCloud(false)" style="display:none;">불러오기</button>
+    <button id="btnSyncDownload" class="sync-btn-action sync-down" onclick="syncFromCloud(false)" style="display:none;">새로고침</button>
     <button id="btnLogout" class="sync-btn-logout" onclick="handleLogout()" style="display:none;">로그아웃</button>
   </div>
   <div id="syncStatus" class="sync-status-msg"></div>
@@ -1366,7 +1366,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1211_1517</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1211_2338</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -1719,7 +1719,7 @@ async function syncFromCloud(silent) {
   if (!googleUser) { alert('먼저 구글 로그인 해주세요.'); return; }
   setSyncStatus('syncing');
   const btn = document.getElementById('btnSyncDownload');
-  btn.disabled = true; btn.textContent = '불러오는 중...';
+  btn.disabled = true; btn.textContent = '새로고침 중...';
   try {
     const file = await findArchiveFile();
     if (!file) {
@@ -1754,9 +1754,9 @@ async function syncFromCloud(silent) {
   } catch (err) {
     console.error('[동기화] 오류:', err);
     setSyncStatus('connected');
-    showSyncStatus(`불러오기 실패: ${err.message}`, 'error');
+    showSyncStatus(`새로고침 실패: ${err.message}`, 'error');
   } finally {
-    btn.disabled = false; btn.textContent = '불러오기';
+    btn.disabled = false; btn.textContent = '새로고침';
   }
 }
 
