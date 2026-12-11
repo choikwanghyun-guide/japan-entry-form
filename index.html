@@ -178,6 +178,19 @@
   .print-help summary .tri { display:inline-block; transition:transform 0.15s; color:var(--accent); font-size:11px; }
   .print-help[open] summary .tri { transform:rotate(90deg); }
   .print-help .ph-k { color:var(--text); font-weight:600; }
+  /* 헤더 예시 표 */
+  .hdr-ex-label { font-size:12.5px; color:var(--text); font-weight:600; margin:14px 0 6px; }
+  .hdr-ex-wrap { overflow-x:auto; }
+  .hdr-ex { border-collapse:collapse; font-size:12px; color:var(--text2); white-space:nowrap; }
+  .hdr-ex th { border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600; }
+  .hdr-ex td { border:1px solid var(--border); padding:5px 9px; }
+  /* 헤더 인식 종합 표 (항목 | 이름들 | 예시) */
+  .hdr-ref { border-collapse:collapse; font-size:12.5px; color:var(--text2); width:100%; }
+  .hdr-ref th { border:1px solid var(--border); padding:6px 10px; background:var(--surface); color:var(--text); font-weight:600; text-align:left; white-space:nowrap; }
+  .hdr-ref td { border:1px solid var(--border); padding:6px 10px; vertical-align:top; }
+  .hdr-ref td.f { color:var(--text); font-weight:600; white-space:nowrap; }
+  .hdr-ref td.ex { color:var(--text3); white-space:nowrap; }
+  .hdr-ref td b { color:var(--text); }
 </style>
 </head>
 <body>
@@ -218,57 +231,71 @@
       </summary>
       <div style="padding:2px 16px 16px 16px; font-size:13px; color:var(--text2); line-height:1.75;">
         <p style="margin:0 0 10px;">명부 파일의 <b>첫 줄(제목 줄)</b>에 아래 이름이 있으면 자동으로 인식해요. 오류가 나면 제목을 아래 이름 중 하나로 바꿔보세요. (띄어쓰기·대소문자·괄호주석은 무시돼요.)</p>
-        <div style="margin:0 0 4px;"><span class="ph-k">이름</span> — 아래 <b>셋 중 한 방식</b>이면 돼요:</div>
-        <ul style="margin:0 0 10px; padding-left:18px;">
-          <li>영문 성·이름 따로: <b>영문성</b> / <b>영문이름</b> &nbsp;(또는 <b>Last Name</b>·Surname·Family Name / <b>First Name</b>·Given Name)</li>
-          <li>영문 성명 한 칸에: <b>영문성명</b>, <b>영문명</b>, Full Name, English Name, Romaji</li>
-          <li>한글 이름만 있을 때: <b>한글명</b>, <b>한글이름</b>, <b>성명</b>, <b>이름</b> &nbsp;(한글 → 영문 자동 변환)</li>
-        </ul>
-        <ul style="margin:0 0 10px; padding-left:18px;">
-          <li><span class="ph-k">생년월일</span>: 생년월일, 생일, BIRTH, DOB, 生年月日</li>
-          <li><span class="ph-k">여권번호</span>: 여권번호, 여권, Passport, Passport No</li>
-          <li><span class="ph-k">여권 만료일</span>: 여권만료일, 만료일, 만기, 유효기간, Expiry</li>
-          <li><span class="ph-k">성별</span>: 성별, Sex, Gender, 性別</li>
-          <li><span class="ph-k">주민번호</span>: 주민번호 &nbsp;(생년월일 칸이 없을 때 여기서 생년월일만 뽑아요)</li>
-          <li><span class="ph-k">번호</span>: No, 번호, 순번, Seq</li>
-        </ul>
-        <div style="margin:4px 0 12px;">
-          <div style="font-size:12.5px; color:var(--text); font-weight:600; margin-bottom:6px;">예시 — 이렇게 만들면 인식돼요 (가상 인물)</div>
-          <div style="overflow-x:auto;">
-            <table style="border-collapse:collapse; font-size:12px; color:var(--text2); white-space:nowrap;">
-              <thead><tr>
-                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">번호</th>
-                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">한글명</th>
-                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">영문성</th>
-                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">영문이름</th>
-                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">생년월일</th>
-                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">여권번호</th>
-                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">여권만료일</th>
-                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">성별</th>
-              </tr></thead>
-              <tbody><tr>
-                <td style="border:1px solid var(--border); padding:5px 9px;">1</td>
-                <td style="border:1px solid var(--border); padding:5px 9px;">홍길동</td>
-                <td style="border:1px solid var(--border); padding:5px 9px;">HONG</td>
-                <td style="border:1px solid var(--border); padding:5px 9px;">GILDONG</td>
-                <td style="border:1px solid var(--border); padding:5px 9px;">1443-01-01</td>
-                <td style="border:1px solid var(--border); padding:5px 9px;">M12345678</td>
-                <td style="border:1px solid var(--border); padding:5px 9px;">2033-01-01</td>
-                <td style="border:1px solid var(--border); padding:5px 9px;">M</td>
-              </tr></tbody>
-            </table>
-          </div>
-          <div style="font-size:11px; color:var(--text3); margin-top:5px;">※ 첫 줄은 제목(위 이름들), 둘째 줄부터 손님 정보예요. 영문 이름은 "Hong Gildong"처럼 한 칸(영문성명)에 넣어도 인식돼요.</div>
-        </div>
+        <div class="hdr-ex-wrap" style="margin:8px 0 10px;"><table class="hdr-ref">
+          <thead><tr><th>항목</th><th>이 중 아무 이름이나 제목으로 쓰면 인식돼요</th><th>예시</th></tr></thead>
+          <tbody>
+            <tr><td class="f">번호 <span style="color:var(--text3); font-weight:400;">(선택)</span></td><td><b>번호</b> · No · No. · 순번 · Seq</td><td class="ex">1</td></tr>
+            <tr><td class="f">한글 이름</td><td><b>한글명</b> · 한글이름 · 한글성명 · 성명 · 이름 · 한글 · NAME · Name(KOR) · 성명(한글)</td><td class="ex">홍길동</td></tr>
+            <tr><td class="f">영문 성</td><td><b>영문성</b> · 영문 성 · Last Name · Surname · Family Name</td><td class="ex">HONG</td></tr>
+            <tr><td class="f">영문 이름</td><td><b>영문이름</b> · 영문 이름 · First Name · Given Name</td><td class="ex">GILDONG</td></tr>
+            <tr><td class="f">〈또는〉 영문 성명<br>(성+이름 한 칸)</td><td><b>영문성명</b> · 영문명 · 영문 · 성/명 · Full Name · English Name · Eng Name · Romaji · Name(ENG) · 성명(영문)</td><td class="ex">HONG GILDONG</td></tr>
+            <tr><td class="f">생년월일</td><td><b>생년월일</b> · 생년 · 생일 · 生年月日 · BIRTH · DOB · D.O.B</td><td class="ex">1443-01-01</td></tr>
+            <tr><td class="f">여권번호</td><td><b>여권번호</b> · 여권 번호 · 여권No · 여권 · Passport · Passport No</td><td class="ex">M12345678</td></tr>
+            <tr><td class="f">여권 만료일</td><td><b>여권만료일</b> · 여권만료 · 만료일 · 만기 · 유효기간 · Expiry · EXP</td><td class="ex">2033-01-01</td></tr>
+            <tr><td class="f">성별</td><td><b>성별</b> · 性別 · Sex · Gender</td><td class="ex">M</td></tr>
+            <tr><td class="f">주민번호</td><td><b>주민번호</b> · 주민등록번호 · 주민 <span style="color:var(--text3);">— 생년월일 칸이 없을 때 여기서 생년월일만 뽑아요</span></td><td class="ex">—</td></tr>
+          </tbody>
+        </table></div>
+        <div style="font-size:12px; color:var(--text3); margin:0 0 10px;">※ <b>이름</b>은 「영문 성 + 영문 이름」 / 「영문 성명 한 칸」 / 「한글 이름(자동 영문 변환)」 <b>셋 중 하나</b>만 있으면 돼요. · 첫 줄은 제목, 둘째 줄부터 손님 정보예요. · 제목만 맞으면 열 순서·개수는 달라도 됩니다.</div>
+
+        <div class="hdr-ex-label">영문 이름을 <b>두 칸(성·이름)으로 나눌 때</b> — 제목(첫 줄)은 아래 조합 중 무엇이든 OK</div>
+        <div class="hdr-ex-wrap"><table class="hdr-ex" style="min-width:260px;">
+          <thead><tr><th>성 칸 제목</th><th>이름 칸 제목</th></tr></thead>
+          <tbody>
+            <tr><td>영문성</td><td>영문이름</td></tr>
+            <tr><td>Last Name</td><td>First Name</td></tr>
+            <tr><td>Surname</td><td>Given Name</td></tr>
+            <tr><td>Family Name</td><td>Given Name</td></tr>
+          </tbody>
+        </table></div>
+
+        <div class="hdr-ex-label">그리고 이름 <b>값</b>은 아래 <b>어떤 형태로 써도 다 인식</b>돼요 (성 HONG · 이름 GILDONG)</div>
+        <div class="hdr-ex-wrap"><table class="hdr-ex" style="min-width:260px;">
+          <tbody>
+            <tr><td colspan="2">HONG GILDONG <span style="color:var(--text3);">— 한 칸에 공백으로</span></td></tr>
+            <tr><td colspan="2">HONG/GILDONG <span style="color:var(--text3);">— 한 칸에 슬래시로</span></td></tr>
+            <tr><td colspan="2">HONG GIL DONG <span style="color:var(--text3);">— 이름이 띄어져 있어도 OK</span></td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">HONG</td><td style="font-weight:600; color:var(--text);">GIL DONG</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">HONG</td><td style="font-weight:600; color:var(--text);">GILDONG</td></tr>
+          </tbody>
+        </table></div>
+        <div style="font-size:11px; color:var(--text3); margin:4px 0 12px;">※ 위 3줄 = <b>한 칸</b>에 모두(제목 '영문성명'), 아래 2줄 = <b>성·이름 두 칸</b>으로(제목 '영문성'·'영문이름'). 한글명이 같이 있으면 'HONGGILDONG'처럼 붙여 써도 자동으로 나뉘어요.</div>
+
+        <div class="hdr-ex-label">주민번호 — 제목(첫 줄)은 아래 중 무엇이든 OK</div>
+        <div class="hdr-ex-wrap"><table class="hdr-ex" style="min-width:260px;">
+          <tbody><tr><td>주민번호</td><td>주민등록번호</td><td>주민</td></tr></tbody>
+        </table></div>
+        <div style="font-size:11px; color:var(--text3); margin:4px 0 10px;">※ 주민번호 값은 <b>생년월일 · 생일 · BIRTH · DOB · D.O.B</b> 제목 칸에 넣어도 인식돼요 (앞 6자리로 생년월일만 추출). 꼭 '주민번호' 제목이 아니어도 돼요.</div>
+
+        <div class="hdr-ex-label">그리고 주민번호 <b>값</b>은 아래 <b>어떤 형태로 써도 생년월일을 뽑아내요</b> (생년월일 칸이 따로 없을 때)</div>
+        <div class="hdr-ex-wrap"><table class="hdr-ex" style="min-width:260px;">
+          <tbody>
+            <tr><td style="font-weight:600; color:var(--text);">900101-1234567</td><td style="color:var(--text3);">전체 (하이픈 포함) — 뒷자리는 안 써요</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">900101-1</td><td style="color:var(--text3);">앞 6자리 + 성별 1자리</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">9001011</td><td style="color:var(--text3);">붙여서 7자리</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">900101</td><td style="color:var(--text3);">앞 6자리만 (YYMMDD)</td></tr>
+          </tbody>
+        </table></div>
+        <div style="font-size:11px; color:var(--text3); margin:4px 0 12px;">※ 모두 생년월일 <b>1990-01-01</b>로 인식돼요. 성별 숫자(1·2 = 1900년대, 3·4 = 2000년대)로 연도를 자동 판단해요. <b>주민번호 뒷자리는 저장·인쇄하지 않고 생년월일만 사용</b>해요.</div>
         <p style="margin:0; color:var(--text3); font-size:12px;">※ 국적은 파일에서 안 읽고 <b>기본값(大韓民国)</b>으로 들어가요. 다른 국적 손님은 표에서 직접 바꾸면 돼요.</p>
       </div>
     </details>
   </div>
 
   <div class="card">
-    <div class="card-title"><div class="step-badge">2</div> 공통 정보 입력</div>
-    <!-- 일정표 변환기 저장파일에서 공통정보 불러오기 -->
-    <div style="margin-bottom:16px; padding:12px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:8px;">
+    <div class="card-title"><div class="step-badge" style="user-select:none;" ondblclick="var b=document.getElementById('itineraryBox'); if(b) b.style.display=(b.style.display==='none'?'block':'none');">2</div> 공통 정보 입력</div>
+    <!-- 일정표 변환기 저장파일에서 공통정보 불러오기 (히든: 위 '2' 뱃지 더블클릭으로 표시/숨김) -->
+    <div id="itineraryBox" style="display:none; margin-bottom:16px; padding:12px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:8px;">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <input type="file" id="itineraryInput" accept=".itinerary,.json" style="display:none" onchange="loadItineraryCommon(this)">
         <button type="button" onclick="document.getElementById('itineraryInput').click()" style="background:var(--accent); color:#fff; border:none; border-radius:6px; padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;">일정표 파일에서 공통정보 불러오기</button>
@@ -2851,7 +2878,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1723</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1813</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
