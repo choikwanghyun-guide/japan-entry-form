@@ -1132,7 +1132,7 @@
             <a href="https://claude.ai/new" target="_blank" rel="noopener" title="클로드" aria-label="클로드"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="5.3" y2="18.7"/></svg></a>
           </span>
         </div>
-        <div class="method-desc">이미지·한글·PDF를 AI로</div>
+        <div class="method-desc">이미지·PDF·한글·링크를 JSON으로 바꾸기</div>
       </div>
       <div class="method-body">
         <button type="button" class="method-btn primary" onclick="copyConvertPrompt(this)">명령어 복사</button>
@@ -1366,7 +1366,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1211_2338</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1211_2344</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2093,7 +2093,7 @@ function handleConfirmFile(input) {
 }
 
 // ── 변환 프롬프트 복사 ──
-const CONVERT_PROMPT = `아래는 여행사 확정서(여행상품 일정)야. 다음 JSON 스키마로만 변환해줘. 설명 없이 JSON만 출력해.
+const CONVERT_PROMPT = `아래는 여행사 확정서(여행상품 일정) 또는 여행사 상품 페이지 링크(예: 하나투어·참좋은여행 등)야. 링크가 있으면 그 페이지를 열어서 내용을 읽고, 내용이 붙어 있으면 그대로 써서, 다음 JSON 스키마로만 변환해줘. 설명 없이 JSON만 출력해.
 
 스키마:
 {
@@ -2124,9 +2124,10 @@ const CONVERT_PROMPT = `아래는 여행사 확정서(여행상품 일정)야. �
 - 최상위 departureFlight/returnFlight에는 편명만 (예: BX134), 항공사명 빼기
 - pax는 '예약인원 현재 N명'의 숫자만, region은 '여행도시' 값 그대로
 - groupName은 '단체번호'가 아니라 '상품코드'를 넣기
+- 상품 페이지 링크를 열 수 없으면, 내용을 지어내지 말고 "페이지를 열 수 없어요"라고만 답할 것
 - 시간 모르면 빈 문자열, 절대 지어내지 말 것
 
-[여기에 복사한 일정 붙여넣기]`;
+[여기에 일정 내용을 붙여넣거나, 여행사 상품 페이지 링크(하나투어·참좋은여행 등)를 붙여넣기]`;
 
 function copyConvertPrompt(btn) {
   const original = btn.innerHTML;
