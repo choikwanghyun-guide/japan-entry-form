@@ -232,6 +232,34 @@
           <li><span class="ph-k">주민번호</span>: 주민번호 &nbsp;(생년월일 칸이 없을 때 여기서 생년월일만 뽑아요)</li>
           <li><span class="ph-k">번호</span>: No, 번호, 순번, Seq</li>
         </ul>
+        <div style="margin:4px 0 12px;">
+          <div style="font-size:12.5px; color:var(--text); font-weight:600; margin-bottom:6px;">예시 — 이렇게 만들면 인식돼요 (가상 인물)</div>
+          <div style="overflow-x:auto;">
+            <table style="border-collapse:collapse; font-size:12px; color:var(--text2); white-space:nowrap;">
+              <thead><tr>
+                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">번호</th>
+                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">한글명</th>
+                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">영문성</th>
+                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">영문이름</th>
+                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">생년월일</th>
+                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">여권번호</th>
+                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">여권만료일</th>
+                <th style="border:1px solid var(--border); padding:5px 9px; background:var(--surface); color:var(--text); font-weight:600;">성별</th>
+              </tr></thead>
+              <tbody><tr>
+                <td style="border:1px solid var(--border); padding:5px 9px;">1</td>
+                <td style="border:1px solid var(--border); padding:5px 9px;">홍길동</td>
+                <td style="border:1px solid var(--border); padding:5px 9px;">HONG</td>
+                <td style="border:1px solid var(--border); padding:5px 9px;">GILDONG</td>
+                <td style="border:1px solid var(--border); padding:5px 9px;">1443-01-01</td>
+                <td style="border:1px solid var(--border); padding:5px 9px;">M12345678</td>
+                <td style="border:1px solid var(--border); padding:5px 9px;">2033-01-01</td>
+                <td style="border:1px solid var(--border); padding:5px 9px;">M</td>
+              </tr></tbody>
+            </table>
+          </div>
+          <div style="font-size:11px; color:var(--text3); margin-top:5px;">※ 첫 줄은 제목(위 이름들), 둘째 줄부터 손님 정보예요. 영문 이름은 "Hong Gildong"처럼 한 칸(영문성명)에 넣어도 인식돼요.</div>
+        </div>
         <p style="margin:0; color:var(--text3); font-size:12px;">※ 국적은 파일에서 안 읽고 <b>기본값(大韓民国)</b>으로 들어가요. 다른 국적 손님은 표에서 직접 바꾸면 돼요.</p>
       </div>
     </details>
@@ -239,6 +267,15 @@
 
   <div class="card">
     <div class="card-title"><div class="step-badge">2</div> 공통 정보 입력</div>
+    <!-- 일정표 변환기 저장파일에서 공통정보 불러오기 -->
+    <div style="margin-bottom:16px; padding:12px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:8px;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <input type="file" id="itineraryInput" accept=".itinerary,.json" style="display:none" onchange="loadItineraryCommon(this)">
+        <button type="button" onclick="document.getElementById('itineraryInput').click()" style="background:var(--accent); color:#fff; border:none; border-radius:6px; padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;">일정표 파일에서 공통정보 불러오기</button>
+        <span style="font-size:12px; color:var(--text3);">일정표 변환기에서 "파일로 저장"한 파일(.itinerary / .json)</span>
+      </div>
+      <div id="itineraryAlert" style="margin-top:10px;"></div>
+    </div>
     <div class="form-grid">
       <div class="form-group">
         <div class="hotel-fontrow" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
@@ -1906,6 +1943,86 @@ function formatSize(bytes) {
   return (bytes/1024/1024).toFixed(1) + ' MB';
 }
 
+// ── 일정표 변환기 저장파일(.itinerary/.json)에서 공통정보 불러오기 ──
+// 변환기가 추출해 둔 구조화 데이터를 읽어 공통정보 칸을 자동으로 채운다 (AI·서버 호출 없음).
+function loadItineraryCommon(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    let data;
+    try { data = JSON.parse(e.target.result); }
+    catch (err) {
+      showAlert('itineraryAlert', 'error', '이 파일을 읽을 수 없어요. 일정표 변환기에서 "파일로 저장"한 .itinerary(또는 .json) 파일인지 확인해주세요.');
+      input.value = ''; return;
+    }
+    if (!data || typeof data !== 'object' || !Array.isArray(data.days) ||
+        (data._fileType && data._fileType !== 'guide-itinerary')) {
+      showAlert('itineraryAlert', 'error', '일정표 변환기에서 저장한 파일이 아니에요.\n👉 변환기에서 확정서를 변환한 뒤 "파일로 저장"으로 만든 파일을 올려주세요.');
+      input.value = ''; return;
+    }
+    const filled = [], skipped = [];
+    // 입국일자 ← startDate
+    const ad = normItinDate(data.startDate);
+    if (ad) {
+      const el = document.getElementById('arrivalDate');
+      el.value = ad; el.classList.toggle('filled', true);
+      filled.push('입국일자: ' + ad);
+    } else skipped.push('입국일자');
+    // 항공편명 ← departureFlight (일본으로 가는 출발편)
+    const fl = (data.departureFlight || '').toString().trim();
+    if (fl) { document.getElementById('flightNo').value = fl; filled.push('항공편명: ' + fl); }
+    else skipped.push('항공편명');
+    // 호텔명 ← 첫 번째 hotel 항목 (첫날 숙소)
+    const hotel = findFirstItinHotel(data);
+    if (hotel) { document.getElementById('hotelName').value = hotel; filled.push('호텔명: ' + hotel + '  (※ 일본어 표기 확인/수정 권장)'); }
+    else skipped.push('호텔명');
+    // 체류기간 ← 박수+1 Days (추정)
+    const n = parseInt(data.nights, 10);
+    if (!isNaN(n) && n >= 0) {
+      const days = n + 1;
+      document.getElementById('stayDuration').value = days + ' Days';
+      filled.push('체류기간: ' + days + ' Days  (박수 기준 추정 — 확인 권장)');
+    } else skipped.push('체류기간');
+    // 출발 도시·일본 내 연락처는 일정표에 없음 → 비어 있으면 수동 안내
+    if (!document.getElementById('cityName').value.trim()) skipped.push('출발 도시');
+    if (!document.getElementById('telNo').value.trim()) skipped.push('일본 내 연락처');
+
+    if (filled.length) {
+      let msg = '✅ 일정표에서 공통정보를 채웠어요:\n• ' + filled.join('\n• ');
+      if (skipped.length) msg += '\n\n📝 아래 항목은 일정표에 없어서 직접 입력해주세요:\n• ' + skipped.join('\n• ');
+      showAlert('itineraryAlert', 'success', msg);
+    } else {
+      showAlert('itineraryAlert', 'warning', '일정표에서 채울 수 있는 공통정보를 찾지 못했어요. 파일 내용을 확인해주세요.');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+// 일정표 날짜 → YYYY-MM-DD (20260706 / 2026.7.6 / 2026-07-06 등 허용)
+function normItinDate(s) {
+  if (!s) return '';
+  const m = String(s).match(/(\d{4})\D?(\d{1,2})\D?(\d{1,2})/);
+  if (!m) return '';
+  return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+}
+
+// 일정표 days[]에서 첫 번째 호텔 이름 (type:'hotel'의 desc 우선, 없으면 place)
+function findFirstItinHotel(data) {
+  if (!Array.isArray(data.days)) return '';
+  for (const day of data.days) {
+    const items = (day && Array.isArray(day.items)) ? day.items : [];
+    for (const it of items) {
+      if (it && it.type === 'hotel') {
+        const name = ((it.desc || it.place || '') + '').trim();
+        if (name) return name;
+      }
+    }
+  }
+  return '';
+}
+
 // ── 드래그앤드롭 ──
 ['uploadZone'].forEach((id) => {
   const zone = document.getElementById(id);
@@ -2734,7 +2851,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1706</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1723</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
