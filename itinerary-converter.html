@@ -1366,7 +1366,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1211_2344</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_0013</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2303,7 +2303,9 @@ function parseExcelConfirm(file) {
     else if (format === 'hanasaku') data = parseHanasaku(rows);
     else if (format === 'etravel') data = parseEtravel(rows);
     else {
-      showAlert('uploadAlert', 'error', '지원하지 않는 엑셀 형식이에요.\n투어폰, KTA, TW, 하나사쿠/여행펀, 이트레블, 가이드 일정표 형식을 지원해요.');
+      // 목록에 없는 랜드 양식 → 막지 말고 클로드 변환으로 안내 (시트 내용을 텍스트로 넘김)
+      const flatText = rows.map(r => r.join('\t')).join('\n');
+      showPdfFallbackGuide(flatText, file.name);
       return;
     }
 
@@ -3906,7 +3908,7 @@ function showPdfFallbackGuide(extractedText, fileName) {
   window.__lastPdfText = extractedText;
   window.__lastPdfFileName = fileName;
 
-  const prompt = `다음은 여행 확정서 PDF에서 추출한 텍스트입니다. 이 내용을 아래 JSON 형식으로 변환해주세요 (마크다운 없이 JSON만):
+  const prompt = `다음은 여행 확정서에서 추출한 텍스트입니다. 이 내용을 아래 JSON 형식으로 변환해주세요 (마크다운 없이 JSON만):
 
 {
   "title": "상품명",
@@ -3931,9 +3933,9 @@ function showPdfFallbackGuide(extractedText, fileName) {
 ${extractedText}`;
 
   showAlert('uploadAlert', 'warning',
-    ' 이 PDF 양식은 아직 자동 인식이 안 돼요. 두 가지 방법으로 진행할 수 있어요:\n\n' +
-    '【방법 1】 아래 "클로드용 텍스트 복사" 버튼을 누르고 → 클로드 채팅에 붙여넣기 → 받은 JSON을 위의 "JSON 붙여넣기" 칸에 입력\n\n' +
-    '【방법 2】 PDF를 엑셀이나 워드로 변환 후 다시 업로드'
+    ' 이 양식은 아직 자동 인식이 안 돼요. 두 가지 방법으로 진행할 수 있어요:\n\n' +
+    '【방법 1】 아래 "클로드용 변환 프롬프트 복사" 버튼을 누르고 → 클로드 채팅에 붙여넣기 → 받은 JSON을 위의 "JSON 붙여넣기" 칸에 입력\n\n' +
+    '【방법 2】 파일을 다른 형식(엑셀·워드·PDF 등)으로 저장해 다시 올려보기'
   );
 
   // 알림 영역 아래에 복사 버튼 추가
