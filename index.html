@@ -66,36 +66,36 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   body { background:var(--bg); color:var(--text); font-family:'Noto Sans KR',sans-serif; min-height:100vh; padding:24px; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
   .header, .main, #feedbackBox, #selfTest { word-break:keep-all; overflow-wrap:break-word; }
-  .header { text-align:center; margin:0 auto 24px; padding:24px 32px; background:var(--surface); border-radius:12px; border:1px solid var(--border); box-shadow:var(--shadow); max-width:900px; position:relative; }
+  .header { text-align:center; margin:0 auto 24px; padding:24px 32px; background:var(--surface); border-radius:8px; border:1px solid var(--border); box-shadow:var(--shadow); max-width:900px; position:relative; }
   .header h1 { font-size:22px; font-weight:700; color:var(--text); letter-spacing:-0.02em; margin-bottom:6px; }
   .header p { color:var(--text2); font-size:13px; }
   .badge { display:inline-block; background:rgba(47,158,106,0.10); color:var(--success); border:1px solid rgba(47,158,106,0.20); border-radius:6px; padding:3px 12px; font-size:11px; font-weight:600; margin-top:10px; }
   .main { max-width:900px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
-  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; box-shadow:var(--shadow); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:24px; box-shadow:var(--shadow); }
   .card-title { font-size:15px; font-weight:600; margin-bottom:18px; display:flex; align-items:center; gap:8px; }
-  .step-badge { background:var(--accent); color:white; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
-  .upload-zone { border:2px dashed var(--border); border-radius:12px; padding:28px 36px; cursor:pointer; transition:all 0.2s; position:relative; display:flex; align-items:center; gap:24px; }
+  .step-badge { background:var(--accent); color:white; border-radius:6px; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+  .upload-zone { border:2px dashed var(--border); border-radius:8px; padding:28px 36px; cursor:pointer; transition:all 0.2s; position:relative; display:flex; align-items:center; gap:24px; }
   .upload-zone:hover,.upload-zone.dragover { border-color:var(--accent); background:rgba(79,142,247,0.05); }
   .upload-zone input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
   .upload-icon { font-size:40px; flex-shrink:0; }
   .upload-text { flex:1; color:var(--text2); font-size:14px; line-height:1.6; }
   .upload-text strong { color:var(--accent); display:block; font-size:15px; margin-bottom:4px; }
   .upload-btn { flex-shrink:0; background:var(--accent); color:white; border-radius:8px; padding:10px 24px; font-size:14px; font-weight:600; pointer-events:none; }
-  .file-uploaded { display:flex; align-items:center; gap:10px; background:rgba(62,207,142,0.08); border:1px solid rgba(62,207,142,0.25); border-radius:10px; padding:12px 16px; margin-top:12px; }
+  .file-uploaded { display:flex; align-items:center; gap:10px; background:rgba(62,207,142,0.08); border:1px solid rgba(62,207,142,0.25); border-radius:8px; padding:12px 16px; margin-top:12px; }
   .file-name { font-size:13px; font-weight:500; color:var(--success); }
   .file-size { font-size:11px; color:var(--text3); margin-top:2px; }
   .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .form-group { display:flex; flex-direction:column; gap:6px; }
-  .form-label { font-size:12px; color:var(--text2); font-weight:500; }
+  .form-label { font-size:12px; color:var(--text); font-weight:500; }
   .req { color:var(--accent); font-size:10px; }
   .form-input { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 14px; color:var(--text); font-size:13px; font-family:'Noto Sans KR',sans-serif; width:100%; }
-  .quick-fill { display:inline-flex; align-items:center; font-size:12px; padding:5px 11px; border-radius:7px; border:1px solid var(--border); background:var(--surface2); color:var(--text2); cursor:pointer; font-family:inherit; transition:all 0.12s; }
+  .quick-fill { display:inline-flex; align-items:center; font-size:12px; padding:5px 11px; border-radius:6px; border:1px solid var(--border); background:var(--surface2); color:var(--text2); cursor:pointer; font-family:inherit; transition:all 0.12s; }
   .quick-fill:hover { border-color:var(--accent); color:var(--accent); }
   .form-input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(35,131,226,0.12); }
   .form-input::placeholder { color:var(--text3); }
   .btn-print { background:var(--accent); color:white; border:none; border-radius:8px; padding:14px; font-size:15px; font-weight:600; cursor:pointer; width:100%; font-family:inherit; margin-top:16px; display:flex; align-items:center; justify-content:center; gap:8px; transition:filter 0.15s; }
   .btn-print:hover { filter:brightness(0.94); }
-  .alert { padding:12px 16px; border-radius:10px; font-size:13px; margin-top:12px; display:flex; align-items:flex-start; gap:8px; }
+  .alert { padding:12px 16px; border-radius:8px; font-size:13px; margin-top:12px; display:flex; align-items:flex-start; gap:8px; }
   .alert-success { background:rgba(62,207,142,0.1); border:1px solid rgba(62,207,142,0.3); color:var(--success); }
   .alert-warning { background:rgba(247,184,79,0.1); border:1px solid rgba(247,184,79,0.3); color:var(--warning); }
   .alert-error { background:rgba(247,79,79,0.1); border:1px solid rgba(247,79,79,0.3); color:var(--danger); }
@@ -110,7 +110,7 @@
   .passengers-table td { padding:8px 10px; border-bottom:1px solid var(--border); color:var(--text); font-size:11px; vertical-align:middle; text-align:center; }
   .passengers-table th:first-child, .passengers-table td:first-child { width:38px; padding-left:6px; padding-right:6px; }
   .passengers-table input.rowSel, #selAllChk { vertical-align:middle; margin:0; }
-  .count-badge { background:var(--accent); color:white; border-radius:20px; padding:2px 8px; font-size:11px; font-weight:700; margin-left:auto; }
+  .count-badge { background:var(--accent); color:white; border-radius:6px; padding:2px 8px; font-size:11px; font-weight:700; margin-left:auto; }
   /* 모바일: 공통정보 2열 → 1열로 쌓기, 글자크기 슬라이더 줄 접힘, 가로 넘침 방지 */
   @media (max-width: 640px) {
     body { padding:14px; }
@@ -165,13 +165,20 @@
   input[type="range"]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--accent); border:2px solid var(--surface); box-shadow:0 1px 3px rgba(0,0,0,0.25); }
   #customsOffsetY::-webkit-slider-thumb, #customsOffsetX::-webkit-slider-thumb { background:var(--warning); }
   #customsOffsetY::-moz-range-thumb, #customsOffsetX::-moz-range-thumb { background:var(--warning); }
+  /* 입국일자 달력 아이콘: 라이트/다크 모두 또렷하게 보이도록 */
+  input[type="date"]::-webkit-calendar-picker-indicator { cursor:pointer; opacity:0.75; transition:opacity 0.15s; }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity:1; }
+  body.dark input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(1) brightness(1.3); opacity:0.85; }
+  /* 입국일자 글자 톤: 비었을 땐 다른 칸 안내문처럼 연하게, 날짜 선택 시 입력값처럼 진하게 */
+  #arrivalDate::-webkit-datetime-edit { color:var(--text3); }
+  #arrivalDate.filled::-webkit-datetime-edit { color:var(--text); }
 </style>
 </head>
 <body>
 
 <div class="header">
   <button id="themeToggle" class="theme-toggle no-print" type="button" title="다크/라이트 테마 전환" aria-label="다크/라이트 테마 전환">🌙</button>
-  <h1>일본 입국 서류 자동출력</h1>
+  <h1>일본 입국 서류 자동 출력기</h1>
 
 
 </div>
@@ -181,7 +188,6 @@
     <div class="card-title"><div class="step-badge">1</div> 명부 파일 업로드</div>
     <div class="upload-zone" id="uploadZone">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.txt" onchange="handleFile(this)">
-      <div class="upload-icon">📋</div>
       <div class="upload-text">
         <strong>여행사 명부 파일</strong>
         클릭하거나 파일을 여기에 드래그하세요<br>
@@ -191,7 +197,6 @@
     </div>
     <div id="fileInfo" style="display:none">
       <div class="file-uploaded">
-        <div style="font-size:20px">✅</div>
         <div>
           <div class="file-name" id="fileName"></div>
           <div class="file-size" id="fileSize"></div>
@@ -206,7 +211,7 @@
     <div class="form-grid">
       <div class="form-group">
         <div class="hotel-fontrow" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <label class="form-label" style="margin-bottom:0;">🏨 호텔명</label>
+          <label class="form-label" style="margin-bottom:0;">호텔명</label>
           <div class="hotel-fontctrl" style="display:flex; align-items:center; gap:6px; flex:1; max-width:340px;">
             <span style="font-size:11px; color:var(--text3); white-space:nowrap;">글자 크기 조절</span>
             <span style="font-size:10px; color:var(--text3);">-4</span>
@@ -218,7 +223,7 @@
         </div>
         <input type="text" id="hotelName" class="form-input" placeholder="예: ホテルユニバーサルポート">
         <div class="hotel-fontrow" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px;">
-          <label class="form-label" style="margin-bottom:0; visibility:hidden;" aria-hidden="true">🏨 호텔명</label>
+          <label class="form-label" style="margin-bottom:0; visibility:hidden;" aria-hidden="true">호텔명</label>
           <div class="hotel-fontctrl" style="display:flex; align-items:center; gap:6px; flex:1; max-width:340px;">
             <span style="font-size:11px; color:var(--text3); white-space:nowrap;">호텔명 좌우 위치</span>
             <span style="font-size:10px; color:var(--text3);">좌</span>
@@ -230,11 +235,11 @@
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">✈️ 항공편명</label>
+        <label class="form-label">항공편명</label>
         <input type="text" id="flightNo" class="form-input" placeholder="예: BX182">
       </div>
       <div class="form-group">
-        <label class="form-label">🏙️ 출발 도시 </label>
+        <label class="form-label">출발 도시 </label>
         <input type="text" id="cityName" class="form-input" placeholder="예: BUSAN">
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
           <button type="button" class="quick-fill" onclick="document.getElementById('cityName').value='BUSAN'">Busan</button>
@@ -245,11 +250,11 @@
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">📞 일본 내 연락처</label>
+        <label class="form-label">일본 내 연락처</label>
         <input type="text" id="telNo" class="form-input" placeholder="예: 06-6465-1000">
       </div>
       <div class="form-group">
-        <label class="form-label">📅 체류기간</label>
+        <label class="form-label">체류기간</label>
         <input type="text" id="stayDuration" class="form-input" placeholder="예: 3 Days">
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
           <button type="button" class="quick-fill" onclick="document.getElementById('stayDuration').value='1 Day'">1 Day</button>
@@ -259,8 +264,8 @@
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">🗓️ 입국일자</label>
-        <input type="date" id="arrivalDate" class="form-input" placeholder="예: 2026-05-08" style="font-family:inherit;">
+        <label class="form-label">입국일자</label>
+        <input type="date" id="arrivalDate" class="form-input" placeholder="예: 2026-05-08" style="font-family:inherit;" oninput="this.classList.toggle('filled', !!this.value)">
       </div>
     </div>
     <div id="formAlert"></div>
@@ -274,49 +279,49 @@
     </div>
     <div id="statsBox" style="display:none; margin-bottom:16px;">
       <div style="display:grid; grid-template-columns:repeat(9,1fr); gap:8px;">
-        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 8px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;">
           <div style="font-size:13px;color:var(--text2);height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3;font-weight:500;">전체</div>
           <div id="statTotal" style="font-size:24px;font-weight:700;color:var(--text);margin:2px 0;">0</div>
           <div style="font-size:12px;color:var(--text2);">명</div>
         </div>
-        <div style="background:var(--surface2);border:1px solid rgba(79,142,247,0.3);border-radius:10px;padding:12px 8px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;">
           <div style="font-size:13px;color:var(--text2);height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3;font-weight:500;">남성</div>
-          <div id="statMale" style="font-size:24px;font-weight:700;color:var(--accent);margin:2px 0;">0</div>
+          <div id="statMale" style="font-size:24px;font-weight:700;color:var(--text);margin:2px 0;">0</div>
           <div style="font-size:12px;color:var(--text2);">명</div>
         </div>
-        <div style="background:var(--surface2);border:1px solid rgba(247,79,184,0.3);border-radius:10px;padding:12px 8px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;">
           <div style="font-size:13px;color:var(--text2);height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3;font-weight:500;">여성</div>
-          <div id="statFemale" style="font-size:24px;font-weight:700;color:var(--pink);margin:2px 0;">0</div>
+          <div id="statFemale" style="font-size:24px;font-weight:700;color:var(--text);margin:2px 0;">0</div>
           <div style="font-size:12px;color:var(--text2);">명</div>
         </div>
-        <div style="background:var(--surface2);border:1px solid rgba(247,184,79,0.3);border-radius:10px;padding:12px 8px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;">
           <div style="font-size:13px;color:var(--text2);height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3;font-weight:500;">60세 이상</div>
-          <div id="statSenior" style="font-size:24px;font-weight:700;color:var(--warning);margin:2px 0;">0</div>
+          <div id="statSenior" style="font-size:24px;font-weight:700;color:var(--text);margin:2px 0;">0</div>
           <div style="font-size:12px;color:var(--text2);">명</div>
         </div>
-        <div style="background:var(--surface2);border:1px solid rgba(247,79,79,0.3);border-radius:10px;padding:12px 8px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;">
           <div style="font-size:13px;color:var(--text2);height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3;font-weight:500;">65세 이상</div>
-          <div id="statSenior65" style="font-size:24px;font-weight:700;color:var(--danger);margin:2px 0;">0</div>
+          <div id="statSenior65" style="font-size:24px;font-weight:700;color:var(--text);margin:2px 0;">0</div>
           <div style="font-size:12px;color:var(--text2);">명</div>
         </div>
-        <div style="background:var(--surface2);border:1px solid rgba(255,140,0,0.3);border-radius:10px;padding:12px 8px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;">
           <div style="font-size:13px;color:var(--text2);height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3;font-weight:500;">초등학생 미만</div>
-          <div id="statInfant" style="font-size:24px;font-weight:700;color:var(--warning);margin:2px 0;">0</div>
+          <div id="statInfant" style="font-size:24px;font-weight:700;color:var(--text);margin:2px 0;">0</div>
           <div style="font-size:12px;color:var(--text2);">명</div>
         </div>
-        <div style="background:var(--surface2);border:1px solid rgba(79,142,247,0.3);border-radius:10px;padding:12px 8px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;">
           <div style="font-size:13px;color:var(--text2);height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3;font-weight:500;">초등학생</div>
-          <div id="statElem" style="font-size:24px;font-weight:700;color:var(--accent);margin:2px 0;">0</div>
+          <div id="statElem" style="font-size:24px;font-weight:700;color:var(--text);margin:2px 0;">0</div>
           <div style="font-size:12px;color:var(--text2);">명</div>
         </div>
-        <div style="background:var(--surface2);border:1px solid rgba(62,207,142,0.3);border-radius:10px;padding:12px 8px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;">
           <div style="font-size:13px;color:var(--text2);height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3;font-weight:500;">중학생</div>
-          <div id="statMiddle" style="font-size:24px;font-weight:700;color:var(--success);margin:2px 0;">0</div>
+          <div id="statMiddle" style="font-size:24px;font-weight:700;color:var(--text);margin:2px 0;">0</div>
           <div style="font-size:12px;color:var(--text2);">명</div>
         </div>
-        <div style="background:var(--surface2);border:1px solid rgba(124,106,247,0.3);border-radius:10px;padding:12px 8px;text-align:center;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;">
           <div style="font-size:13px;color:var(--text2);height:28px;display:flex;align-items:center;justify-content:center;line-height:1.3;font-weight:500;">고등학생</div>
-          <div id="statHigh" style="font-size:24px;font-weight:700;color:var(--purple);margin:2px 0;">0</div>
+          <div id="statHigh" style="font-size:24px;font-weight:700;color:var(--text);margin:2px 0;">0</div>
           <div style="font-size:12px;color:var(--text2);">명</div>
         </div>
       </div>
@@ -327,26 +332,26 @@
         <tbody id="passengersBody"></tbody>
       </table>
     </div>
-    <div id="selBar" style="display:none; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:10px 14px;">
+    <div id="selBar" style="display:none; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px 14px;">
       <span style="font-size:13px; color:var(--text2); margin-right:auto;">인쇄 대상 <b id="selCount" style="color:var(--accent);">0</b> / <span id="selTotal">0</span>명 선택됨</span>
       <button type="button" onclick="toggleSelAll(true)" style="font-size:12px; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer;">전체 선택</button>
       <button type="button" onclick="toggleSelAll(false)" style="font-size:12px; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer;">전체 해제</button>
-      <button type="button" onclick="deselectMinors()" title="만 19세 미만을 인쇄 대상에서 제외합니다 (세관신고서용)" style="font-size:12px; padding:6px 12px; border-radius:8px; border:1px solid var(--warning); background:var(--warning); color:#fff; font-weight:600; cursor:pointer;">🧒 미성년자 체크 해제</button>
+      <button type="button" onclick="deselectMinors()" title="만 19세 미만을 인쇄 대상에서 제외합니다 (세관신고서용)" style="font-size:12px; padding:6px 12px; border-radius:8px; border:1px solid var(--warning); background:var(--warning); color:#fff; font-weight:600; cursor:pointer;">미성년자 체크 해제</button>
     </div>
     <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
       <button class="btn-print topbtn" id="btnImmigration" onclick="setMode('immigration')" style="margin-top:0; flex:1;">
-        <span class="bico">🛂</span><span class="btxt">입국신고서 인쇄</span>
+        <span class="btxt">입국신고서 인쇄</span>
       </button>
       <button class="btn-print topbtn" id="btnCustoms" onclick="setMode('customs')" style="margin-top:0; flex:1; background:var(--warning);">
-        <span class="bico">🛃</span><span class="btxt">세관신고서 인쇄</span>
+        <span class="btxt">세관신고서 인쇄</span>
       </button>
-      <button class="btn-print topbtn" id="btnEdCard" onclick="generateEdCard()" style="margin-top:0; flex:1; background:var(--success);">
-        <span class="bico">📥</span><span class="btxt">고객 요약정보 내려받기</span>
+      <button class="btn-print topbtn" id="btnEdCard" onclick="generateEdCard()" style="margin-top:0; flex:1; background:var(--surface2); color:var(--text); border:1px solid var(--border);">
+        <span class="btxt">고객 정보 엑셀로 내려받기</span>
       </button>
     </div>
 
     <!-- 서명 핑크 형광 표시 옵션 -->
-    <div style="margin-top:12px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px 16px;">
+    <div style="margin-top:12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px 16px;">
       <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
         <input type="checkbox" id="pinkSignature" style="width:18px; height:18px; cursor:pointer; accent-color:#ff80b3;">
         <span style="font-size:13px; color:#ff80b3; font-weight:600;">
@@ -357,8 +362,8 @@
     </div>
 
     <!-- 명단 없이 공통정보만 인쇄 -->
-    <div style="margin-top:12px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:12px 16px;">
-      <div style="font-size:13px; color:var(--text2); font-weight:600; margin-bottom:10px;">📋 명단 없이 공통정보만 인쇄</div>
+    <div style="margin-top:12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px 16px;">
+      <div style="font-size:13px; color:var(--text2); font-weight:600; margin-bottom:10px;">명단 없이 공통정보만 인쇄</div>
       <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
         <label style="font-size:12px; color:var(--text2); display:flex; align-items:center; gap:6px;">국적
           <input type="text" id="commonNat" value="大韓民国" placeholder="예: 大韓民国" style="width:130px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:7px 10px; color:var(--text); font-size:13px; font-family:inherit;">
@@ -369,36 +374,36 @@
         </label>
       </div>
       <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
-        <button type="button" onclick="setMode('immigration', true)" style="flex:1; min-width:130px; background:var(--accent); color:white; border:none; border-radius:8px; padding:11px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;">🛂 입국신고서 공통사항 인쇄</button>
-        <button type="button" onclick="setMode('customs', true)" style="flex:1; min-width:130px; background:var(--warning); color:white; border:none; border-radius:8px; padding:11px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;">🛃 세관신고서 공통사항 인쇄</button>
+        <button type="button" onclick="setMode('immigration', true)" style="flex:1; min-width:130px; background:var(--accent); color:white; border:none; border-radius:8px; padding:11px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;">입국신고서 공통사항 인쇄</button>
+        <button type="button" onclick="setMode('customs', true)" style="flex:1; min-width:130px; background:var(--warning); color:white; border:none; border-radius:8px; padding:11px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;">세관신고서 공통사항 인쇄</button>
       </div>
     </div>
 
     <!-- 입국신고서 용지 방향 선택 -->
-    <div style="margin-top:16px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:16px;">
+    <div style="margin-top:16px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:16px;">
       <div style="font-size:13px; color:var(--text2); font-weight:600; margin-bottom:12px;">
-        🛂 입국신고서 용지 방향
+        입국신고서 용지 방향
         <span style="font-size:11px; color:var(--text3); font-weight:400;">(작은 용지는 세로로 넣으면 덜 걸려요)</span>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <label style="flex:1; min-width:160px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="landscape">
+        <label style="flex:1; min-width:160px; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="landscape">
           <input type="radio" name="immOrient" value="landscape" onchange="updateOrientUI()" style="accent-color:var(--accent);">
-          <span style="font-size:13px; color:var(--text);">📄 가로방향 인쇄</span>
+          <span style="font-size:13px; color:var(--text);">가로방향 인쇄</span>
         </label>
-        <label style="flex:1; min-width:160px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="portrait">
+        <label style="flex:1; min-width:160px; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="portrait">
           <input type="radio" name="immOrient" value="portrait" checked onchange="updateOrientUI()" style="accent-color:var(--accent);">
-          <span style="font-size:13px; color:var(--text);">📋 세로방향 인쇄 (가운데 정렬)</span>
+          <span style="font-size:13px; color:var(--text);">세로방향 인쇄 (가운데 정렬)</span>
         </label>
-        <label style="flex:1; min-width:160px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="portrait-left">
+        <label style="flex:1; min-width:160px; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="portrait-left">
           <input type="radio" name="immOrient" value="portrait-left" onchange="updateOrientUI()" style="accent-color:var(--accent);">
-          <span style="font-size:13px; color:var(--text);">📋 세로방향 인쇄 (왼쪽 정렬)</span>
+          <span style="font-size:13px; color:var(--text);">세로방향 인쇄 (왼쪽 정렬)</span>
         </label>
       </div>
 
       <!-- 입국신고서 위치 미세조정 -->
       <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
         <div style="font-size:13px; color:var(--text2); font-weight:600; margin-bottom:12px;">
-          🖨️ 입국신고서 위치 미세조정
+          입국신고서 위치 미세조정
           <span style="font-size:11px; color:var(--text3); font-weight:400;">(가로/세로 각각 따로 저장돼요)</span>
         </div>
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
@@ -426,28 +431,28 @@
     </div>
 
     <!-- 세관신고서 용지 방향 + 위치 미세조정 (한 그룹) -->
-    <div style="margin-top:16px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:16px;">
+    <div style="margin-top:16px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:16px;">
       <div style="font-size:13px; color:var(--text2); font-weight:600; margin-bottom:12px;">
-        🛃 세관신고서 용지 방향
+        세관신고서 용지 방향
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <label style="flex:1; min-width:160px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="customs-landscape">
+        <label style="flex:1; min-width:160px; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="customs-landscape">
           <input type="radio" name="customsOrient" value="landscape" onchange="updateOrientUI()" style="accent-color:var(--warning);">
-          <span style="font-size:13px; color:var(--text);">🛃 가로방향 인쇄</span>
+          <span style="font-size:13px; color:var(--text);">가로방향 인쇄</span>
         </label>
-        <label style="flex:1; min-width:160px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="customs-portrait">
+        <label style="flex:1; min-width:160px; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="customs-portrait">
           <input type="radio" name="customsOrient" value="portrait" checked onchange="updateOrientUI()" style="accent-color:var(--warning);">
-          <span style="font-size:13px; color:var(--text);">📋 세로방향 인쇄 (가운데 정렬)</span>
+          <span style="font-size:13px; color:var(--text);">세로방향 인쇄 (가운데 정렬)</span>
         </label>
-        <label style="flex:1; min-width:160px; display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="customs-portrait-left">
+        <label style="flex:1; min-width:160px; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all 0.15s;" class="orient-label" data-val="customs-portrait-left">
           <input type="radio" name="customsOrient" value="portrait-left" onchange="updateOrientUI()" style="accent-color:var(--warning);">
-          <span style="font-size:13px; color:var(--text);">📋 세로방향 인쇄 (왼쪽 정렬)</span>
+          <span style="font-size:13px; color:var(--text);">세로방향 인쇄 (왼쪽 정렬)</span>
         </label>
       </div>
 
       <!-- 세관신고서 위치 미세조정 -->
       <div id="customsAdjust" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
-        <div style="font-size:13px; color:var(--text2); font-weight:600; margin-bottom:12px;">🖨️ 세관신고서 위치 미세조정 <span style="font-size:11px; color:var(--text3); font-weight:400;">(프린터마다 다를 수 있어요)</span></div>
+        <div style="font-size:13px; color:var(--text2); font-weight:600; margin-bottom:12px;">세관신고서 위치 미세조정 <span style="font-size:11px; color:var(--text3); font-weight:400;">(프린터마다 다를 수 있어요)</span></div>
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
           <span style="font-size:12px; color:var(--text2); width:75px;">상 ▲ 하 ▼</span>
           <span style="font-size:12px; color:var(--text3);">상</span>
@@ -587,21 +592,20 @@ function generateEdCard() {
   overlay.innerHTML = `
     <div style="
       background:var(--surface); border:1px solid var(--success);
-      border-radius:20px; padding:40px 48px; text-align:center;
+      border-radius:6px; padding:40px 48px; text-align:center;
       box-shadow:0 12px 40px rgba(15,15,15,0.12); max-width:420px;
     ">
-      <div style="font-size:56px; margin-bottom:16px;">🎉</div>
       <div style="font-size:22px; font-weight:700; color:var(--success); margin-bottom:12px;">다운로드 완료!</div>
       <div style="font-size:14px; color:var(--text2); line-height:1.8; margin-bottom:8px;">
         <span style="color:var(--text); font-weight:600;">${fileName}</span><br>
         총 <span style="color:var(--accent); font-weight:700;">${_edSel.length}명</span>의 정보가 입력됐어요
       </div>
       <div style="font-size:13px; color:var(--warning); margin-bottom:28px;">
-        📂 다운로드 폴더에서 파일을 열어주세요!
+        다운로드 폴더에서 파일을 열어주세요
       </div>
       <button onclick="this.closest('div[style*=fixed]').remove()" style="
         background:var(--success);
-        color:white; border:none; border-radius:10px;
+        color:white; border:none; border-radius:8px;
         padding:12px 36px; font-size:15px; font-weight:700;
         cursor:pointer; font-family:inherit;
       ">확인</button>
@@ -1735,21 +1739,20 @@ function generateEdCard() {
   overlay.innerHTML = `
     <div style="
       background:var(--surface); border:1px solid var(--success);
-      border-radius:20px; padding:40px 48px; text-align:center;
+      border-radius:6px; padding:40px 48px; text-align:center;
       box-shadow:0 12px 40px rgba(15,15,15,0.12); max-width:420px;
     ">
-      <div style="font-size:56px; margin-bottom:16px;">🎉</div>
       <div style="font-size:22px; font-weight:700; color:var(--success); margin-bottom:12px;">다운로드 완료!</div>
       <div style="font-size:14px; color:var(--text2); line-height:1.8; margin-bottom:8px;">
         <span style="color:var(--text); font-weight:600;">${fileName}</span><br>
         총 <span style="color:var(--accent); font-weight:700;">${_edSel.length}명</span>의 정보가 입력됐어요
       </div>
       <div style="font-size:13px; color:var(--warning); margin-bottom:28px;">
-        📂 다운로드 폴더에서 파일을 열어주세요!
+        다운로드 폴더에서 파일을 열어주세요
       </div>
       <button onclick="this.closest('div[style*=fixed]').remove()" style="
         background:var(--success);
-        color:white; border:none; border-radius:10px;
+        color:white; border:none; border-radius:8px;
         padding:12px 36px; font-size:15px; font-weight:700;
         cursor:pointer; font-family:inherit;
       ">확인</button>
@@ -1956,11 +1959,11 @@ function renderPreview() {
     const _age = calcAge(p);
     const _ageCell = (_age == null)
       ? '<td style="text-align:center;color:var(--text2);">-</td>'
-      : `<td style="text-align:center;${_age < 19 ? 'color:#f74f4f;font-weight:700;' : ''}">${_age}세${_age < 19 ? ' 🧒' : ''}</td>`;
+      : `<td style="text-align:center;${_age < 19 ? 'color:#f74f4f;font-weight:700;' : ''}">${_age}세</td>`;
     tr.innerHTML = `
       <td><input type="checkbox" class="rowSel" checked onchange="updateSelCount()" style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent);"></td><td>${p.no}</td>
-      <td style="color:var(--accent);font-weight:600">${p.lastName}</td>
-      <td style="color:var(--accent)">${p.firstName}</td>
+      <td style="color:var(--text);font-weight:600">${p.lastName}</td>
+      <td style="color:var(--text)">${p.firstName}</td>
       <td>${p.birthYear}-${p.birthMonth}-${p.birthDay}</td>
       ${_ageCell}
       <td>${renderNationalityCell(p)}</td>
@@ -1970,7 +1973,7 @@ function renderPreview() {
         background:rgba(247,79,79,0.2); border:1px solid rgba(247,79,79,0.7);
         color:#ff6b6b; border-radius:6px; padding:2px 8px;
         font-size:11px; font-weight:700; white-space:nowrap;
-      ">🚨 여권 만료 임박</span></td>` : '<td></td>'}
+      ">여권 만료 임박</span></td>` : '<td></td>'}
     `;
     tbody.appendChild(tr);
   });
@@ -1981,7 +1984,7 @@ function renderPreview() {
 function renderNationalityCell(p) {
   const options = [
     { v: '大韓民国', label: '大韓民国' },
-    { v: '__custom__', label: '✍ 직접 입력...' },
+    { v: '__custom__', label: '직접 입력...' },
     { v: 'アメリカ', label: 'アメリカ' },
     { v: '中国', label: '中国' },
     { v: '台湾', label: '台湾' },
@@ -2052,7 +2055,7 @@ function renderOccupationCell(p) {
     const sel = !isCustom && o.v === cur ? 'selected' : '';
     html += `<option value="${o.v}" ${sel}>${o.label}</option>`;
   });
-  html += `<option value="__custom__" ${isCustom ? 'selected' : ''}>✍ 직접 입력...</option>`;
+  html += `<option value="__custom__" ${isCustom ? 'selected' : ''}>직접 입력...</option>`;
   html += `</select>`;
   // 직접 입력 모드면 텍스트 박스도 표시
   html += `<input type="text" value="${isCustom ? cur : ''}" placeholder="직접 입력" oninput="onOccupationInput(${p.no - 1}, this)" style="display:${isCustom ? 'inline-block' : 'none'}; margin-left:6px; width:110px; background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:3px 6px; font-size:12px;">`;
@@ -2468,11 +2471,11 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 
 
 <!-- ===== 개선 의견 (모든 가이드) ===== -->
-<div id="feedbackBox" class="no-print" style="max-width:760px; margin:24px auto 0; padding:18px 20px; background:var(--surface); border:1px solid var(--border); border-radius:14px; font-family:'Noto Sans KR',sans-serif;">
-  <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:4px;">💬 개선 의견 남기기 <span style="font-size:12px; font-weight:400; color:var(--text2);">(다른 사람한테 안보입니다.)</span></div>
+<div id="feedbackBox" class="no-print" style="max-width:900px; margin:24px auto 0; padding:18px 20px; background:var(--surface); border:1px solid var(--border); border-radius:8px; font-family:'Noto Sans KR',sans-serif;">
+  <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:4px;">개선 의견 남기기 <span style="font-size:12px; font-weight:400; color:var(--text2);">(다른 사람한테 안보입니다.)</span></div>
   <div style="font-size:12px; color:var(--text2); margin-bottom:12px; line-height:1.6;">사용하다 불편한 점이나 제안이 있으면 남겨 주세요. 더 좋게 고치는 데 큰 도움이 됩니다.</div>
   <input id="fbName" type="text" placeholder="이름 또는 닉네임 (선택)" style="width:100%; box-sizing:border-box; margin-bottom:8px; padding:9px 11px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13px; font-family:inherit;">
-  <input id="fbEmail" type="email" placeholder="이메일 (회신용, 권장)" style="width:100%; box-sizing:border-box; margin-bottom:8px; padding:9px 11px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13px; font-family:inherit;">
+  <input id="fbEmail" type="text" placeholder="이메일 또는 전화번호 (회신용)" style="width:100%; box-sizing:border-box; margin-bottom:8px; padding:9px 11px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13px; font-family:inherit;">
   <textarea id="fbMsg" rows="3" placeholder="불편한 점 / 개선 아이디어를 적어 주세요" style="width:100%; box-sizing:border-box; padding:9px 11px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13px; font-family:inherit; resize:vertical;"></textarea>
   <button id="fbSend" style="margin-top:10px; padding:9px 22px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;">남기기</button>
   <div id="fbMsgAlert" style="display:none; margin-top:10px; font-size:12px;"></div>
@@ -2480,9 +2483,9 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </div>
 
 <!-- ===== 헤더 자가검사 (관리자 전용, 숨김) ===== -->
-<div id="selfTest" class="no-print" style="display:none; max-width:760px; margin:18px auto 0; padding:18px 20px; background:var(--surface); border:1px solid var(--border); border-radius:14px; font-family:'Noto Sans KR',sans-serif;">
+<div id="selfTest" class="no-print" style="display:none; max-width:900px; margin:18px auto 0; padding:18px 20px; background:var(--surface); border:1px solid var(--border); border-radius:8px; font-family:'Noto Sans KR',sans-serif;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-    <div style="font-size:15px; font-weight:700; color:var(--warning);">🔧 명부 헤더 자가검사 (관리자)</div>
+    <div style="font-size:15px; font-weight:700; color:var(--warning);">명부 헤더 자가검사 (관리자)</div>
     <button id="stClose" style="background:none; border:none; color:var(--text2); font-size:18px; cursor:pointer; line-height:1;">✕</button>
   </div>
   <div style="font-size:12px; color:var(--text2); margin-bottom:10px; line-height:1.7;">
@@ -2682,7 +2685,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1203_2104</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1531</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
@@ -2769,4 +2772,37 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
   });
 })();
 </script>
+<!-- ===== 자동 업데이트(캐시 새로고침) ===== -->
+<!-- 새 버전이 배포되면 가이드가 Ctrl+F5 안 눌러도 자동으로 최신판으로 갱신됩니다.
+     안전장치: 같은 목표버전으론 세션당 1회만 새로고침 → 무한 새로고침 방지.
+     (이 장치가 없던 구버전을 보던 분은 '딱 한 번'만 새로고침하면 이후부터 자동) -->
+<script>
+(function(){
+  try{
+    var el = document.getElementById('revStamp');
+    var CUR = el ? String(el.textContent || '').trim() : '';
+    if(!CUR) return;
+    function baseUrl(){ return location.origin + location.pathname; }
+    function check(){
+      if(navigator.onLine === false) return;
+      fetch(baseUrl() + '?_cc=' + Date.now(), { cache: 'no-store' })
+        .then(function(r){ return r.ok ? r.text() : null; })
+        .then(function(html){
+          if(!html) return;
+          var m = html.match(/id=["']revStamp["'][^>]*>([^<]+)</);
+          if(!m) return;
+          var latest = (m[1] || '').trim();
+          if(latest && latest !== CUR && sessionStorage.getItem('revReloadedFor') !== latest){
+            sessionStorage.setItem('revReloadedFor', latest);  // 같은 버전 재로딩 방지
+            location.replace(baseUrl() + '?v=' + encodeURIComponent(latest));
+          }
+        })
+        .catch(function(){ /* 네트워크 오류 무시 */ });
+    }
+    setTimeout(check, 3000);              // 접속 직후 1회 확인
+    setInterval(check, 5 * 60 * 1000);   // 오래 열어둔 경우 5분마다 확인
+  }catch(e){ /* 무시 */ }
+})();
+</script>
+<!-- ===== /자동 업데이트 ===== -->
 </body></html>
