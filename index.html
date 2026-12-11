@@ -277,16 +277,21 @@
         </table></div>
         <div style="font-size:11px; color:var(--text3); margin:4px 0 10px;">※ 주민번호 값은 <b>생년월일 · 생일 · BIRTH · DOB · D.O.B</b> 제목 칸에 넣어도 인식돼요 (앞 6자리로 생년월일만 추출). 꼭 '주민번호' 제목이 아니어도 돼요.</div>
 
-        <div class="hdr-ex-label">그리고 주민번호 <b>값</b>은 아래 <b>어떤 형태로 써도 생년월일을 뽑아내요</b> (생년월일 칸이 따로 없을 때)</div>
-        <div class="hdr-ex-wrap"><table class="hdr-ex" style="min-width:260px;">
+        <div class="hdr-ex-label">생년월일 · 주민번호 <b>값</b> — 아래 <b>어떤 형태로 써도 다 인식</b>돼요 (모두 1990-01-01로)</div>
+        <div class="hdr-ex-wrap"><table class="hdr-ex" style="min-width:300px;">
           <tbody>
-            <tr><td style="font-weight:600; color:var(--text);">900101-1234567</td><td style="color:var(--text3);">전체 (하이픈 포함) — 뒷자리는 안 써요</td></tr>
-            <tr><td style="font-weight:600; color:var(--text);">900101-1</td><td style="color:var(--text3);">앞 6자리 + 성별 1자리</td></tr>
-            <tr><td style="font-weight:600; color:var(--text);">9001011</td><td style="color:var(--text3);">붙여서 7자리</td></tr>
-            <tr><td style="font-weight:600; color:var(--text);">900101</td><td style="color:var(--text3);">앞 6자리만 (YYMMDD)</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">1990-01-01</td><td style="color:var(--text3);">연-월-일 (기본형)</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">1990/01/01 · 1990.01.01</td><td style="color:var(--text3);">구분자가 / 또는 . 이어도 OK</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">1990년 1월 1일</td><td style="color:var(--text3);">한글(년·월·일)·한자(年月日)도 OK</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">19900101</td><td style="color:var(--text3);">8자리 숫자</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">90-01-01 · 90.01.01 · 90/01/01</td><td style="color:var(--text3);">2자리 연도 (90 → 1990)</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">900101</td><td style="color:var(--text3);">6자리 숫자 (YYMMDD)</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">900101-1234567</td><td style="color:var(--text3);">주민번호 전체 (뒷자리는 안 씀)</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">900101-1 · 9001011</td><td style="color:var(--text3);">주민번호 앞 6자리 + 성별</td></tr>
+            <tr><td style="font-weight:600; color:var(--text);">19900101-1</td><td style="color:var(--text3);">8자리 + 성별</td></tr>
           </tbody>
         </table></div>
-        <div style="font-size:11px; color:var(--text3); margin:4px 0 12px;">※ 모두 생년월일 <b>1990-01-01</b>로 인식돼요. 성별 숫자(1·2 = 1900년대, 3·4 = 2000년대)로 연도를 자동 판단해요. <b>주민번호 뒷자리는 저장·인쇄하지 않고 생년월일만 사용</b>해요.</div>
+        <div style="font-size:11px; color:var(--text3); margin:4px 0 12px;">※ 2자리 연도는 <b>30 미만 → 2000년대, 30 이상 → 1900년대</b>. 주민번호는 성별숫자(1·2 → 1900년대, 3·4 → 2000년대)로 판단. · 영어 월(<b>1 Jan 1990</b>, January 1, 1990)·항공사식(<b>01-JAN-90</b>)·엑셀 날짜 셀도 인식해요. · '<b>05/03/1990</b>'처럼 연도가 뒤에 오고 월·일이 둘 다 12 이하면 순서가 애매할 수 있어요 → 되도록 연도를 앞에(1990-…). · 주민번호 뒷자리는 저장·인쇄하지 않고 생년월일만 사용해요.</div>
         <p style="margin:0; color:var(--text3); font-size:12px;">※ 국적은 파일에서 안 읽고 <b>기본값(大韓民国)</b>으로 들어가요. 다른 국적 손님은 표에서 직접 바꾸면 돼요.</p>
       </div>
     </details>
@@ -361,10 +366,6 @@
       <div class="form-group">
         <label class="form-label">입국일자</label>
         <input type="date" id="arrivalDate" class="form-input" placeholder="예: 2026-05-08" style="font-family:inherit;" oninput="this.classList.toggle('filled', !!this.value)">
-      </div>
-      <div class="form-group">
-        <label class="form-label">국적 <span style="font-size:11px; color:var(--text3); font-weight:400;">(공통사항만 인쇄시 적용)</span></label>
-        <input type="text" id="commonNat" value="大韓民国" class="form-input" placeholder="예: 大韓民国" style="font-family:inherit;">
       </div>
     </div>
     <div id="formAlert"></div>
@@ -461,13 +462,18 @@
     </div>
 
     <!-- 명단 없이 공통정보만 출력 (주민/여권번호 노출 꺼리는 손님이 직접 작성용) -->
-    <div style="margin-top:12px; display:flex; gap:8px 10px; flex-wrap:wrap; align-items:center;">
-      <span style="font-size:12px; color:var(--text2); font-weight:500;">명단 없이 공통정보만 출력</span>
-      <label style="font-size:12px; color:var(--text3); display:flex; align-items:center; gap:4px;">
-        <input type="number" id="commonQty" value="1" min="1" max="200" style="width:56px; background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:5px 8px; color:var(--text); font-size:12px; font-family:inherit;">장
-      </label>
-      <button type="button" onclick="setMode('immigration', true)" style="font-size:12px; padding:6px 13px; border-radius:6px; border:1px solid var(--accent); background:none; color:var(--accent); font-weight:600; cursor:pointer; font-family:inherit;">입국신고서</button>
-      <button type="button" onclick="setMode('customs', true)" style="font-size:12px; padding:6px 13px; border-radius:6px; border:1px solid var(--warning); background:none; color:var(--warning); font-weight:600; cursor:pointer; font-family:inherit;">세관신고서</button>
+    <div style="margin-top:12px; padding:12px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:8px;">
+      <div style="font-size:12px; color:var(--text2); font-weight:600; margin-bottom:10px;">명단 없이 공통정보만 출력 <span style="font-weight:400; color:var(--text3);">(손님이 직접 작성용)</span></div>
+      <div style="display:flex; gap:10px 14px; flex-wrap:wrap; align-items:center;">
+        <label style="font-size:12px; color:var(--text3); display:flex; align-items:center; gap:6px;">국적
+          <input type="text" id="commonNat" value="大韓民国" placeholder="예: 大韓民国" style="width:120px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:6px 10px; color:var(--text); font-size:13px; font-family:inherit;">
+        </label>
+        <label style="font-size:12px; color:var(--text3); display:flex; align-items:center; gap:6px;">장수
+          <input type="number" id="commonQty" value="1" min="1" max="200" style="width:56px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:6px 10px; color:var(--text); font-size:13px; font-family:inherit;">장
+        </label>
+        <button type="button" onclick="setMode('immigration', true)" style="font-size:12px; padding:6px 13px; border-radius:6px; border:1px solid var(--accent); background:none; color:var(--accent); font-weight:600; cursor:pointer; font-family:inherit;">입국신고서</button>
+        <button type="button" onclick="setMode('customs', true)" style="font-size:12px; padding:6px 13px; border-radius:6px; border:1px solid var(--warning); background:none; color:var(--warning); font-weight:600; cursor:pointer; font-family:inherit;">세관신고서</button>
+      </div>
     </div>
 
     <!-- 인쇄 설정 안내 (접이식) -->
@@ -476,16 +482,16 @@
         <span class="tri">▶</span> 인쇄 위치가 매번 다르게 나오나요? — 인쇄 설정 안내
       </summary>
       <div style="padding:2px 16px 16px 16px; font-size:13px; color:var(--text2); line-height:1.75;">
-        <p style="margin:0 0 10px;">이 도구는 항상 <b>똑같은 위치</b>에 찍습니다. 종이에 찍히는 위치가 달라지는 건 <b>브라우저 인쇄창의 "배율·여백" 설정</b> 때문이에요. 아래처럼 맞추면 매번 똑같이 나옵니다.</p>
-        <div style="margin:0 0 10px;">인쇄창(<b>Ctrl+P</b>) → <span class="ph-k">설정 더보기</span>를 누르고:</div>
+        <p style="margin:0 0 10px; color:var(--text3); font-size:12px;">※ 마이크로소프트 엣지(Edge)는 인쇄가 백지로 나오거나 위치가 틀어질 수 있어요 → <b>크롬(Chrome)으로 인쇄하는 것을 추천</b>드립니다.</p>
+        <p style="margin:0 0 10px;">이 프로그램은 항상 <b>똑같은 위치</b>에 인쇄를 합니다. 용지에 인쇄되는 위치가 달라지는 경우는 <b>브라우저 인쇄창의 "배율·여백" 설정</b> 때문이에요. 아래처럼 맞추면 매번 똑같이 나옵니다.</p>
+        <div style="margin:0 0 10px;">인쇄창(<b>Ctrl+P</b>) → <span class="ph-k">설정 더보기</span>를 눌러 아래와 같이 설정 후 사용하시면 항상 일정한 위치에 인쇄를 할 수 있습니다.</div>
         <ul style="margin:0 0 10px; padding-left:18px;">
-          <li><span class="ph-k">용지 크기</span>: A4</li>
-          <li><span class="ph-k">여백</span>: 없음(None)</li>
+          <li><span class="ph-k">용지 크기</span>: A4 ← 필수</li>
+          <li><span class="ph-k">여백</span>: 없음(None) ← 필수</li>
           <li><span class="ph-k">배율</span>: 100% ← "맞춤/용지에 맞춤"으로 두면 위치가 변해요. 꼭 100%(또는 '기본')</li>
-          <li><span class="ph-k">머리글 및 바닥글</span>: 끄기</li>
-          <li><span class="ph-k">배경 그래픽</span>: 켜기 (핑크 "서명" 표시 쓸 때 필요)</li>
+          <li><span class="ph-k">머리글 및 바닥글</span>: 끄기 ← 없을 수 있음</li>
+          <li><span class="ph-k">배경 그래픽</span>: 켜기 (핑크 "서명" 표시 쓸 때 필요 / 없을 수 있음)</li>
         </ul>
-        <p style="margin:0; color:var(--text3); font-size:12px;">※ 엣지(Edge)는 인쇄가 백지로 나오거나 위치가 틀어질 수 있어요 → <b>크롬(Chrome) 권장</b>.</p>
       </div>
     </details>
 
@@ -2878,7 +2884,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1813</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1934</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
