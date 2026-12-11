@@ -172,6 +172,12 @@
   /* 입국일자 글자 톤: 비었을 땐 다른 칸 안내문처럼 연하게, 날짜 선택 시 입력값처럼 진하게 */
   #arrivalDate::-webkit-datetime-edit { color:var(--text3); }
   #arrivalDate.filled::-webkit-datetime-edit { color:var(--text); }
+  /* 인쇄 설정 안내 (접이식) */
+  .print-help summary { list-style:none; }
+  .print-help summary::-webkit-details-marker { display:none; }
+  .print-help summary .tri { display:inline-block; transition:transform 0.15s; color:var(--accent); font-size:11px; }
+  .print-help[open] summary .tri { transform:rotate(90deg); }
+  .print-help .ph-k { color:var(--text); font-weight:600; }
 </style>
 </head>
 <body>
@@ -204,6 +210,31 @@
       </div>
     </div>
     <div id="uploadAlert"></div>
+
+    <!-- 인식되는 헤더(제목) 이름 안내 (접이식) -->
+    <details class="print-help" style="margin-top:14px; border:1px solid var(--border); border-radius:8px; background:var(--surface2); overflow:hidden;">
+      <summary style="cursor:pointer; padding:12px 16px; font-size:13px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:8px;">
+        <span class="tri">▶</span> 파일이 인식 안 되나요? — 인식되는 헤더(제목) 이름 보기
+      </summary>
+      <div style="padding:2px 16px 16px 16px; font-size:13px; color:var(--text2); line-height:1.75;">
+        <p style="margin:0 0 10px;">명부 파일의 <b>첫 줄(제목 줄)</b>에 아래 이름이 있으면 자동으로 인식해요. 오류가 나면 제목을 아래 이름 중 하나로 바꿔보세요. (띄어쓰기·대소문자·괄호주석은 무시돼요.)</p>
+        <div style="margin:0 0 4px;"><span class="ph-k">이름</span> — 아래 <b>셋 중 한 방식</b>이면 돼요:</div>
+        <ul style="margin:0 0 10px; padding-left:18px;">
+          <li>영문 성·이름 따로: <b>영문성</b> / <b>영문이름</b> &nbsp;(또는 <b>Last Name</b>·Surname·Family Name / <b>First Name</b>·Given Name)</li>
+          <li>영문 성명 한 칸에: <b>영문성명</b>, <b>영문명</b>, Full Name, English Name, Romaji</li>
+          <li>한글 이름만 있을 때: <b>한글명</b>, <b>한글이름</b>, <b>성명</b>, <b>이름</b> &nbsp;(한글 → 영문 자동 변환)</li>
+        </ul>
+        <ul style="margin:0 0 10px; padding-left:18px;">
+          <li><span class="ph-k">생년월일</span>: 생년월일, 생일, BIRTH, DOB, 生年月日</li>
+          <li><span class="ph-k">여권번호</span>: 여권번호, 여권, Passport, Passport No</li>
+          <li><span class="ph-k">여권 만료일</span>: 여권만료일, 만료일, 만기, 유효기간, Expiry</li>
+          <li><span class="ph-k">성별</span>: 성별, Sex, Gender, 性別</li>
+          <li><span class="ph-k">주민번호</span>: 주민번호 &nbsp;(생년월일 칸이 없을 때 여기서 생년월일만 뽑아요)</li>
+          <li><span class="ph-k">번호</span>: No, 번호, 순번, Seq</li>
+        </ul>
+        <p style="margin:0; color:var(--text3); font-size:12px;">※ 국적은 파일에서 안 읽고 <b>기본값(大韓民国)</b>으로 들어가요. 다른 국적 손님은 표에서 직접 바꾸면 돼요.</p>
+      </div>
+    </details>
   </div>
 
   <div class="card">
@@ -266,6 +297,10 @@
       <div class="form-group">
         <label class="form-label">입국일자</label>
         <input type="date" id="arrivalDate" class="form-input" placeholder="예: 2026-05-08" style="font-family:inherit;" oninput="this.classList.toggle('filled', !!this.value)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">국적 <span style="font-size:11px; color:var(--text3); font-weight:400;">(공통사항만 인쇄시 적용)</span></label>
+        <input type="text" id="commonNat" value="大韓民国" class="form-input" placeholder="예: 大韓民国" style="font-family:inherit;">
       </div>
     </div>
     <div id="formAlert"></div>
@@ -361,23 +396,34 @@
       </label>
     </div>
 
-    <!-- 명단 없이 공통정보만 인쇄 -->
-    <div style="margin-top:12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px 16px;">
-      <div style="font-size:13px; color:var(--text2); font-weight:600; margin-bottom:10px;">명단 없이 공통정보만 인쇄</div>
-      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-        <label style="font-size:12px; color:var(--text2); display:flex; align-items:center; gap:6px;">국적
-          <input type="text" id="commonNat" value="大韓民国" placeholder="예: 大韓民国" style="width:130px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:7px 10px; color:var(--text); font-size:13px; font-family:inherit;">
-        </label>
-        <label style="font-size:12px; color:var(--text2); display:flex; align-items:center; gap:6px;">장수
-          <input type="number" id="commonQty" value="1" min="1" max="200" style="width:72px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:7px 10px; color:var(--text); font-size:13px; font-family:inherit;">
-          <span style="font-size:12px; color:var(--text3);">장</span>
-        </label>
-      </div>
-      <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
-        <button type="button" onclick="setMode('immigration', true)" style="flex:1; min-width:130px; background:var(--accent); color:white; border:none; border-radius:8px; padding:11px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;">입국신고서 공통사항 인쇄</button>
-        <button type="button" onclick="setMode('customs', true)" style="flex:1; min-width:130px; background:var(--warning); color:white; border:none; border-radius:8px; padding:11px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;">세관신고서 공통사항 인쇄</button>
-      </div>
+    <!-- 명단 없이 공통정보만 출력 (주민/여권번호 노출 꺼리는 손님이 직접 작성용) -->
+    <div style="margin-top:12px; display:flex; gap:8px 10px; flex-wrap:wrap; align-items:center;">
+      <span style="font-size:12px; color:var(--text2); font-weight:500;">명단 없이 공통정보만 출력</span>
+      <label style="font-size:12px; color:var(--text3); display:flex; align-items:center; gap:4px;">
+        <input type="number" id="commonQty" value="1" min="1" max="200" style="width:56px; background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:5px 8px; color:var(--text); font-size:12px; font-family:inherit;">장
+      </label>
+      <button type="button" onclick="setMode('immigration', true)" style="font-size:12px; padding:6px 13px; border-radius:6px; border:1px solid var(--accent); background:none; color:var(--accent); font-weight:600; cursor:pointer; font-family:inherit;">입국신고서</button>
+      <button type="button" onclick="setMode('customs', true)" style="font-size:12px; padding:6px 13px; border-radius:6px; border:1px solid var(--warning); background:none; color:var(--warning); font-weight:600; cursor:pointer; font-family:inherit;">세관신고서</button>
     </div>
+
+    <!-- 인쇄 설정 안내 (접이식) -->
+    <details class="print-help" style="margin-top:16px; border:1px solid var(--border); border-radius:8px; background:var(--surface2); overflow:hidden;">
+      <summary style="cursor:pointer; padding:12px 16px; font-size:13px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:8px;">
+        <span class="tri">▶</span> 인쇄 위치가 매번 다르게 나오나요? — 인쇄 설정 안내
+      </summary>
+      <div style="padding:2px 16px 16px 16px; font-size:13px; color:var(--text2); line-height:1.75;">
+        <p style="margin:0 0 10px;">이 도구는 항상 <b>똑같은 위치</b>에 찍습니다. 종이에 찍히는 위치가 달라지는 건 <b>브라우저 인쇄창의 "배율·여백" 설정</b> 때문이에요. 아래처럼 맞추면 매번 똑같이 나옵니다.</p>
+        <div style="margin:0 0 10px;">인쇄창(<b>Ctrl+P</b>) → <span class="ph-k">설정 더보기</span>를 누르고:</div>
+        <ul style="margin:0 0 10px; padding-left:18px;">
+          <li><span class="ph-k">용지 크기</span>: A4</li>
+          <li><span class="ph-k">여백</span>: 없음(None)</li>
+          <li><span class="ph-k">배율</span>: 100% ← "맞춤/용지에 맞춤"으로 두면 위치가 변해요. 꼭 100%(또는 '기본')</li>
+          <li><span class="ph-k">머리글 및 바닥글</span>: 끄기</li>
+          <li><span class="ph-k">배경 그래픽</span>: 켜기 (핑크 "서명" 표시 쓸 때 필요)</li>
+        </ul>
+        <p style="margin:0; color:var(--text3); font-size:12px;">※ 엣지(Edge)는 인쇄가 백지로 나오거나 위치가 틀어질 수 있어요 → <b>크롬(Chrome) 권장</b>.</p>
+      </div>
+    </details>
 
     <!-- 입국신고서 용지 방향 선택 -->
     <div style="margin-top:16px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:16px;">
@@ -2226,10 +2272,13 @@ function buildCard(p, info, isPortrait = false, offsetX = 0, offsetY = 0, portra
     const portraitBaseLeft = portraitAlign === 'left'
       ? 0                   // 왼쪽 정렬: 기본 10mm에서 좌측으로 10mm 더 이동 → 0mm (요청에 따라 슬라이더 0인 상태로 바로 맞도록)
       : (210 - 93) / 2;     // 가운데 정렬: 기존 동작 그대로
+    // 완성(세워 읽는) 카드 기준으로 슬라이더 축을 맞춤:
+    // 카드가 90° 눕혀 찍혀 페이지 가로=카드 상하, 페이지 세로=카드 좌우가 되므로
+    // 상하 슬라이더(offsetY)→페이지 가로(left), 좌우 슬라이더(offsetX)→페이지 세로(top)로 교차 적용.
     return `<div class="print-page">
       <div style="position:absolute;
-                  left:${portraitBaseLeft + offsetX}mm;
-                  top:${20 + offsetY}mm;
+                  left:${portraitBaseLeft + offsetY}mm;
+                  top:${20 + offsetX}mm;
                   width:93mm; height:162mm;">
         ${portraitFields}
       </div>
@@ -2685,7 +2734,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1531</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1706</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
