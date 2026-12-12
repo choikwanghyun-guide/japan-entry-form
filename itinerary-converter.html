@@ -1387,7 +1387,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_0928</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_1227</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -4631,16 +4631,19 @@ function renderRow(di, ii, item) {
     ${timeColCellsHtml(di, ii, item)}
     <input type="hidden" class="sched-input trans-input" value="${item.transport||''}">
     <input type="hidden" class="sched-input place-input" id="place-${di}-${ii}" value="${item.place||''}">
-    <td data-label="장소"><textarea class="sched-input desc-input" id="desc-${di}-${ii}" placeholder="장소" rows="1"
+    <td data-label="장소" style="${_tdFmt(item.fmt&&item.fmt.desc)}"><textarea class="sched-input desc-input" id="desc-${di}-${ii}" placeholder="장소" rows="1"
+      oncontextmenu="openCellFmtMenu(event,${di},${ii},'desc')"
       oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'; updateItem(${di},${ii},'desc',this.value);"
       onkeydown="handleDurTab(event, ${di}, ${ii}, 'desc')"
-      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;">${(item.desc||'').replace(/^[•]\s*/,'')}</textarea></td>
-    <td data-label="내용" style="min-width:500px"><textarea class="sched-input note-input" placeholder="" rows="1"
+      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;${_taFmt(item.fmt&&item.fmt.desc)}">${(item.desc||'').replace(/^[•]\s*/,'')}</textarea></td>
+    <td data-label="내용" style="min-width:500px;${_tdFmt(item.fmt&&item.fmt.note)}"><textarea class="sched-input note-input" placeholder="" rows="1"
+      oncontextmenu="openCellFmtMenu(event,${di},${ii},'note')"
       oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'; updateItem(${di},${ii},'note',this.value); refreshLinkChips(this);"
-      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;">${item.note != null ? item.note : (item.meal || '')}</textarea>${linkChipsHtml(item.note != null ? item.note : (item.meal || ''))}</td>
-    <td data-label="비고" style="min-width:427px"><textarea class="sched-input note2-input" placeholder="" rows="1"
+      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;${_taFmt(item.fmt&&item.fmt.note)}">${item.note != null ? item.note : (item.meal || '')}</textarea>${linkChipsHtml(item.note != null ? item.note : (item.meal || ''))}</td>
+    <td data-label="비고" style="min-width:427px;${_tdFmt(item.fmt&&item.fmt.note2)}"><textarea class="sched-input note2-input" placeholder="" rows="1"
+      oncontextmenu="openCellFmtMenu(event,${di},${ii},'note2')"
       oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'; updateItem(${di},${ii},'note2',this.value);"
-      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;">${item.note2||''}</textarea></td>
+      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;${_taFmt(item.fmt&&item.fmt.note2)}">${item.note2||''}</textarea></td>
   </tr>`;
 }
 
@@ -5703,6 +5706,73 @@ function printCell(s){
     .replace(/\r\n|\r|\n/g,'<br>');
 }
 
+// ── 셀 서식 (우클릭: 볼드 / 글자색 / 셀 배경색) ──
+var CF_TEXT = [['기본',''],['빨강','#e03131'],['파랑','#1971c2'],['초록','#2f9e44'],['주황','#e8590c'],['보라','#7048e8']];
+var CF_BG = [['없음',''],['노랑','#fff3bf'],['파랑','#d0ebff'],['초록','#d3f9d8'],['분홍','#ffdeeb'],['회색','#e9ecef']];
+var cfTarget = null;
+
+// 저장/인쇄용 스타일 문자열 (f = {b, c, bg})
+function cellFmtStyle(f){
+  f = f || {}; var s = '';
+  if (f.b) s += 'font-weight:700;';
+  if (f.c) s += 'color:' + f.c + ';';
+  if (f.bg) s += 'background:' + f.bg + ';';
+  return s;
+}
+// 렌더 시 인라인 스타일 문자열 (textarea: 볼드+글자색 / td: 배경색)
+function _taFmt(f){ f = f || {}; var s = ''; if (f.b) s += 'font-weight:700;'; var c = f.c || (f.bg ? '#222222' : ''); if (c) s += 'color:' + c + ';'; return s; }
+function _tdFmt(f){ f = f || {}; return f.bg ? ('background:' + f.bg + ';') : ''; }
+// 편집기 textarea/td에 실시간 적용 (배경 밝으면 글자 어둡게 자동)
+function applyCellFmt(el, td, f){
+  f = f || {};
+  el.style.fontWeight = f.b ? '700' : '';
+  el.style.color = f.c || (f.bg ? '#222222' : '');
+  if (td) td.style.background = f.bg || '';
+}
+function getItemFmt(di, ii, field){
+  var it = parsedData.days[di].items[ii];
+  if (!it.fmt) it.fmt = {};
+  if (!it.fmt[field]) it.fmt[field] = {};
+  return it.fmt[field];
+}
+function cfSwatch(kind, label, hex){
+  var fn = kind === 't' ? 'cfColor' : 'cfBg';
+  var style = 'width:22px;height:22px;border:1px solid var(--border);border-radius:4px;cursor:pointer;padding:0;position:relative;';
+  style += hex ? ('background:' + hex + ';') : 'background:var(--bg3);';
+  var slash = hex ? '' : '<span style="position:absolute;inset:0;color:var(--red);font-weight:700;font-size:16px;line-height:20px;text-align:center;">/</span>';
+  return '<button type="button" title="' + label + '" onclick="' + fn + '(\'' + hex + '\')" style="' + style + '">' + slash + '</button>';
+}
+function ensureCfMenu(){
+  var m = document.getElementById('cellFmtMenu');
+  if (m) return m;
+  m = document.createElement('div');
+  m.id = 'cellFmtMenu';
+  m.style.cssText = 'position:absolute;z-index:100001;display:none;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,0.35);font-size:12px;color:var(--text);min-width:188px;';
+  m.innerHTML =
+    '<button type="button" onclick="cfBold()" style="width:100%;text-align:left;background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:6px 8px;color:var(--text);cursor:pointer;font-family:inherit;font-size:12px;margin-bottom:9px;"><b>B</b>&nbsp; 볼드 켜기 / 끄기</button>' +
+    '<div style="color:var(--text2);margin-bottom:4px;">글자색</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;">' + CF_TEXT.map(function(c){return cfSwatch('t',c[0],c[1]);}).join('') + '</div>' +
+    '<div style="color:var(--text2);margin-bottom:4px;">셀 배경색</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;">' + CF_BG.map(function(c){return cfSwatch('b',c[0],c[1]);}).join('') + '</div>' +
+    '<button type="button" onclick="cfReset()" style="width:100%;background:transparent;border:1px solid var(--border);border-radius:5px;padding:5px 8px;color:var(--text2);cursor:pointer;font-family:inherit;font-size:12px;">서식 지우기</button>';
+  document.body.appendChild(m);
+  return m;
+}
+function openCellFmtMenu(e, di, ii, field){
+  e.preventDefault();
+  var el = e.currentTarget;
+  cfTarget = { el: el, td: el.closest('td'), di: di, ii: ii, field: field };
+  var m = ensureCfMenu();
+  m.style.display = 'block';
+  m.style.left = Math.max(4, Math.min(e.pageX, window.scrollX + document.documentElement.clientWidth - 200)) + 'px';
+  m.style.top = (e.pageY + 2) + 'px';
+}
+function closeCfMenu(){ var m = document.getElementById('cellFmtMenu'); if (m) m.style.display = 'none'; cfTarget = null; }
+function cfBold(){ if(!cfTarget) return; var f = getItemFmt(cfTarget.di, cfTarget.ii, cfTarget.field); f.b = !f.b; applyCellFmt(cfTarget.el, cfTarget.td, f); try{hasUnsavedChanges=true;}catch(e){} }
+function cfColor(hex){ if(!cfTarget) return; var f = getItemFmt(cfTarget.di, cfTarget.ii, cfTarget.field); f.c = hex; applyCellFmt(cfTarget.el, cfTarget.td, f); try{hasUnsavedChanges=true;}catch(e){} }
+function cfBg(hex){ if(!cfTarget) return; var f = getItemFmt(cfTarget.di, cfTarget.ii, cfTarget.field); f.bg = hex; applyCellFmt(cfTarget.el, cfTarget.td, f); try{hasUnsavedChanges=true;}catch(e){} }
+function cfReset(){ if(!cfTarget) return; var it = parsedData.days[cfTarget.di].items[cfTarget.ii]; if(it.fmt) it.fmt[cfTarget.field] = {}; applyCellFmt(cfTarget.el, cfTarget.td, {}); try{hasUnsavedChanges=true;}catch(e){} }
+document.addEventListener('mousedown', function(e){ var m = document.getElementById('cellFmtMenu'); if (m && m.style.display === 'block' && !m.contains(e.target)) closeCfMenu(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeCfMenu(); });
+
 // ── 인쇄용 보기 ──
 function printItinerary() {
   if (!parsedData) return;
@@ -5771,11 +5841,12 @@ ${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;b
       const cls = item.type === 'hotel' ? ' class="hotel-row"' : item.type === 'flight' ? ' class="flight-row"' : item.type === 'meal' ? ' class="meal-row"' : '';
       const descText = printCell((item.desc || '').replace(/^[•]\s*/,''));
       const noteText = printCell(item.note != null ? item.note : (item.meal || ''));
+      const _pf = (fld) => { const st = cellFmtStyle((item.fmt && item.fmt[fld]) || {}); return st ? ` style="${st}"` : ''; };
       html += `<tr${cls}>
 ${printTimeCellHtml(item)}
-<td class="desc-col">${descText}</td>
-<td class="note-col">${noteText}</td>
-<td class="note-col">${printCell(item.note2||'')}</td>
+<td class="desc-col"${_pf('desc')}>${descText}</td>
+<td class="note-col"${_pf('note')}>${noteText}</td>
+<td class="note-col"${_pf('note2')}>${printCell(item.note2||'')}</td>
 </tr>`;
     });
 
