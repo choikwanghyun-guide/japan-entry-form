@@ -919,6 +919,13 @@
   .act-print { border-color: rgba(79,142,247,0.4); color: var(--accent); }
   .act-print:hover { background: rgba(79,142,247,0.15); border-color: var(--accent); box-shadow: 0 6px 16px rgba(79,142,247,0.25); }
 
+  .print-opts { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-bottom:14px; padding:10px 12px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); font-size:13px; color:var(--text2); }
+  .print-opts-label { font-weight:600; color:var(--text); }
+  .print-opts-group { display:flex; align-items:center; gap:6px; }
+  .popt { background:var(--bg3); color:var(--text2); border:1px solid var(--border); border-radius:var(--radius); padding:5px 12px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .popt:hover { border-color:var(--accent); color:var(--text); }
+  .popt.active { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:600; }
+
   .act-card { border-color: rgba(243,156,18,0.4); color: #f39c12; }
   .act-card:hover { background: rgba(243,156,18,0.15); border-color: #f39c12; box-shadow: 0 6px 16px rgba(243,156,18,0.25); }
 
@@ -1302,6 +1309,21 @@
 <div class="card" id="downloadCard" style="display:none">
   <div class="card-title"><div class="step-badge">4</div> 일정표 내려받기</div>
   <div style="font-size:14px; color:var(--text2); margin-bottom:14px;">검토가 끝나면 아래 버튼으로 저장하거나 출력하세요.</div>
+  <div class="print-opts">
+    <span class="print-opts-label">프린트 옵션</span>
+    <div class="print-opts-group">
+      <span>방향</span>
+      <button type="button" class="popt" data-k="orient" data-v="landscape" onclick="setPrintOpt(this)">가로</button>
+      <button type="button" class="popt" data-k="orient" data-v="portrait" onclick="setPrintOpt(this)">세로</button>
+    </div>
+    <div class="print-opts-group">
+      <span>페이지당 날짜</span>
+      <button type="button" class="popt" data-k="dpp" data-v="auto" onclick="setPrintOpt(this)">자동</button>
+      <button type="button" class="popt" data-k="dpp" data-v="1" onclick="setPrintOpt(this)">1일</button>
+      <button type="button" class="popt" data-k="dpp" data-v="2" onclick="setPrintOpt(this)">2일</button>
+      <button type="button" class="popt" data-k="dpp" data-v="3" onclick="setPrintOpt(this)">3일</button>
+    </div>
+  </div>
   <div class="action-btn-row">
     <button class="action-btn act-save" onclick="saveAndSyncItinerary()">
       <span class="act-label">저장(드라이브)</span>
@@ -1365,7 +1387,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_0857</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_0919</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -5660,6 +5682,27 @@ function downloadExcel() {
   showAlert('infoAlert', 'success', `${fileName} 다운로드 완료!`);
 }
 
+// ── 인쇄 옵션 (방향 / 페이지당 날짜) ──
+var printOpts = { orient: 'landscape', dpp: 'auto' };
+try { var _po = JSON.parse(localStorage.getItem('printOpts') || 'null'); if (_po) printOpts = Object.assign(printOpts, _po); } catch(e){}
+function setPrintOpt(btn){
+  printOpts[btn.dataset.k] = btn.dataset.v;
+  try { localStorage.setItem('printOpts', JSON.stringify(printOpts)); } catch(e){}
+  syncPrintOptUI();
+}
+function syncPrintOptUI(){
+  document.querySelectorAll('.popt').forEach(function(b){
+    b.classList.toggle('active', printOpts[b.dataset.k] === b.dataset.v);
+  });
+}
+try { syncPrintOptUI(); } catch(e){}
+// 인쇄 셀: HTML 이스케이프 + 줄바꿈(\n) → <br> (손글씨용 빈 줄 높이를 그대로 살림)
+function printCell(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\r\n|\r|\n/g,'<br>');
+}
+
 // ── 인쇄용 보기 ──
 function printItinerary() {
   if (!parsedData) return;
@@ -5701,7 +5744,7 @@ function printItinerary() {
   .hotel-row td { background:#fffbe6; }
   .flight-row td { background:#e8f0fe; }
   .meal-row td  { background:#eafaf1; }
-  @media print { body { margin:5px; } @page { margin:8mm; size:A4 landscape; } }
+  @media print { body { margin:5px; } @page { margin:8mm; size:A4 ${printOpts.orient === 'portrait' ? 'portrait' : 'landscape'}; } }
 </style>
 </head><body>
 ${groupName ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;background:#eef2ff;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">단체명 / 상품코드 : ${groupName}</div>` : ''}
@@ -5719,22 +5762,24 @@ ${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;b
 </table>
 </div>`;
 
-  parsedData.days.forEach(day => {
+  const _dpp = (printOpts.dpp && printOpts.dpp !== 'auto') ? parseInt(printOpts.dpp, 10) : 0;
+  parsedData.days.forEach((day, _di) => {
     const dateStr = day.date ? formatDateKo(day.date) : '';
-    html += `<div class="day-block">
+    const _brk = _dpp > 0 && ((_di + 1) % _dpp === 0) && (_di + 1) < parsedData.days.length;
+    html += `<div class="day-block"${_brk ? ' style="page-break-after:always;"' : ''}>
 <div class="day-title">[ ${day.dayNo}일차 ${dateStr} ]</div>
 <table>
 <tr>${printTimeHeadHtml()}<th>장소</th><th>내용</th><th>비고</th></tr>`;
 
     day.items.forEach(item => {
       const cls = item.type === 'hotel' ? ' class="hotel-row"' : item.type === 'flight' ? ' class="flight-row"' : item.type === 'meal' ? ' class="meal-row"' : '';
-      const descText = (item.desc || '').replace(/^[•]\s*/,'');
-      const noteText = item.note != null ? item.note : (item.meal || '');
+      const descText = printCell((item.desc || '').replace(/^[•]\s*/,''));
+      const noteText = printCell(item.note != null ? item.note : (item.meal || ''));
       html += `<tr${cls}>
 ${printTimeCellHtml(item)}
 <td class="desc-col">${descText}</td>
 <td class="note-col">${noteText}</td>
-<td class="note-col">${item.note2||''}</td>
+<td class="note-col">${printCell(item.note2||'')}</td>
 </tr>`;
     });
 
