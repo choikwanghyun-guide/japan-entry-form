@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>샌딩백 조편성</title>
-<!-- rev_2026_1120_2144 (KST) 미리보기 빈 칸 눌러 새로 입력 → 보드 끝에 새 조로 추가 -->
+<!-- rev_2026_1212_1518 (KST) PDF 루밍: 영어 머리글(NAME·ROOM), 좌우로 나란한 표, 방 글자 없이 칸 선만 있는 양식 읽기 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
@@ -185,7 +185,7 @@
       <div class="btns"><button id="pReset">엑셀 양식 값으로 되돌리기</button></div>
     </details>
   </section>
-  <footer>rev_2026_1120_2144</footer>
+  <footer>rev_2026_1212_1518</footer>
 </main>
 <!-- 인쇄할 때만 보이는 영역 (화면에선 숨김) -->
 <div id="printArea"></div>
@@ -563,11 +563,42 @@ function parseRoomSheet(ws, pick = 0) {
 
 // ===== PDF 루밍 읽기 (표 글자 위치로) =====
 // items = [{s:글자, x, y(위에서부터), w, h}] 한 페이지
+// items.lines = [{x0, x1, y}] 그 페이지에 그려진 가로선
 function parsePdfItems(items) {
   const cx = it => it.x + it.w / 2, cy = it => it.y - it.h / 2;
-  const hName = items.find(it => NAME_RE.test(norm(it.s)));
-  const hRoom = items.find(it => ROOM_RE.test(norm(it.s)));
-  if (!hName) return { error: "이 페이지에서 '한글명(성명)' 머리글을 못 찾았어요." };
+  // 이름 머리글: 한글(성명·한글명…)이 먼저, 없으면 영어 NAME. 표가 좌우로 나란하면 여러 개
+  const korHead = items.filter(it => NAME_RE.test(norm(it.s)));
+  const heads = korHead.length ? korHead.slice(0, 1) : items.filter(it => /^name$/i.test(norm(it.s)));
+  if (!heads.length) return { error: "이 페이지에서 '한글명(성명)·NAME' 머리글을 못 찾았어요." };
+  if (korHead.length) heads.push(...korHead.slice(1).filter(h => Math.abs(cy(h) - cy(heads[0])) < 12));
+  heads.sort((p, q) => cx(p) - cx(q));
+
+  // 방 머리글: 이름 머리글과 같은 줄에 있는 것 먼저
+  const allRooms = items.filter(it => ROOM_RE.test(norm(it.s)));
+  const sameRow = allRooms.filter(r => Math.abs(cy(r) - cy(heads[0])) < 12);
+  const roomHeads = (sameRow.length ? sameRow : allRooms).sort((p, q) => cx(p) - cx(q));
+  const roomOnLeft = roomHeads.length && cx(roomHeads[0]) < cx(heads[0]);
+
+  const out = []; let people = 0, anyRoom = false;
+  heads.forEach((hName, t) => {
+    // 이 표의 방 칸: 표가 하나면 그냥 첫 방 칸, 여러 개면 이름 칸 바로 옆(왼쪽 또는 오른쪽)
+    const side = roomHeads.filter(r => roomOnLeft ? cx(r) < cx(hName) : cx(r) > cx(hName));
+    const hRoom = heads.length === 1 ? roomHeads[0] : (roomOnLeft ? side[side.length - 1] : side[0]);
+    const r = parsePdfTable(items, hName, hRoom);
+    people += r.people; anyRoom = anyRoom || r.hasRoom;
+    out.push(...r.rooms);
+  });
+  if (!people) return { error: '이 페이지에서 한글이름을 찾지 못했어요.' };
+  let n = 0;
+  out.forEach(g => { if (g.byLine && !g.room) g.room = '방' + (++n); });   // 글자 없는 방은 순서대로 번호
+  const res = { rooms: out, skipped: [], people, hasResv: false, roomCols: [], roomPick: 0 };
+  if (!anyRoom) res.how = 'name';
+  return res;
+}
+
+// 표 하나(이름 칸 + 방 칸) 읽기
+function parsePdfTable(items, hName, hRoom) {
+  const cx = it => it.x + it.w / 2, cy = it => it.y - it.h / 2;
   const nX = cx(hName), rX = hRoom ? cx(hRoom) : null, top = hRoom ? Math.max(cy(hName), cy(hRoom)) : cy(hName);
   const tol = hRoom ? Math.max(20, Math.abs(nX - rX) / 2) : 40;
   const stops = items.filter(it => it.s.includes('▶') && cy(it) > top).map(cy);   // 표 아래 안내문 시작
@@ -581,32 +612,86 @@ function parsePdfItems(items) {
   const gaps = names.slice(1).map((n, i) => n.y - names[i].y).sort((a, b) => a - b);
   const rowH = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 20;
   for (let i = 1; i < names.length; i++) if (names[i].y - names[i - 1].y > rowH * 2.5) { names = names.slice(0, i); break; }   // 표 끝
-  if (!names.length) return { error: '이 페이지에서 한글이름을 찾지 못했어요.' };
+  if (!names.length) return { rooms: [], people: 0, hasRoom: false };
   const lastY = names[names.length - 1].y;
-  if (!hRoom)   // 방 칸이 없으면 → 이름마다 1장 (끌어서 직접 묶기)
-    return { rooms: names.map(n => ({ room: '', resv: '', names: [n.name] })), skipped: [], people: names.length,
-             hasResv: false, roomCols: [], roomPick: 0, how: 'name' };
+  const each = () => ({ rooms: names.map(n => ({ room: '', resv: '', names: [n.name] })), people: names.length, hasRoom: false });
+  if (!hRoom) return each();   // 방 칸이 없으면 → 이름마다 1장 (끌어서 직접 묶기)
 
   // 방 칸 글자(TWN·SGL…) = 합쳐진 칸의 가운데에 있음
   const labels = body.filter(it => Math.abs(cx(it) - rX) < tol && norm(it.s) && cy(it) < lastY + rowH)
                      .map(it => ({ room: it.s.trim(), y: cy(it) })).sort((a, b) => a.y - b.y);
+  const out = [];
+  if (labels.length) {
+    // 위에서부터: 남은 첫 사람부터 몇 명까지 묶어야 그 가운데가 방 글자 높이와 가장 가까운지로 방 범위 결정
+    let i = 0;
+    labels.forEach(L => {
+      if (i >= names.length) return;
+      let best = i, bestD = Infinity;
+      for (let b = i; b < names.length; b++) {
+        const d = Math.abs((names[i].y + names[b].y) / 2 - L.y);
+        if (d < bestD) { bestD = d; best = b; } else break;
+      }
+      const ppl = names.slice(i, best + 1).map(n => n.name);
+      if (isSingle(L.room)) ppl.forEach(n => out.push({ room: L.room, resv: '', names: [n] }));
+      else out.push({ room: L.room, resv: '', names: ppl });
+      i = best + 1;
+    });
+    for (; i < names.length; i++) out.push({ room: '', resv: '', names: [names[i].name] });   // 방 표시 없는 사람
+    return { rooms: out, people: names.length, hasRoom: true };
+  }
 
-  // 위에서부터: 남은 첫 사람부터 몇 명까지 묶어야 그 가운데가 방 글자 높이와 가장 가까운지로 방 범위 결정
-  const out = []; let i = 0;
-  labels.forEach(L => {
-    if (i >= names.length) return;
-    let best = i, bestD = Infinity;
-    for (let b = i; b < names.length; b++) {
-      const d = Math.abs((names[i].y + names[b].y) / 2 - L.y);
-      if (d < bestD) { bestD = d; best = b; } else break;
-    }
-    const ppl = names.slice(i, best + 1).map(n => n.name);
-    if (isSingle(L.room)) ppl.forEach(n => out.push({ room: L.room, resv: '', names: [n] }));
-    else out.push({ room: L.room, resv: '', names: ppl });
-    i = best + 1;
+  // 방 글자가 하나도 없으면: 방 칸을 가로지르는 선 사이에 있는 사람끼리 같은 방
+  const cuts = (items.lines || []).filter(l => l.x0 < rX && l.x1 > rX && l.y > names[0].y && l.y < lastY).map(l => l.y);
+  if (!cuts.length) return each();
+  let cur = null, zone = -1;
+  names.forEach(n => {
+    const z = cuts.filter(y => y < n.y).length;                  // 이 사람 위에 있는 선 개수
+    if (!cur || z !== zone) { cur = { room: '', resv: '', names: [], byLine: true }; out.push(cur); zone = z; }
+    cur.names.push(n.name);
   });
-  for (; i < names.length; i++) out.push({ room: '', resv: '', names: [names[i].name] });   // 방 표시 없는 사람
-  return { rooms: out, skipped: [], people: names.length, hasResv: false, roomCols: [], roomPick: 0 };
+  return { rooms: out, people: names.length, hasRoom: true };
+}
+
+// PDF에 그려진 가로선 모으기 (표의 칸 구분선). H = 페이지 높이, 결과 y는 위에서부터
+function pdfHLines(ops, OPS, H) {
+  const lines = []; let m = [1, 0, 0, 1, 0, 0], path = []; const stack = [];
+  const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3],
+                         a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+  const pt = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  const STROKE = new Set([OPS.stroke, OPS.closeStroke, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke]);
+  const FILL = new Set([OPS.fill, OPS.eoFill]);
+  ops.fnArray.forEach((fn, k) => {
+    const args = ops.argsArray[k];
+    if (fn === OPS.save) stack.push(m);
+    else if (fn === OPS.restore) m = stack.pop() || m;
+    else if (fn === OPS.transform) m = mul(m, args);
+    else if (fn === OPS.paintFormXObjectBegin) { stack.push(m); if (args && args[0]) m = mul(m, args[0]); }
+    else if (fn === OPS.paintFormXObjectEnd) m = stack.pop() || m;
+    else if (fn === OPS.constructPath) {
+      const [list, c] = args; let i = 0, at = null, first = null;
+      list.forEach(op => {
+        if (op === OPS.moveTo) { at = first = pt(c[i], c[i + 1]); i += 2; }
+        else if (op === OPS.lineTo) { const q = pt(c[i], c[i + 1]); i += 2; if (at) path.push([at, q]); at = q; }
+        else if (op === OPS.rectangle) {
+          const [x, y, w, h] = c.slice(i, i + 4); i += 4;
+          const A = pt(x, y), B = pt(x + w, y), C = pt(x + w, y + h), D = pt(x, y + h);
+          path.push([A, B], [B, C], [C, D], [D, A]); at = first = A;
+        }
+        else if (op === OPS.curveTo) { i += 6; at = pt(c[i - 2], c[i - 1]); }
+        else if (op === OPS.curveTo2 || op === OPS.curveTo3) { i += 4; at = pt(c[i - 2], c[i - 1]); }
+        else if (op === OPS.closePath) { if (at && first) path.push([at, first]); at = first; }
+      });
+    }
+    else if (STROKE.has(fn) || FILL.has(fn) || fn === OPS.endPath) {
+      const ys = path.flatMap(([p, q]) => [p[1], q[1]]);
+      const thin = ys.length && Math.max(...ys) - Math.min(...ys) < 2;    // 얇게 칠한 네모 = 선
+      if (STROKE.has(fn) || (FILL.has(fn) && thin))
+        path.forEach(([p, q]) => { if (Math.abs(p[1] - q[1]) < 1 && Math.abs(p[0] - q[0]) > 5)
+          lines.push({ x0: Math.min(p[0], q[0]), x1: Math.max(p[0], q[0]), y: H - (p[1] + q[1]) / 2 }); });
+      path = [];
+    }
+  });
+  return lines;
 }
 
 // PDF.js는 PDF를 올릴 때만 불러옴
@@ -629,8 +714,10 @@ async function readPdfPages(buf) {
     const pg = await doc.getPage(n);
     const vp = pg.getViewport({ scale: 1 });
     const tc = await pg.getTextContent();
-    pages.push(tc.items.filter(it => it.str && it.str.trim()).map(it => ({
-      s: it.str, x: it.transform[4], y: vp.height - it.transform[5], w: it.width, h: it.height || Math.abs(it.transform[3]) })));
+    const items = tc.items.filter(it => it.str && it.str.trim()).map(it => ({
+      s: it.str, x: it.transform[4], y: vp.height - it.transform[5], w: it.width, h: it.height || Math.abs(it.transform[3]) }));
+    try { items.lines = pdfHLines(await pg.getOperatorList(), pdfjsLib.OPS, vp.height); } catch (e) { items.lines = []; }   // 표 가로선
+    pages.push(items);
   }
   return pages;
 }
