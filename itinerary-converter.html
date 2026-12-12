@@ -1106,8 +1106,6 @@
     <button type="button" class="new-itin-btn" onclick="newBlankItinerary()">＋ 새로 만들기</button>
   </div>
 
-  <p class="imp-desc" style="background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.3);border-radius: 4px;padding:10px 12px;"><b>하나투어·참좋은여행 링크</b>는 <b>클로드 채팅</b>에 붙여넣으면 JSON으로 변환해 드려요.</p>
-
   <div class="method-grid" id="methodGrid">
 
     <div class="method-card" data-method="excel" draggable="true" ondragstart="methodDragStart(event)" ondragend="methodDragEnd(event)" ondragover="methodDragOver(event)" ondrop="methodDrop(event)">
@@ -1148,7 +1146,7 @@
     <div class="method-card" data-method="load" draggable="true" ondragstart="methodDragStart(event)" ondragend="methodDragEnd(event)" ondragover="methodDragOver(event)" ondrop="methodDrop(event)">
       <div class="method-head" title="끌어서 순서 변경">
         <div class="method-title">저장 파일 열기</div>
-        <div class="method-desc">내 컴퓨터의 일정표 파일</div>
+        <div class="method-desc">내 컴퓨터의 일정표 파일 (.itinerary / .json)</div>
       </div>
       <div class="method-body">
         <button type="button" class="method-btn primary" onclick="document.getElementById('loadItineraryInput').click()">파일 불러오기</button>
@@ -1387,7 +1385,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_1251</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_1252</span></div>
 
 <script>
 // ── 전역 상태 ──
