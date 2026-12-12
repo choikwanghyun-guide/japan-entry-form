@@ -1387,7 +1387,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_0919</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_0928</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -5722,11 +5722,9 @@ function printItinerary() {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body { font-family: 'Apple SD Gothic Neo','Noto Sans KR',sans-serif; font-size:11px; margin:10px; color:#000; }
   h1 { font-size:16px; text-align:center; margin-bottom:4px; }
-  .info-box { border:1px solid #ccc; border-radius:4px; padding:6px 10px; margin-bottom:10px; font-size:10px; }
-  .info-box table { width:100%; border-collapse:collapse; }
-  .info-box td { padding:2px 6px; border:none; vertical-align:top; }
-  .info-box td.label { color:#666; font-weight:700; width:75px; white-space:nowrap; }
-  .info-box td.value { color:#000; }
+  .info-box { border:1px solid #ccc; border-radius:4px; padding:5px 10px; margin-bottom:8px; font-size:10px; display:flex; flex-wrap:wrap; gap:1px 22px; }
+  .info-box .info-item { color:#000; }
+  .info-box .info-item b { color:#666; font-weight:700; margin-right:5px; }
   .day-block { margin-bottom:12px; page-break-inside:avoid; }
   .day-title { background:#1a1a2e; color:white; padding:4px 8px; font-size:12px; font-weight:700; border-radius:4px; margin-bottom:4px; }
   table { width:100%; border-collapse:collapse; font-size:10px; table-layout:fixed; }
@@ -5751,15 +5749,13 @@ ${groupName ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;backgroun
 ${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;background:#fff3cd;padding:6px 12px;margin-bottom:6px;text-align:center;font-size:14px;font-weight:700;color:#1a1a2e;">세키와리(좌석배치) : ${getSekiwariText()}</div>` : ''}
 <h1> ${title}</h1>
 <div class="info-box">
-<table>
-  ${groupName ? `<tr><td class="label">단체명</td><td class="value">${groupName}</td></tr>` : ''}
-  ${title ? `<tr><td class="label">여행지역</td><td class="value">${title}</td></tr>` : ''}
-  ${startDate ? `<tr><td class="label">출발일</td><td class="value">${startDate}${formatDateKo(startDate) ? ' (' + formatDateKo(startDate) + ')' : ''}</td></tr>` : ''}
-  ${(flight1 || flight2) ? `<tr><td class="label">출/도착 항공편</td><td class="value">${[flight1, flight2].filter(Boolean).join(' → ')}</td></tr>` : ''}
-  ${transport ? `<tr><td class="label">차량</td><td class="value">${transport}</td></tr>` : ''}
-  ${pax ? `<tr><td class="label">인원</td><td class="value">${pax}</td></tr>` : ''}
-  ${getSekiwariText() ? `<tr><td class="label">세키와리</td><td class="value">${getSekiwariText()}</td></tr>` : ''}
-</table>
+  ${groupName ? `<span class="info-item"><b>단체명</b>${groupName}</span>` : ''}
+  ${title ? `<span class="info-item"><b>여행지역</b>${title}</span>` : ''}
+  ${startDate ? `<span class="info-item"><b>출발일</b>${startDate}${formatDateKo(startDate) ? ' (' + formatDateKo(startDate) + ')' : ''}</span>` : ''}
+  ${(flight1 || flight2) ? `<span class="info-item"><b>출/도착 항공편</b>${[flight1, flight2].filter(Boolean).join(' → ')}</span>` : ''}
+  ${transport ? `<span class="info-item"><b>차량</b>${transport}</span>` : ''}
+  ${pax ? `<span class="info-item"><b>인원</b>${pax}</span>` : ''}
+  ${getSekiwariText() ? `<span class="info-item"><b>세키와리</b>${getSekiwariText()}</span>` : ''}
 </div>`;
 
   const _dpp = (printOpts.dpp && printOpts.dpp !== 'auto') ? parseInt(printOpts.dpp, 10) : 0;
