@@ -33,6 +33,8 @@
     --c-wifi-2: #f39b12;
     --c-sendingbag-1: #84cc16;
     --c-sendingbag-2: #22c55e;
+    --c-restaurant-1: #ef4444;
+    --c-restaurant-2: #f97316;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -129,6 +131,7 @@
   .tool-card.c-calendar   { --c1: var(--c-calendar-1);   --c2: var(--c-calendar-2); }
   .tool-card.c-wifi       { --c1: var(--c-wifi-1);       --c2: var(--c-wifi-2); }
   .tool-card.c-sendingbag { --c1: var(--c-sendingbag-1); --c2: var(--c-sendingbag-2); }
+  .tool-card.c-restaurant { --c1: var(--c-restaurant-1); --c2: var(--c-restaurant-2); }
 
   .tool-icon {
     width: 56px;
@@ -364,10 +367,22 @@
       <div class="tool-desc">루밍리스트 엑셀을 올리면 같은 방끼리 조를 묶어 샌딩백 라벨 엑셀로</div>
       <div class="tool-arrow">열기 <span class="arrow">→</span></div>
     </a>
+    <a class="tool-card c-restaurant" href="https://claude.ai/artifact/U7WN4sRiVuhevHchXnzQZX">
+      <div class="tool-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- 포크 + 나이프 -->
+          <path d="M5 3v5a3 3 0 0 0 6 0V3 M8 3v18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"></path>
+          <path d="M17 21V3c-2.2 1.4-3 4-3 7v3h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+        </svg>
+      </div>
+      <div class="tool-title">식당리스트</div>
+      <div class="tool-desc">일본 단체 식당을 지역·관광지·메뉴·전화번호로 찾아요</div>
+      <div class="tool-arrow">열기 <span class="arrow">→</span></div>
+    </a>
   </div>
 
   <div class="footer">
-    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1110_2155</span>
+    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1212_1529</span>
   </div>
 </div>
 
