@@ -36,7 +36,7 @@ a{color:inherit}button,input,select{font:inherit}
 </style>
 <header class="noren"><div class="wrap">
 <h1>광현'S 식당리스트</h1>
-<p>이름·지역·관광지·메뉴·전화번호 무엇으로든 찾아보세요. 자주 가는 곳은 ☆을 눌러 별 1~3개로 표시하세요.</p>
+<p>이름·지역·관광지·메뉴·전화번호 무엇으로든 찾아보세요. ☆을 눌러 별 1~5개로 표시하세요(파란별=맛, 빨간별=자주 가는 곳).</p>
 <div class="stats" id="stats"></div>
 <div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b6573" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
 <input id="q" type="search" placeholder="예: 동대사, 샤브샤브, 0944, 가이드 무료" autocomplete="off" aria-label="식당 검색"></div>
@@ -56,9 +56,9 @@ select{height:40px;border-radius:10px;border:1px solid var(--line);background:va
 <div class="row" id="regions"><span>지역</span></div>
 <div class="row" id="srcs"><span>출처</span></div>
 <div class="row"><span>보기</span>
-<select id="sort" aria-label="정렬"><option value="used">많이 이용한 순</option><option value="new">최신 등록순</option><option value="old">오래된 순</option><option value="name">이름순</option><option value="star">별점순</option></select>
+<select id="sort" aria-label="정렬"><option value="used">많이 이용한 순</option><option value="new">최신 등록순</option><option value="old">오래된 순</option><option value="name">이름순</option><option value="star">맛(파란별)순</option><option value="starr">자주 가는 곳(빨간별)순</option></select>
 <label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="tel" style="width:18px;height:18px"> 전화번호 있는 곳만</label>
-<label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="fav" style="width:18px;height:18px"> ★ 즐겨찾기만</label>
+<label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="fav" style="width:18px;height:18px"> ★ 별 있는 곳만</label>
 <label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="noaddr" style="width:18px;height:18px"> 주소 없는 곳만</label>
 <label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="hidecl" style="width:18px;height:18px"> 폐업 숨기기</label>
 <span class="vw" role="group" aria-label="보기 방식"><button class="chip" data-view="card">카드</button><button class="chip" data-view="list">리스트</button></span>
@@ -80,7 +80,7 @@ dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
 .foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:14px}
 .foot time{color:var(--mute);margin-right:auto;font-variant-numeric:tabular-nums}
 .foot a,.foot button{min-height:36px;display:inline-flex;align-items:center;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;font-size:14px}
-.stars{display:flex;gap:0;flex:none}.stars button{width:34px;height:40px;border:0;background:none;font-size:24px;line-height:1;color:var(--line);cursor:pointer;padding:0}.stars button.on{color:#e0a100}.stars button:focus-visible{outline:3px solid var(--shu);border-radius:6px}
+.stars{display:flex;gap:0;flex:none}.stars button{width:34px;height:40px;border:0;background:none;font-size:24px;line-height:1;color:var(--line);cursor:pointer;padding:0}.stars button.on{color:#1d6fd8}.stars.r button.on{color:#d93025}.starbox{display:flex;flex-direction:column;align-items:flex-end}.starbox .stars{align-items:center}.starbox .stars button{height:28px;width:26px;font-size:21px}.stars button:focus-visible{outline:3px solid var(--shu);border-radius:6px}
 .orig{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.orig summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--ink);list-style:none}.orig summary::-webkit-details-marker{display:none}.orig summary::before{content:'▸ 펼치기 ·'}.orig[open] summary::before{content:'▾ 접기 ·'}.orig .body{white-space:pre-wrap;font-size:13.5px;line-height:1.6;margin-top:8px;max-height:420px;overflow:auto}.orig .ph{margin-top:8px;max-width:640px}.orig .ph img{width:100%;border-radius:6px;display:block;background:var(--line)}
 .badge{display:inline-block;font-size:12px;padding:1px 6px;border-radius:5px;margin-left:4px;vertical-align:1px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}.badge.g{border-color:#c98a00;color:#a06e00}
 .near{color:var(--ai);font-weight:600}:root[data-theme=dark] .near{color:#9db8e8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .near{color:#9db8e8}}
@@ -118,8 +118,8 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
 <main class="list"><div class="wrap"><div class="grid" id="grid"></div><button class="more" id="more" hidden>더 보기</button></div></main>
 <footer><div class="wrap">
 <details class="share"><summary>공용 저장 설정 (관리자)</summary><p>관리자 구글 계정으로 로그인한 기기에서 고친 내용과 사진은 모든 기기에 같이 보여요. 로그인하지 않은 기기에서 고친 것은 그 기기에만 저장돼요.</p><button id="fbin" type="button">관리자 로그인 (구글)</button><button id="fbout" type="button" hidden>로그아웃</button> <small id="binstat"></small></details>
-<p>출처: 밴드 '일본가이드의 방' #식당 태그 글 본문과 사진(댓글 미포함)과 행사일정표 엑셀 2개(행사일정표_2024년, 행사일정표_NEW)에서 중식·석식으로 적힌 식당. '이용 횟수'는 그 식당이 나온 행사(시트) 수입니다. 일정표 식당 이름은 메모에서 뽑은 것이라 일부는 메뉴명·지역명일 수 있으니 메모를 함께 보세요. 주소는 밴드 글·일정표 메모에 적힌 주소, 또는 전화번호로 검색해서 같은 번호가 나온 가게의 주소만 넣었습니다(가게 이름으로 찾은 주소는 넣지 않음). 전화번호로 안 나온 곳은 "전화번호로 안 나옴", 번호가 없는 곳은 "전화번호 없음"으로 표시합니다. 별점은 지금 쓰는 기기·브라우저에만 저장됩니다. 직접 고친 내용·추가 사진·폐업 표시는 관리자가 로그인한 기기에서 고치면 모든 기기에 같이 보이고, 그 밖의 기기에서 고치면 그 기기에만 저장됩니다. 가격 조건은 글 작성 당시 기준이니 예약 전 꼭 다시 확인하세요.</p>
-<p>Created by Choi KwangHyun · rev_2026_1217_2117</p>
+<p>출처: 밴드 '일본가이드의 방' #식당 태그 글 본문과 사진(댓글 미포함)과 행사일정표 엑셀 2개(행사일정표_2024년, 행사일정표_NEW)에서 중식·석식으로 적힌 식당. '이용 횟수'는 그 식당이 나온 행사(시트) 수입니다. 일정표 식당 이름은 메모에서 뽑은 것이라 일부는 메뉴명·지역명일 수 있으니 메모를 함께 보세요. 주소는 밴드 글·일정표 메모에 적힌 주소, 또는 전화번호로 검색해서 같은 번호가 나온 가게의 주소만 넣었습니다(가게 이름으로 찾은 주소는 넣지 않음). 전화번호로 안 나온 곳은 "전화번호로 안 나옴", 번호가 없는 곳은 "전화번호 없음"으로 표시합니다. 별(파란별=맛, 빨간별=자주 가는 곳)은 지금 쓰는 기기·브라우저에만 저장됩니다. 직접 고친 내용·추가 사진·폐업 표시는 관리자가 로그인한 기기에서 고치면 모든 기기에 같이 보이고, 그 밖의 기기에서 고치면 그 기기에만 저장됩니다. 가격 조건은 글 작성 당시 기준이니 예약 전 꼭 다시 확인하세요.</p>
+<p>Created by Choi KwangHyun · rev_2026_1217_2119</p>
 </div></footer>
 <script>
 {
@@ -152,6 +152,9 @@ const applyUE=()=>D.forEach(x=>{const u=UE[x.no]||{};EK.forEach(k=>x[k]=k in u?u
 const stats=()=>{$('stats').innerHTML=[['식당',D.length],['전화번호',D.filter(x=>x.tel).length],['주소 확보',D.filter(x=>x.addr).length]].map(([a,b])=>`<div>${a}<b>${esc(b)}</b></div>`).join('')};
 let SR={};try{SR=JSON.parse(localStorage.getItem('ilgabang-stars')||'{}')}catch(e){}
 const saveSR=()=>{try{localStorage.setItem('ilgabang-stars',JSON.stringify(SR))}catch(e){}};
+// 파란별(SR)=맛, 빨간별(SRr)=자주 가는 곳. 각각 0~5개, 이 기기에만 저장
+let SRr={};try{SRr=JSON.parse(localStorage.getItem('ilgabang-stars-red')||'{}')}catch(e){}
+const saveSRr=()=>{try{localStorage.setItem('ilgabang-stars-red',JSON.stringify(SRr))}catch(e){}};
 try{const s=JSON.parse(localStorage.getItem('ilgabang-filter')||'{}');Object.assign(st,s,{n:60})}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -191,7 +194,8 @@ async function setClosed(no,on){if(on)UC[no]={c:1,t:Date.now()};else delete UC[n
 function card(x,q){
 if(editingF==x.no)return formCard(x);
 const row=(k,v,c='')=>v?`<dt>${k}</dt><dd class="${c}">${hl(v,q)}</dd>`:'';
-const s=SR[x.no]||0;const stars=`<div class="stars" role="group" aria-label="별점">${[1,2,3].map(i=>`<button data-star="${i}" data-no="${x.no}" class="${i<=s?'on':''}" aria-label="별 ${i}개" aria-pressed="${i<=s}">${i<=s?'★':'☆'}</button>`).join('')}</div>`;
+const srow=(k,o,l)=>{const s=o[x.no]||0;return `<div class="stars ${k}" role="group" aria-label="${l}">${[1,2,3,4,5].map(i=>`<button data-star="${i}" data-sk="${k}" data-no="${x.no}" class="${i<=s?'on':''}" aria-label="${l} ${i}개" aria-pressed="${i<=s}">${i<=s?'★':'☆'}</button>`).join('')}</div>`};
+const stars=`<div class="starbox">${srow('b',SR,'맛')}${srow('r',SRr,'자주')}</div>`;
 const ab=x.am==='user'?'<span class="badge">직접 입력</span>':x.am==='guess'?'<span class="badge g">추정</span>':(x.am==='post'?'<span class="badge">글</span>':x.am==='sheet'?'<span class="badge">일정표</span>':(x.addr?'<span class="badge">전화검색</span>':''));
 return `<article class="card${UC[x.no]?' closed':''}"><div class="top"><div>${nameCell(x,q,'h2')}${UC[x.no]?'<span class="cl-stamp">폐업</span>':''}<div class="area">${esc(x.region)} · ${hl(x.area||'지역 미기재',q)}${UE[x.no]?'<span class="badge">직접 수정</span>':''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">${stars}</div></div>
 <dl>${row('근처',x.near,'near')}${row('전화',x.tel,'tel')}<dt>주소</dt><dd data-addr="${x.no}">${addrCell(x,q)}</dd>${row('메뉴',x.menu)}${row('단가',x.price,'price')}${x.src==='sheet'?row('행사',(x.sheets||[]).slice(0,3).join(', ')+((x.sheets||[]).length>3?` 외 ${(x.sheets||[]).length-3}건`:'')):''}${x.sheet?row('일정표',x.sheet):''}</dl>
@@ -201,9 +205,9 @@ ${photoBox(x)}
 <div class="foot"><button data-fedit="${x.no}">✎ 수정</button><button data-padd="${x.no}">📷 사진</button><button class="clbtn" data-close="${x.no}">${UC[x.no]?'영업 중으로':'폐업 표시'}</button><time>${x.n?`<b style="color:var(--ink)">${x.n}회 이용</b> · `:''}${x.src==='sheet'?'최근 ':'등록 '}${esc(x.d||'-')}</time>${x.tel?`<button data-copy="${esc(x.tel.split(' ')[0])}">번호 복사</button>`:''}<a href="${maps(x)}" target="_blank" rel="noopener">지도</a>${x.src==='sheet'?`<span title="${esc((x.sheets||[]).join(', '))}" style="color:var(--mute)">행사일정표</span>`:`<a href="https://band.us/band/54695835/post/${x.no}" target="_blank" rel="noopener">밴드 원문</a>`}</div></article>`}
 function render(){
 const q=st.q.trim().toLowerCase(), qd=q.replace(/[-\s]/g,'');
-let L=D.filter(x=>(st.reg==='전체'||x.region===st.reg)&&(st.src==='전체'||(x.src||'band')===st.src)&&(!st.tel||x.tel)&&(!st.fav||SR[x.no])&&(!st.noaddr||!x.addr)&&(!st.hidecl||!UC[x.no]));
+let L=D.filter(x=>(st.reg==='전체'||x.region===st.reg)&&(st.src==='전체'||(x.src||'band')===st.src)&&(!st.tel||x.tel)&&(!st.fav||SR[x.no]||SRr[x.no])&&(!st.noaddr||!x.addr)&&(!st.hidecl||!UC[x.no]));
 if(q)L=L.filter(x=>{const h=[x.name,x._n0,x.area,x.near,x.sheet,(x.sheets||[]).join(' '),x.menu,x.price,x.note,x.addr,x.body].join(' ').toLowerCase();return h.includes(q)||(qd.length>2&&x.tel.replace(/[-\s]/g,'').includes(qd))});
-const _sf=(st.sort==='used'?(a,b)=>(b.n||0)-(a.n||0)||(SR[b.no]||0)-(SR[a.no]||0)||b.d.localeCompare(a.d):st.sort==='star'?(a,b)=>(SR[b.no]||0)-(SR[a.no]||0)||b.d.localeCompare(a.d):st.sort==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):st.sort==='old'?(a,b)=>a.d.localeCompare(b.d):(a,b)=>b.d.localeCompare(a.d));
+const _sf=(st.sort==='used'?(a,b)=>(b.n||0)-(a.n||0)||(SR[b.no]||0)-(SR[a.no]||0)||b.d.localeCompare(a.d):st.sort==='star'?(a,b)=>(SR[b.no]||0)-(SR[a.no]||0)||b.d.localeCompare(a.d):st.sort==='starr'?(a,b)=>(SRr[b.no]||0)-(SRr[a.no]||0)||b.d.localeCompare(a.d):st.sort==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):st.sort==='old'?(a,b)=>a.d.localeCompare(b.d):(a,b)=>b.d.localeCompare(a.d));
 L.sort(_sf);
 $('count').textContent=`${L.length}곳`+(q?` · '${st.q.trim()}' 검색 결과`:'');
 const qq=st.q.trim();$('grid').className=st.view==='list'&&L.length?'tbl':'grid';
@@ -297,6 +301,6 @@ $('grid').addEventListener('click',e=>{const t=e.target.closest('[data-fedit],[d
  if(t.dataset.fcancel){editingF=null;render();return}
  if(t.dataset.freset){if(t.dataset.arm){resetAll(t.dataset.freset);return}t.dataset.arm='1';t.textContent='한 번 더 누르면 되돌림';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='원래대로'}},4000)}});
 $('grid').addEventListener('keydown',e=>{const i=e.target.closest('[data-fform] input');if(i&&e.key==='Enter'){e.preventDefault();saveAll(i.closest('[data-fform]').dataset.fform)}if(e.target.closest('[data-fform]')&&e.key==='Escape'){editingF=null;render()}});
-$('grid').addEventListener('click',async e=>{const sb=e.target.closest('[data-star]');if(sb){const no=sb.dataset.no,v=+sb.dataset.star;if(SR[no]===v)delete SR[no];else SR[no]=v;saveSR();const g=sb.parentElement;g.querySelectorAll('button').forEach(btn=>{const on=+btn.dataset.star<=(SR[no]||0);btn.classList.toggle('on',on);btn.textContent=on?'★':'☆';btn.setAttribute('aria-pressed',on)});return}const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='복사됨'}catch(err){b.textContent=b.dataset.copy}setTimeout(()=>b.textContent='번호 복사',1500)});
+$('grid').addEventListener('click',async e=>{const sb=e.target.closest('[data-star]');if(sb){const no=sb.dataset.no,v=+sb.dataset.star,O=sb.dataset.sk==='r'?SRr:SR;if(O[no]===v)delete O[no];else O[no]=v;if(O===SRr)saveSRr();else saveSR();const g=sb.parentElement;g.querySelectorAll('button').forEach(btn=>{const on=+btn.dataset.star<=(O[no]||0);btn.classList.toggle('on',on);btn.textContent=on?'★':'☆';btn.setAttribute('aria-pressed',on)});return}const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='복사됨'}catch(err){b.textContent=b.dataset.copy}setTimeout(()=>b.textContent='번호 복사',1500)});
 }
 </script></body></html>
