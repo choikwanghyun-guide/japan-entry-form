@@ -1400,7 +1400,7 @@
   <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
     <button onclick="saveItineraryFile()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">파일로 저장</button>
     <button onclick="document.getElementById('loadItineraryInput').click()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">파일 불러오기</button>
-    <button onclick="ipOpenGuideAdmin()" style="background:transparent; color:var(--text3); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;" title="관리자(광현)만: 사진 올리기 허용 가이드 명단 관리">가이드 사진권한 (관리자)</button>
+    <button id="ipAdminBtn" onclick="ipOpenGuideAdmin()" style="display:none; background:transparent; color:var(--text3); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;" title="관리자(광현)만: 사진 올리기 허용 가이드 명단 관리">가이드 사진권한 (관리자)</button>
   </div>
 </div>
 
@@ -1443,7 +1443,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_2247</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_2323</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -1672,6 +1672,9 @@ function updateLoginUI(loggedIn) {
     document.getElementById('syncUserMeta').textContent = googleUser.email;
     var gn = document.getElementById('guideRealName'); if (gn && !gn.value) gn.value = getGuideName();
   }
+  // 가이드 사진권한(관리자) 버튼: 관리자 계정으로 로그인했을 때만 보이는 숨김 버튼
+  var _adm = document.getElementById('ipAdminBtn');
+  if (_adm) _adm.style.display = (loggedIn && googleUser && (googleUser.email || '').toLowerCase() === 'multichampnet@gmail.com') ? 'inline-block' : 'none';
 }
 
 // ── 드라이브 파일 입출력 (호텔 도구 검증된 fetch 방식) ──
