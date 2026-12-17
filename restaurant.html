@@ -100,6 +100,10 @@ mark{background:light-dark(#ffe58a,#6b5a12);color:inherit;border-radius:3px}
 .ae input{flex:1 1 220px;min-width:0;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14.5px;background:#fff;color:#141a22}
 .ae button,.edit{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:13.5px;white-space:nowrap}
 .ae button.ok{background:var(--ai);border-color:var(--ai);color:#fff}
+/* 전체 항목 수정 화면 */
+.ef label{display:block;font-size:12.5px;color:var(--mute);margin:6px 0}
+.ef input,.ef textarea,.ef select{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;color:var(--ink);background:var(--card)}
+.ef .foot button.ok{background:var(--ai);border-color:var(--ai);color:#fff}
 .edit{height:28px;padding:0 8px;margin-left:6px;font-size:12.5px;color:var(--mute)}
 .ae small{flex-basis:100%;color:var(--mute);font-size:12px}
 .more{display:block;margin:20px auto 0;min-height:48px;padding:0 26px;border-radius:999px;border:0;background:var(--ai);color:#fff;font-size:16px;cursor:pointer}
@@ -108,7 +112,7 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
 <main class="list"><div class="wrap"><div class="grid" id="grid"></div><button class="more" id="more" hidden>더 보기</button></div></main>
 <footer><div class="wrap">
 <p>출처: 밴드 '일본가이드의 방' #식당 태그 글 본문과 사진(댓글 미포함)과 행사일정표 엑셀 2개(행사일정표_2024년, 행사일정표_NEW)에서 중식·석식으로 적힌 식당. '이용 횟수'는 그 식당이 나온 행사(시트) 수입니다. 일정표 식당 이름은 메모에서 뽑은 것이라 일부는 메뉴명·지역명일 수 있으니 메모를 함께 보세요. 주소는 밴드 글·일정표 메모에 적힌 주소, 또는 전화번호로 검색해서 같은 번호가 나온 가게의 주소만 넣었습니다(가게 이름으로 찾은 주소는 넣지 않음). 전화번호로 안 나온 곳은 "전화번호로 안 나옴", 번호가 없는 곳은 "전화번호 없음"으로 표시합니다. 별점과 직접 고친 이름·주소·폐업 표시는 지금 쓰는 기기·브라우저에만 저장됩니다. 가격 조건은 글 작성 당시 기준이니 예약 전 꼭 다시 확인하세요.</p>
-<p>Created by Choi KwangHyun · rev_2026_1216_2307</p>
+<p>Created by Choi KwangHyun · rev_2026_1217_1412</p>
 </div></footer>
 <script>
 {
@@ -123,6 +127,13 @@ const applyUN=()=>D.forEach(x=>{const u=UN[x.no];x.name=u&&u.a?u.a:x._n0});apply
 let UA={};try{UA=JSON.parse(localStorage.getItem('ilgabang-addr')||'{}')}catch(e){}
 let DB=null,editing=null,pend=false;
 const applyUA=()=>D.forEach(x=>{const u=UA[x.no];if(u&&u.a){x.addr=u.a;x.am='user'}else{x.addr=x._a0;x.am=x._m0}});applyUA();
+// 전체 항목 수정: 이름은 UN, 주소는 UA, 나머지는 UE(ilgabang-edit)에 {글번호:{항목:값}}로 저장
+const EF=[['name','이름'],['region','지역 구분'],['area','지역'],['near','근처 관광지'],['tel','전화'],['addr','주소'],['menu','메뉴'],['price','단가'],['note','메모']];
+const EK=['region','area','near','tel','menu','price','note'];
+D.forEach(x=>{x._o={};EK.forEach(k=>x._o[k]=x[k]??'')});
+let UE={};try{UE=JSON.parse(localStorage.getItem('ilgabang-edit')||'{}')}catch(e){}
+let editingF=null;
+const applyUE=()=>D.forEach(x=>{const u=UE[x.no]||{};EK.forEach(k=>x[k]=k in u?u[k]:x._o[k])});applyUE();
 const stats=()=>{$('stats').innerHTML=[['식당',D.length],['전화번호',D.filter(x=>x.tel).length],['주소 확보',D.filter(x=>x.addr).length]].map(([a,b])=>`<div>${a}<b>${esc(b)}</b></div>`).join('')};
 let SR={};try{SR=JSON.parse(localStorage.getItem('ilgabang-stars')||'{}')}catch(e){}
 const saveSR=()=>{try{localStorage.setItem('ilgabang-stars',JSON.stringify(SR))}catch(e){}};
@@ -141,22 +152,33 @@ function noAddrBadge(x){return '<span class="badge g">'+(!x.tel?'전화번호 �
 function abadge(x){return x.am==='user'?'<span class="badge">직접 입력</span>':x.am==='guess'?'<span class="badge g">추정</span>':x.am==='post'?'<span class="badge">글</span>':x.am==='sheet'?'<span class="badge">일정표</span>':'<span class="badge">전화검색</span>'}
 function editor(x){return `<span class="ae"><input data-ain="${x.no}" value="${esc(x.addr)}" placeholder="주소 붙여넣기 (예: 福岡県福岡市…)" aria-label="${esc(x.name)} 주소"><button class="ok" data-asave="${x.no}">저장</button>${x.am==='user'||editing==x.no?`<button data-acancel="${x.no}">취소</button>`:''}${x.am==='user'?`<button data-aclear="${x.no}">입력 지우기</button>`:''}${DB?'':'<small>이 기기에만 저장돼요</small>'}</span>`}
 function addrCell(x,q){if(editing==x.no)return editor(x);return x.addr?hl(x.addr,q||'')+abadge(x)+`<button class="edit" data-aedit="${x.no}" aria-label="주소 수정">✎ 수정</button>`:noAddrBadge(x)+`<button class="edit" data-aedit="${x.no}">✎ 주소 입력</button>`}
-function rowHTML(x,q){return `<tr${UC[x.no]?' class="closed"':''}><td class="nm">${nameCell(x,q,'b')}${UC[x.no]?'<span class="cl-stamp">폐업</span>':''}<small>${esc(x.region)} · ${hl(x.area||'',q)}</small></td><td class="num">${x.tel?esc(x.tel):'<span style="color:var(--mute)">-</span>'}</td><td style="min-width:110px;max-width:200px">${x.price?hl(x.price,q):'<span style="color:var(--mute)">-</span>'}</td><td data-addr="${x.no}" style="min-width:280px">${!x.addr&&editing!=x.no?editor(x):addrCell(x,q)}</td><td class="num">${x.n?x.n+'회':''}</td><td class="num">${esc(x.d||'')}</td><td class="num"><a href="${maps(x)}" target="_blank" rel="noopener">지도</a>${x.src==='sheet'?'':` · <a href="https://band.us/band/54695835/post/${x.no}" target="_blank" rel="noopener">밴드</a>`}<br><button class="clbtn" style="margin-top:6px" data-close="${x.no}">${UC[x.no]?'영업 중으로':'폐업 표시'}</button></td></tr>`}
+function rowHTML(x,q){return `<tr${UC[x.no]?' class="closed"':''}><td class="nm">${nameCell(x,q,'b')}${UC[x.no]?'<span class="cl-stamp">폐업</span>':''}<small>${esc(x.region)} · ${hl(x.area||'',q)}</small></td><td class="num">${x.tel?esc(x.tel):'<span style="color:var(--mute)">-</span>'}</td><td style="min-width:110px;max-width:200px">${x.price?hl(x.price,q):'<span style="color:var(--mute)">-</span>'}</td><td data-addr="${x.no}" style="min-width:280px">${!x.addr&&editing!=x.no?editor(x):addrCell(x,q)}</td><td class="num">${x.n?x.n+'회':''}</td><td class="num">${esc(x.d||'')}</td><td class="num"><a href="${maps(x)}" target="_blank" rel="noopener">지도</a>${x.src==='sheet'?'':` · <a href="https://band.us/band/54695835/post/${x.no}" target="_blank" rel="noopener">밴드</a>`}<br><button class="clbtn" style="margin-top:6px" data-fedit="${x.no}">✎ 수정</button> <button class="clbtn" style="margin-top:6px" data-close="${x.no}">${UC[x.no]?'영업 중으로':'폐업 표시'}</button></td></tr>`}
 async function saveAddr(no,val){val=(val||'').trim();if(val)UA[no]={a:val,t:Date.now()};else delete UA[no];try{localStorage.setItem('ilgabang-addr',JSON.stringify(UA))}catch(e){}editing=null;applyUA();stats();render();if(DB){try{if(val)await DB.doc('addr/'+no).set({a:val,t:Date.now()});else await DB.doc('addr/'+no).delete()}catch(e){toast('저장 중 문제가 생겼어요. 이 기기에는 저장됐어요.')}}}
 function nameCell(x,q,tag){if(editingN==x.no)return `<span class="ae"><input data-nin="${x.no}" value="${esc(x.name)}" aria-label="식당 이름"><button class="ok" data-nsave="${x.no}">저장</button><button data-ncancel="${x.no}">취소</button>${UN[x.no]?`<button data-nclear="${x.no}">원래 이름으로</button>`:''}${DB?'':'<small>이 기기에만 저장돼요</small>'}</span>`;
  return `<${tag}${UN[x.no]?` title="원래 이름: ${esc(x._n0)}"`:''}>${hl(x.name,q)}<button class="edit" data-nedit="${x.no}" aria-label="이름 수정">✎</button></${tag}>${UN[x.no]?`<small style="display:block;color:var(--mute);font-size:12px">원래: ${esc(x._n0)}</small>`:''}`}
 async function saveName(no,val){val=(val||'').trim();const x=D.find(d=>d.no==no);if(!val||val===x._n0)delete UN[no];else UN[no]={a:val,t:Date.now()};try{localStorage.setItem('ilgabang-name',JSON.stringify(UN))}catch(e){}editingN=null;applyUN();render();if(DB){try{if(UN[no])await DB.doc('nm/'+no).set({a:val,t:Date.now()});else await DB.doc('nm/'+no).delete()}catch(e){toast('저장 중 문제가 생겼어요. 이 기기에는 저장됐어요.')}}}
+function formCard(x){const f=(k,l)=>{if(k==='region')return `<label>${l}<select data-f="region">${[...new Set([x.region,...REG.filter(r=>r!=='전체')])].map(r=>`<option${r===x.region?' selected':''}>${esc(r)}</option>`).join('')}</select></label>`;
+ const v=x[k]??'';return `<label>${l}${k==='menu'||k==='note'?`<textarea data-f="${k}" rows="3">${esc(v)}</textarea>`:`<input data-f="${k}" value="${esc(v)}">`}</label>`};
+ return `<article class="card ef" data-fform="${x.no}"><h2 style="margin:0 0 4px;font-size:16px">✎ ${esc(x.name)} 수정</h2>${EF.map(([k,l])=>f(k,l)).join('')}<div class="foot"><button class="ok" data-fsave="${x.no}">저장</button><button data-fcancel="${x.no}">취소</button>${UE[x.no]||UN[x.no]||UA[x.no]?`<button data-freset="${x.no}">원래대로</button>`:''}<time>이 기기에만 저장돼요</time></div></article>`}
+function saveAll(no){const x=D.find(d=>d.no==no),f=document.querySelector(`[data-fform="${no}"]`);if(!x||!f)return;const v=k=>(f.querySelector(`[data-f="${k}"]`).value||'').trim();
+ const e={};EK.forEach(k=>{const a=v(k);if(a!==String(x._o[k]))e[k]=a});if(Object.keys(e).length)UE[no]=e;else delete UE[no];
+ const n=v('name');if(!n||n===x._n0)delete UN[no];else UN[no]={a:n,t:Date.now()};
+ const a=v('addr');if(!a||a===x._a0)delete UA[no];else UA[no]={a,t:Date.now()};
+ try{localStorage.setItem('ilgabang-edit',JSON.stringify(UE));localStorage.setItem('ilgabang-name',JSON.stringify(UN));localStorage.setItem('ilgabang-addr',JSON.stringify(UA))}catch(err){}
+ editingF=null;applyUN();applyUA();applyUE();chips();stats();render();toast(`'${x.name}' 수정 내용을 저장했어요.`)}
+function resetAll(no){delete UE[no];delete UN[no];delete UA[no];try{localStorage.setItem('ilgabang-edit',JSON.stringify(UE));localStorage.setItem('ilgabang-name',JSON.stringify(UN));localStorage.setItem('ilgabang-addr',JSON.stringify(UA))}catch(err){}editingF=null;applyUN();applyUA();applyUE();chips();stats();render();toast('원래 내용으로 되돌렸어요.')}
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c2b45;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2500)}
 async function setClosed(no,on){if(on)UC[no]={c:1,t:Date.now()};else delete UC[no];try{localStorage.setItem('ilgabang-closed',JSON.stringify(UC))}catch(e){}render();if(DB){try{if(on)await DB.doc('cl/'+no).set({c:1,t:Date.now()});else await DB.doc('cl/'+no).delete()}catch(e){toast('저장 중 문제가 생겼어요. 이 기기에는 저장됐어요.')}}}
 function card(x,q){
+if(editingF==x.no)return formCard(x);
 const row=(k,v,c='')=>v?`<dt>${k}</dt><dd class="${c}">${hl(v,q)}</dd>`:'';
 const s=SR[x.no]||0;const stars=`<div class="stars" role="group" aria-label="별점">${[1,2,3].map(i=>`<button data-star="${i}" data-no="${x.no}" class="${i<=s?'on':''}" aria-label="별 ${i}개" aria-pressed="${i<=s}">${i<=s?'★':'☆'}</button>`).join('')}</div>`;
 const ab=x.am==='user'?'<span class="badge">직접 입력</span>':x.am==='guess'?'<span class="badge g">추정</span>':(x.am==='post'?'<span class="badge">글</span>':x.am==='sheet'?'<span class="badge">일정표</span>':(x.addr?'<span class="badge">전화검색</span>':''));
-return `<article class="card${UC[x.no]?' closed':''}"><div class="top"><div>${nameCell(x,q,'h2')}${UC[x.no]?'<span class="cl-stamp">폐업</span>':''}<div class="area">${esc(x.region)} · ${hl(x.area||'지역 미기재',q)}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">${stars}</div></div>
+return `<article class="card${UC[x.no]?' closed':''}"><div class="top"><div>${nameCell(x,q,'h2')}${UC[x.no]?'<span class="cl-stamp">폐업</span>':''}<div class="area">${esc(x.region)} · ${hl(x.area||'지역 미기재',q)}${UE[x.no]?'<span class="badge">직접 수정</span>':''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">${stars}</div></div>
 <dl>${row('근처',x.near,'near')}${row('전화',x.tel,'tel')}<dt>주소</dt><dd data-addr="${x.no}">${addrCell(x,q)}</dd>${row('메뉴',x.menu)}${row('단가',x.price,'price')}${x.src==='sheet'?row('행사',(x.sheets||[]).slice(0,3).join(', ')+((x.sheets||[]).length>3?` 외 ${(x.sheets||[]).length-3}건`:'')):''}${x.sheet?row('일정표',x.sheet):''}</dl>
 ${x.note?`<div class="note">${hl(x.note,q)}</div>`:''}
 ${x.body||x.ph?`<details class="orig" data-no="${x.no}" data-ph="${x.ph||0}"${q&&x.body&&x.body.toLowerCase().includes(q.toLowerCase())?' open':''}><summary>원문 보기${x.ph?` · 사진 ${x.ph}장`:''}</summary>${x.body?`<div class="body">${hl(x.body,q)}</div>`:''}<div class="ph"></div></details>`:''}
-<div class="foot"><button class="clbtn" data-close="${x.no}">${UC[x.no]?'영업 중으로':'폐업 표시'}</button><time>${x.n?`<b style="color:var(--ink)">${x.n}회 이용</b> · `:''}${x.src==='sheet'?'최근 ':'등록 '}${esc(x.d||'-')}</time>${x.tel?`<button data-copy="${esc(x.tel.split(' ')[0])}">번호 복사</button>`:''}<a href="${maps(x)}" target="_blank" rel="noopener">지도</a>${x.src==='sheet'?`<span title="${esc((x.sheets||[]).join(', '))}" style="color:var(--mute)">행사일정표</span>`:`<a href="https://band.us/band/54695835/post/${x.no}" target="_blank" rel="noopener">밴드 원문</a>`}</div></article>`}
+<div class="foot"><button data-fedit="${x.no}">✎ 수정</button><button class="clbtn" data-close="${x.no}">${UC[x.no]?'영업 중으로':'폐업 표시'}</button><time>${x.n?`<b style="color:var(--ink)">${x.n}회 이용</b> · `:''}${x.src==='sheet'?'최근 ':'등록 '}${esc(x.d||'-')}</time>${x.tel?`<button data-copy="${esc(x.tel.split(' ')[0])}">번호 복사</button>`:''}<a href="${maps(x)}" target="_blank" rel="noopener">지도</a>${x.src==='sheet'?`<span title="${esc((x.sheets||[]).join(', '))}" style="color:var(--mute)">행사일정표</span>`:`<a href="https://band.us/band/54695835/post/${x.no}" target="_blank" rel="noopener">밴드 원문</a>`}</div></article>`}
 function render(){
 const q=st.q.trim().toLowerCase(), qd=q.replace(/[-\s]/g,'');
 let L=D.filter(x=>(st.reg==='전체'||x.region===st.reg)&&(st.src==='전체'||(x.src||'band')===st.src)&&(!st.tel||x.tel)&&(!st.fav||SR[x.no])&&(!st.noaddr||!x.addr)&&(!st.hidecl||!UC[x.no]));
@@ -199,6 +221,12 @@ $('grid').addEventListener('click',e=>{const t=e.target.closest('[data-nedit],[d
 $('grid').addEventListener('keydown',e=>{const n=e.target.closest('[data-nin]');if(n&&e.key==='Enter'){e.preventDefault();saveName(n.dataset.nin,n.value);return}if(n&&e.key==='Escape'){editingN=null;render();return}const i=e.target.closest('[data-ain]');if(i&&e.key==='Enter'){e.preventDefault();saveAddr(i.dataset.ain,i.value)}});
 document.addEventListener('focusout',()=>{if(pend){setTimeout(()=>{if(!(document.activeElement&&document.activeElement.matches('[data-ain],[data-nin]'))){pend=false;render()}},200)}});
 $('more').addEventListener('click',()=>{st.n+=60;render()});
+$('grid').addEventListener('click',e=>{const t=e.target.closest('[data-fedit],[data-fsave],[data-fcancel],[data-freset]');if(!t)return;
+ if(t.dataset.fedit){editingF=t.dataset.fedit;if(st.view==='list')st.view='card';render();const c=document.querySelector(`[data-fform="${editingF}"]`);if(c){c.scrollIntoView({block:'center'});const i=c.querySelector('input');i&&i.focus()}return}
+ if(t.dataset.fsave){saveAll(t.dataset.fsave);return}
+ if(t.dataset.fcancel){editingF=null;render();return}
+ if(t.dataset.freset){if(t.dataset.arm){resetAll(t.dataset.freset);return}t.dataset.arm='1';t.textContent='한 번 더 누르면 되돌림';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='원래대로'}},4000)}});
+$('grid').addEventListener('keydown',e=>{const i=e.target.closest('[data-fform] input');if(i&&e.key==='Enter'){e.preventDefault();saveAll(i.closest('[data-fform]').dataset.fform)}if(e.target.closest('[data-fform]')&&e.key==='Escape'){editingF=null;render()}});
 $('grid').addEventListener('click',async e=>{const sb=e.target.closest('[data-star]');if(sb){const no=sb.dataset.no,v=+sb.dataset.star;if(SR[no]===v)delete SR[no];else SR[no]=v;saveSR();const g=sb.parentElement;g.querySelectorAll('button').forEach(btn=>{const on=+btn.dataset.star<=(SR[no]||0);btn.classList.toggle('on',on);btn.textContent=on?'★':'☆';btn.setAttribute('aria-pressed',on)});return}const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='복사됨'}catch(err){b.textContent=b.dataset.copy}setTimeout(()=>b.textContent='번호 복사',1500)});
 }
 </script></body></html>
