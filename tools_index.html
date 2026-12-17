@@ -307,6 +307,20 @@
   .trip-panes { border: 1px solid var(--border); border-radius: 0 12px 12px 12px; overflow: hidden; background: #fff; }
   .trip-panes iframe { display: block; width: 100%; height: 82vh; border: 0; }
   .trip-panes iframe[hidden] { display: none; }
+  /* 원본 탭 (rev_2026_1218_0807) */
+  .orig-pane { height: 82vh; overflow: auto; background: #fff; color: #111; }
+  .orig-pane[hidden] { display: none; }
+  .orig-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: #f3f4f6; border-bottom: 1px solid #ddd; font-size: 13px; }
+  .orig-bar b { margin-right: 6px; }
+  .orig-bar button { padding: 5px 10px; border-radius: 8px; border: 1px solid #bbb; background: #fff; cursor: pointer; font-family: inherit; font-size: 13px; }
+  .orig-bar button.on { background: #6366f1; color: #fff; border-color: #6366f1; }
+  .orig-bar a { margin-left: auto; color: #4f46e5; }
+  .orig-sheet { padding: 10px; }
+  .orig-sheet table { border-collapse: collapse; font-size: 13px; }
+  .orig-sheet td { border: 1px solid #d1d5db; padding: 3px 6px; vertical-align: top; white-space: pre-wrap; }
+  .orig-pane iframe, .orig-pane img { display: block; width: 100%; border: 0; }
+  .orig-pane iframe { height: calc(82vh - 44px); }
+  .orig-msg { padding: 20px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -361,6 +375,7 @@
     </div>
 
     <div class="trip-tabs" id="tripTabs">
+      <button type="button" data-k="orig" id="origTabBtn" hidden>📄 원본</button>
       <button type="button" data-k="itin">📋 일정표</button>
       <button type="button" data-k="happy">💬 해피콜</button>
       <button type="button" data-k="entry">🛂 입국 서류 · 명부 출력</button>
@@ -369,6 +384,7 @@
       <button type="button" data-k="close" class="tab-close">접기 ✕</button>
     </div>
     <div class="trip-panes" id="tripPanes" hidden>
+      <div id="origPane" class="orig-pane" hidden></div>
       <iframe id="fItin" title="일정표 변환기" data-k="itin"></iframe>
       <iframe id="fHappy" title="해피콜" data-k="happy" hidden></iframe>
       <iframe id="fEntry" title="입국 서류" data-k="entry" hidden></iframe>
@@ -549,7 +565,7 @@
   </div>
 
   <div class="footer">
-    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1218_0725</span>
+    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1218_0807</span>
   </div>
 </div>
 
@@ -641,6 +657,8 @@ refreshTripBar();
   function showTab(k, src) {
     $('tripPanes').hidden = false;
     Object.keys(F).forEach(function (key) { F[key].hidden = key !== k; });
+    $('origPane').hidden = k !== 'orig';
+    if (k === 'orig') { [].forEach.call($('tripTabs').querySelectorAll('button[data-k]'), function (b) { b.classList.toggle('active', b.dataset.k === k); }); return; }
     [].forEach.call($('tripTabs').querySelectorAll('button[data-k]'), function (b) { b.classList.toggle('active', b.dataset.k === k); });
     if (src) F[k].src = src;
     else if (!F[k].getAttribute('src')) F[k].src = PAGE[k] + (k === 'hotel' && localStorage.getItem('currentTrip_v1') ? '?trip=current' : '');  // 호텔: 이번 행사 호텔 찾아 보여줌
@@ -674,11 +692,42 @@ refreshTripBar();
     w.addEventListener('itinerary-parsed', onParsed);
   });
 
+  // ===== 📄 원본 탭 — 올린 확정서를 그대로 보여줌 (이 PC 안에서만, 어디에도 안 올림) (rev_2026_1218_0807) =====
+  var origUrl = null, origFile = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  async function renderOrig(file, w) {
+    origFile = file;
+    if (origUrl) URL.revokeObjectURL(origUrl);
+    origUrl = URL.createObjectURL(file);
+    var pane = $('origPane'), name = file.name || '', ext = (name.split('.').pop() || '').toLowerCase();
+    var bar = '<div class="orig-bar"><b>📄 ' + esc(name) + '</b><span id="origSheets"></span><a href="' + origUrl + '" download="' + esc(name) + '">⬇ 파일 받기</a></div>';
+    $('origTabBtn').hidden = false;
+    if (ext === 'pdf') { pane.innerHTML = bar + '<iframe src="' + origUrl + '"></iframe>'; return; }
+    if (/^(jpe?g|png|gif|webp)$/.test(ext)) { pane.innerHTML = bar + '<img src="' + origUrl + '" alt="">'; return; }
+    if (/^xlsx?$/.test(ext) && w && w.XLSX) {
+      var wb = w.XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', dateNF: 'yyyy-mm-dd' });
+      pane.innerHTML = bar + '<div class="orig-sheet" id="origSheet"></div>';
+      var showSheet = function (sn) {
+        $('origSheet').innerHTML = w.XLSX.utils.sheet_to_html(wb.Sheets[sn], { header: '', footer: '' });
+        [].forEach.call($('origSheets').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.s === sn); });
+      };
+      var read = w.__lastSheetName || wb.SheetNames[0];
+      $('origSheets').innerHTML = wb.SheetNames.map(function (sn) {
+        return '<button type="button" data-s="' + esc(sn) + '">' + esc(sn.trim() || '시트') + (sn === read && wb.SheetNames.length > 1 ? ' ✓읽은 시트' : '') + '</button>';
+      }).join('');
+      $('origSheets').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showSheet(b.dataset.s); });
+      showSheet(read);
+      return;
+    }
+    pane.innerHTML = bar + '<div class="orig-msg">이 파일 형식(' + esc(ext) + ')은 화면 미리보기를 지원하지 않아요. 위 <b>⬇ 파일 받기</b>로 열어 보세요.</div>';
+  }
+
   var parseTimer = null;
   function onParsed() {
     clearTimeout(parseTimer);
     var w = itinWin(); var info = w && w.itinEmbed && w.itinEmbed.getInfo();
     if (!info) return;
+    if (pendingOrig) { renderOrig(pendingOrig, w); pendingOrig = null; }
     $('tcDate').value = info.startDate || guessDate(info.title + ' ' + info.region);
     // 지역 칸에 '날짜 : …' 같은 제목 글자가 들어온 경우는 비워서 직접 입력하게
     var rg = info.region || '';
@@ -688,6 +737,11 @@ refreshTripBar();
     $('tcSuffix').value = info.suffix || '';
     $('tripConfirm').hidden = false;
     updateName();
+    // 로그인 전이면 [일정표] 탭이 변환기 로그인 화면으로 가려짐 → 포털 출입증으로 풀어 보고, 안 되면 안내 (rev_2026_1218_0807)
+    if (!w.itinEmbed.isLoggedIn()) w.itinEmbed.usePortalToken();
+    if (!w.itinEmbed.isLoggedIn()) {
+      status('✓ 일정표 변환 완료 (' + info.days + '일) — 그런데 아직 로그인 전이라 아래 [일정표] 탭이 로그인 화면으로 가려져 있어요.\n맨 위 "🔑 구글 로그인"을 누르면 변환된 일정표가 바로 보여요.', 'warn');
+    } else
     status('✓ 일정표 변환 완료 (' + info.days + '일). 지역·랜드사·파일명 뒷부분을 확인하고 아래 초록 버튼을 누르세요.\n일정 내용은 아래 [일정표] 탭에서 바로 고칠 수 있어요.', 'ok');
     $('tcRegion').focus();
   }
@@ -728,10 +782,11 @@ refreshTripBar();
   ['tcDate', 'tcRegion', 'tcLand', 'tcSuffix'].forEach(function (id) { $(id).addEventListener('input', updateName); });
 
   // 확정서 받기 → 변환기로 넘김
-  var lastFileName = '';
+  var lastFileName = '', pendingOrig = null;
   async function takeFile(file) {
     if (!file) return;
     lastFileName = file.name || '';
+    pendingOrig = file;
     $('tripConfirm').hidden = true;
     $('tcRegion').value = '';
     status('⏳ "' + file.name + '" 변환 중…');
@@ -741,6 +796,7 @@ refreshTripBar();
       w.itinEmbed.feedFile(file);
       clearTimeout(parseTimer);
       parseTimer = setTimeout(function () {
+        if (pendingOrig) { renderOrig(pendingOrig, w); pendingOrig = null; }
         status('⚠ 자동으로 못 읽는 양식이에요. 아래 [일정표] 탭의 안내대로 AI(클로드) 변환 후 "채우기"를 누르면 여기서 이어서 진행돼요.', 'warn');
       }, 15000);
     } catch (e) { status('⚠ ' + e.message, 'warn'); }
