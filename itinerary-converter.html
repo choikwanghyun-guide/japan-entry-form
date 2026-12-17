@@ -516,6 +516,17 @@
   }
   .sched-table td textarea.note-input, .sched-table td textarea.note2-input { min-height: 34px; }
 
+  /* ── 추가 사진(캡처 붙이기) ── */
+  .ip-wrap { margin-top: 6px; }
+  .ip-gallery { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .ip-fig { position: relative; margin: 0; width: 84px; }
+  .ip-img { width: 84px; height: 84px; object-fit: cover; border: 1px solid var(--border); border-radius: 6px; cursor: zoom-in; display: block; background: var(--bg3); }
+  .ip-del { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.6); color: #fff; border: none; border-radius: 4px; font-size: 10px; padding: 2px 5px; cursor: pointer; font-family: inherit; }
+  .ip-add-btn { background: transparent; color: var(--text2); border: 1px dashed var(--border); border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .ip-add-btn:hover { color: var(--text); border-color: var(--accent); }
+  .ip-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 100002; cursor: zoom-out; }
+  .ip-lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 6px; }
+
   /* 행 조작 버튼 */
   .row-btns { display: flex; flex-direction: column; gap: 2px; align-items: center; }
   .row-btn {
@@ -1411,7 +1422,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_2112</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_2150</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -1951,6 +1962,7 @@ async function captureItinerary() {
 
   showSyncStatus('이미지를 만드는 중...', 'success');
   try {
+    if (typeof ipEnsureDomLoaded === 'function') await ipEnsureDomLoaded();
     const canvas = await html2canvas(target, {
       backgroundColor: '#0d1117', scale: 2, logging: false, useCORS: true
     });
@@ -4632,6 +4644,7 @@ function renderPreview() {
   container.innerHTML = html;
   initColResize();
   autoResizeAllTextareas();
+  if (typeof ipHydrate === 'function') ipHydrate();
 }
 
 // 모든 일정표 textarea 높이를 내용에 맞게 자동 조정 (저장된 여러 줄 비고가 잘리지 않게)
@@ -4716,7 +4729,7 @@ function renderRow(di, ii, item) {
     <td data-label="비고" style="min-width:427px;${_tdFmt(item.fmt&&item.fmt.note2)}"><textarea class="sched-input note2-input" placeholder="" rows="1"
       oncontextmenu="openCellFmtMenu(event,${di},${ii},'note2')"
       oninput="this.style.height='auto'; this.style.height=this.scrollHeight+'px'; updateItem(${di},${ii},'note2',this.value);"
-      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;${_taFmt(item.fmt&&item.fmt.note2)}">${item.note2||''}</textarea></td>
+      style="resize:none; overflow:hidden; width:100%; line-height:1.5; height:auto;${_taFmt(item.fmt&&item.fmt.note2)}">${item.note2||''}</textarea>${ipPhotoCell(di,ii,item)}</td>
   </tr>`;
 }
 
@@ -5849,8 +5862,9 @@ document.addEventListener('mousedown', function(e){ var m = document.getElementB
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeCfMenu(); });
 
 // ── 인쇄용 보기 ──
-function printItinerary() {
+async function printItinerary() {
   if (!parsedData) return;
+  if (typeof ipPreloadAll === 'function') await ipPreloadAll();
 
   const title = document.getElementById('infoTitle').value || parsedData.title || '가이드 일정표';
   const groupName = document.getElementById('infoGroupName').value || '';
@@ -5921,7 +5935,7 @@ ${getSekiwariText() ? `<div style="border:2px solid #1a1a2e;border-radius: 3px;b
 ${printTimeCellHtml(item)}
 <td class="desc-col"${_pf('desc')}>${descText}</td>
 <td class="note-col"${_pf('note')}>${noteText}</td>
-<td class="note-col"${_pf('note2')}>${printCell(item.note2||'')}</td>
+<td class="note-col"${_pf('note2')}>${printCell(item.note2||'')}${ipPhotoPrintHtml(item,120)}</td>
 </tr>`;
     });
 
@@ -5939,8 +5953,9 @@ ${printTimeCellHtml(item)}
 
 // ── 카드형(인포그래픽) 인쇄 ──
 // 일자별 세로 컬럼 + 컬러 헤더 + 아이콘. 가이드용 — 장소 전체 + 내용/비고까지 모두 표시.
-function printCardItinerary() {
+async function printCardItinerary() {
   if (!parsedData) return;
+  if (typeof ipPreloadAll === 'function') await ipPreloadAll();
 
   const region = document.getElementById('infoTitle').value || parsedData.region || '';
   const groupName = document.getElementById('infoGroupName').value || '';
@@ -5978,13 +5993,14 @@ function printCardItinerary() {
         : (item.depart || item.arrive || ((item.depart == null && item.arrive == null) ? (item.time || '') : ''));
       const txt = (item.desc || item.place || '').replace(/^[•]\s*/, '').trim();
       const noteText = [item.note != null ? item.note : (item.meal || ''), item.note2 || ''].filter(Boolean).join(' · ');
-      if (!txt && !noteText) return;
+      const photosHtml = ipPhotoPrintHtml(item, 90);
+      if (!txt && !noteText && !photosHtml) return;
       const mv = durText(item.moveDur);
       if (mv) items += `<div class="mv">${mv} 이동</div>`;
       const typeCls = item.type === 'hotel' ? ' it-hotel' : item.type === 'flight' ? ' it-flight' : item.type === 'meal' ? ' it-meal' : '';
       items += `<div class="it${typeCls}">
         <div class="it-time" style="color:${c}">${t}</div>
-        <div class="it-txt">${icon} ${txt}${noteText ? `<div class="it-note">${noteText}</div>` : ''}</div>
+        <div class="it-txt">${icon} ${txt}${noteText ? `<div class="it-note">${noteText}</div>` : ''}${photosHtml}</div>
       </div>`;
     });
     daysHtml += `<div class="day" style="border-color:${c}">
@@ -6270,6 +6286,174 @@ uploadZone.addEventListener('drop', e => {
 // 공통정보 변경시 미리보기 업데이트
 document.getElementById('infoStartDate').addEventListener('change', renderPreview);
 document.getElementById('infoGroupName').addEventListener('input', renderPreview);
+
+// ══════════════════════════════════════════════════════════════
+// 추가 사진(캡처 붙이기) — 줄(항목)마다 사진 첨부
+//  · 이미지는 Firebase(restaurant-e1ffe)의 itinerary_photos 컬렉션에 한 장=문서 하나로 저장
+//  · 일정 데이터(parsedData)에는 사진 ID만(item.photos 배열) 넣어 저장 용량을 작게 유지
+//  · 읽기(보기)는 누구나, 올리기·지우기는 광현님 구글 계정으로 로그인했을 때만
+//  · 식당리스트가 쓰는 shared/state·photos 는 건드리지 않음(변환기는 itinerary_photos·itinerary_meta 사용)
+// ══════════════════════════════════════════════════════════════
+const IP_FB_CONFIG = {
+  apiKey:"AIzaSyBrZD4_bmshMwW3Oo1q6qG5C145u9lzMuE", authDomain:"restaurant-e1ffe.firebaseapp.com",
+  projectId:"restaurant-e1ffe", storageBucket:"restaurant-e1ffe.firebasestorage.app",
+  messagingSenderId:"620659819129", appId:"1:620659819129:web:c339ad7f8b2b9f5c1a4aa8"
+};
+let ipFb = null;          // {f,u,db,auth}
+let ipOwner = false;      // 이 기기가 관리자(광현)로 로그인돼 쓰기 가능한지
+const ipCache = {};       // 사진 ID → dataURL (메모리 캐시)
+
+function ipMsg(m, t){ try { showSyncStatus(m, t || 'success'); } catch(e){} }
+
+async function ipInit(){
+  if (ipFb) return ipFb;
+  const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [a, f, u] = await Promise.all([import(V+'firebase-app.js'), import(V+'firebase-firestore.js'), import(V+'firebase-auth.js')]);
+  const app = a.initializeApp(IP_FB_CONFIG);
+  ipFb = { f, u, db: f.getFirestore(app), auth: u.getAuth(app) };
+  return ipFb;
+}
+// 현재 로그인 사용자 확인(복원 포함). 한 번만 기다림.
+function ipCurUser(){ return new Promise(res => { const un = ipFb.u.onAuthStateChanged(ipFb.auth, x => { un(); res(x); }); }); }
+// 관리자 권한 확보: 로그인 안돼 있으면 구글 팝업 → itinerary_meta/probe 에 써 봐서 되면 관리자
+async function ipEnsureOwner(){
+  await ipInit();
+  const user = await ipCurUser();
+  if (!user) { await ipFb.u.signInWithPopup(ipFb.auth, new ipFb.u.GoogleAuthProvider()); }
+  await ipFb.f.setDoc(ipFb.f.doc(ipFb.db, 'itinerary_meta', 'probe'), { t: Date.now() }, { merge: true });
+  ipOwner = true;
+}
+// 사진 1장 ID로 내려받기 (공개 읽기 — 로그인 불필요)
+async function ipFetch(id){
+  if (ipCache[id]) return ipCache[id];
+  try {
+    await ipInit();
+    const s = await ipFb.f.getDoc(ipFb.f.doc(ipFb.db, 'itinerary_photos', id));
+    if (s.exists()) { ipCache[id] = s.data().img; return ipCache[id]; }
+  } catch(e){}
+  return null;
+}
+// 캔버스로 줄이기: 폭 1200px 이하·약 400KB 이하. 넘으면 화질→폭을 단계적으로 낮춤. (식당리스트 shrink 방식)
+function ipShrink(file){
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      let w = Math.min(1200, im.width), q = .85, d;
+      const c = document.createElement('canvas');
+      for (let i = 0; i < 15; i++) {
+        c.width = w; c.height = Math.round(im.height * w / im.width);
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(im, 0, 0, c.width, c.height);
+        d = c.toDataURL('image/jpeg', q);
+        if (d.length < 400000) break;
+        if (q > .55) q -= .1; else w = Math.round(w * .85);
+      }
+      URL.revokeObjectURL(u); ok(d);
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); no(); };
+    im.src = u;
+  });
+}
+// 사진 올리기 (di,ii 항목에)
+async function ipAddPhoto(di, ii, file){
+  if (!parsedData || !parsedData.days[di] || !parsedData.days[di].items[ii]) return;
+  if (!file || !/^image\//.test(file.type)) { ipMsg('사진이 아니에요. 캡처한 뒤 다시 붙여넣어 주세요.', 'error'); return; }
+  try { await ipEnsureOwner(); } catch(e){ ipMsg('사진 올리기는 광현님 구글 계정으로 로그인해야 해요.', 'error'); return; }
+  ipMsg('사진 올리는 중…', 'success');
+  let d; try { d = await ipShrink(file); } catch(e){ ipMsg('사진을 읽지 못했어요.', 'error'); return; }
+  try {
+    const id = (await ipFb.f.addDoc(ipFb.f.collection(ipFb.db, 'itinerary_photos'), { img: d, t: Date.now() })).id;
+    ipCache[id] = d;
+    const item = parsedData.days[di].items[ii];
+    (item.photos || (item.photos = [])).push(id);
+    try { hasUnsavedChanges = true; } catch(e){}
+    renderPreview();
+    ipMsg('사진을 올렸어요. 저장하면 모든 기기에서 보여요.', 'success');
+  } catch(e){ ipMsg('사진 저장에 실패했어요.', 'error'); }
+}
+// 사진 지우기
+async function ipDelPhoto(di, ii, id){
+  const item = parsedData && parsedData.days[di] && parsedData.days[di].items[ii];
+  if (!item || !item.photos) return;
+  try { await ipEnsureOwner(); } catch(e){ ipMsg('사진 지우기는 광현님 구글 계정으로 로그인해야 해요.', 'error'); return; }
+  item.photos = item.photos.filter(x => x !== id);
+  if (!item.photos.length) delete item.photos;
+  try { hasUnsavedChanges = true; } catch(e){}
+  renderPreview();
+  try { await ipFb.f.deleteDoc(ipFb.f.doc(ipFb.db, 'itinerary_photos', id)); } catch(e){}
+  ipMsg('사진을 지웠어요.', 'success');
+}
+// 항목별 사진 UI (비고 칸 안에 들어감)
+function ipPhotoCell(di, ii, item){
+  const ids = (item && item.photos) || [];
+  const gallery = ids.length
+    ? `<div class="ip-gallery">${ids.map(id => `<figure class="ip-fig"><img class="ip-img" data-ipid="${id}" alt="사진"${ipCache[id] ? ` src="${ipCache[id]}"` : ''}><button type="button" class="ip-del" data-ipdel data-di="${di}" data-ii="${ii}" data-id="${id}">지우기</button></figure>`).join('')}</div>`
+    : '';
+  const btn = `<button type="button" class="ip-add-btn" onclick="document.getElementById('ipfile-${di}-${ii}').click()">＋ 사진</button>`
+    + `<input type="file" accept="image/*" id="ipfile-${di}-${ii}" style="display:none" onchange="if(this.files[0])ipAddPhoto(${di},${ii},this.files[0]); this.value='';">`;
+  return `<div class="ip-wrap">${gallery}${btn}</div>`;
+}
+// 화면에 보이는 사진 중 아직 안 받은 것 내려받아 표시
+async function ipHydrate(){
+  const imgs = [...document.querySelectorAll('.ip-img:not([src])')];
+  for (const im of imgs) { const d = await ipFetch(im.dataset.ipid); if (d) im.src = d; else im.alt = '사진을 못 불러왔어요'; }
+}
+// 내보내기(이미지/프린트/카드) 전: 모든 사진을 캐시에 확보
+async function ipPreloadAll(){
+  if (!parsedData) return;
+  const ids = [];
+  parsedData.days.forEach(day => day.items.forEach(it => (it.photos || []).forEach(id => { if (!ipCache[id]) ids.push(id); })));
+  for (const id of ids) await ipFetch(id);
+}
+// 화면 사진 <img> 가 모두 로드될 때까지 (html2canvas 캡처 전)
+async function ipEnsureDomLoaded(){
+  const imgs = [...document.querySelectorAll('.ip-img')];
+  for (const im of imgs) { if (!im.getAttribute('src')) { const d = await ipFetch(im.dataset.ipid); if (d) im.src = d; } }
+  await Promise.all(imgs.map(im => (im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; }))));
+}
+// 프린트/카드용 사진 HTML (캐시에 있는 것만)
+function ipPhotoPrintHtml(item, size){
+  const ids = (item && item.photos) || [];
+  if (!ids.length) return '';
+  const s = size || 120;
+  const imgs = ids.map(id => ipCache[id] ? `<img src="${ipCache[id]}" style="max-width:${s}px;max-height:${s}px;object-fit:cover;border:1px solid #ccc;border-radius:4px;margin:2px 3px 0 0;">` : '').join('');
+  return imgs ? `<div class="ip-print" style="display:flex;flex-wrap:wrap;margin-top:3px;">${imgs}</div>` : '';
+}
+// 크게 보기 (라이트박스)
+function ipLightbox(src){
+  const o = document.createElement('div');
+  o.className = 'ip-lightbox';
+  const im = document.createElement('img');
+  im.src = src; im.alt = '사진 크게 보기';
+  o.appendChild(im);
+  o.onclick = () => o.remove();
+  document.body.appendChild(o);
+}
+// ── 미리보기 안: 사진 클릭(크게 보기) / 지우기(두 번 눌러 확인) ──
+document.getElementById('itineraryPreview').addEventListener('click', e => {
+  const img = e.target.closest('.ip-img');
+  if (img && img.getAttribute('src')) { ipLightbox(img.getAttribute('src')); return; }
+  const del = e.target.closest('[data-ipdel]');
+  if (del) {
+    if (del.dataset.arm) { ipDelPhoto(+del.dataset.di, +del.dataset.ii, del.dataset.id); return; }
+    del.dataset.arm = '1'; const old = del.textContent; del.textContent = '한 번 더';
+    setTimeout(() => { if (del.isConnected) { delete del.dataset.arm; del.textContent = old; } }, 3000);
+  }
+});
+// ── 붙여넣기: 셀(장소·내용·비고)에 커서가 있을 때 캡처 이미지를 Ctrl+V 하면 그 줄에 첨부 ──
+document.addEventListener('paste', e => {
+  const el = document.activeElement;
+  if (!el || !el.closest) return;
+  const row = el.closest('tr[id^="row-"]');
+  if (!row) return;
+  const it = [...((e.clipboardData || {}).items || [])].find(i => i.type && i.type.startsWith('image/'));
+  if (!it) return;
+  const m = row.id.match(/^row-(\d+)-(\d+)$/);
+  if (!m) return;
+  e.preventDefault();
+  ipAddPhoto(+m[1], +m[2], it.getAsFile());
+});
 </script>
 </body>
 </html>
