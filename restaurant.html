@@ -111,8 +111,9 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
 </style>
 <main class="list"><div class="wrap"><div class="grid" id="grid"></div><button class="more" id="more" hidden>더 보기</button></div></main>
 <footer><div class="wrap">
+<details class="share"><summary>공용 저장 설정 (관리자)</summary><p>관리자 키를 넣은 기기에서 고친 내용은 모든 기기에 같이 보여요. 키가 없는 기기에서 고친 내용은 그 기기에만 저장돼요.</p><input id="binkey" type="password" placeholder="관리자 키 (JSONBin Access Key)" autocomplete="off" style="width:min(360px,100%);padding:8px;border:1px solid var(--line);border-radius:8px"> <button id="binkeySave" type="button">이 기기에 저장</button> <button id="binkeyDel" type="button">이 기기에서 지우기</button> <small id="binstat"></small></details>
 <p>출처: 밴드 '일본가이드의 방' #식당 태그 글 본문과 사진(댓글 미포함)과 행사일정표 엑셀 2개(행사일정표_2024년, 행사일정표_NEW)에서 중식·석식으로 적힌 식당. '이용 횟수'는 그 식당이 나온 행사(시트) 수입니다. 일정표 식당 이름은 메모에서 뽑은 것이라 일부는 메뉴명·지역명일 수 있으니 메모를 함께 보세요. 주소는 밴드 글·일정표 메모에 적힌 주소, 또는 전화번호로 검색해서 같은 번호가 나온 가게의 주소만 넣었습니다(가게 이름으로 찾은 주소는 넣지 않음). 전화번호로 안 나온 곳은 "전화번호로 안 나옴", 번호가 없는 곳은 "전화번호 없음"으로 표시합니다. 별점과 직접 고친 이름·주소·폐업 표시는 지금 쓰는 기기·브라우저에만 저장됩니다. 가격 조건은 글 작성 당시 기준이니 예약 전 꼭 다시 확인하세요.</p>
-<p>Created by Choi KwangHyun · rev_2026_1217_1412</p>
+<p>Created by Choi KwangHyun · rev_2026_1217_1422</p>
 </div></footer>
 <script>
 {
@@ -165,8 +166,8 @@ function saveAll(no){const x=D.find(d=>d.no==no),f=document.querySelector(`[data
  const n=v('name');if(!n||n===x._n0)delete UN[no];else UN[no]={a:n,t:Date.now()};
  const a=v('addr');if(!a||a===x._a0)delete UA[no];else UA[no]={a,t:Date.now()};
  try{localStorage.setItem('ilgabang-edit',JSON.stringify(UE));localStorage.setItem('ilgabang-name',JSON.stringify(UN));localStorage.setItem('ilgabang-addr',JSON.stringify(UA))}catch(err){}
- editingF=null;applyUN();applyUA();applyUE();chips();stats();render();toast(`'${x.name}' 수정 내용을 저장했어요.`)}
-function resetAll(no){delete UE[no];delete UN[no];delete UA[no];try{localStorage.setItem('ilgabang-edit',JSON.stringify(UE));localStorage.setItem('ilgabang-name',JSON.stringify(UN));localStorage.setItem('ilgabang-addr',JSON.stringify(UA))}catch(err){}editingF=null;applyUN();applyUA();applyUE();chips();stats();render();toast('원래 내용으로 되돌렸어요.')}
+ editingF=null;applyUN();applyUA();applyUE();chips();stats();render();toast(`'${x.name}' 수정 내용을 저장했어요.`);shareSave(no)}
+function resetAll(no){delete UE[no];delete UN[no];delete UA[no];try{localStorage.setItem('ilgabang-edit',JSON.stringify(UE));localStorage.setItem('ilgabang-name',JSON.stringify(UN));localStorage.setItem('ilgabang-addr',JSON.stringify(UA))}catch(err){}editingF=null;applyUN();applyUA();applyUE();chips();stats();render();toast('원래 내용으로 되돌렸어요.');shareSave(no)}
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c2b45;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2500)}
 async function setClosed(no,on){if(on)UC[no]={c:1,t:Date.now()};else delete UC[no];try{localStorage.setItem('ilgabang-closed',JSON.stringify(UC))}catch(e){}render();if(DB){try{if(on)await DB.doc('cl/'+no).set({c:1,t:Date.now()});else await DB.doc('cl/'+no).delete()}catch(e){toast('저장 중 문제가 생겼어요. 이 기기에는 저장됐어요.')}}}
 function card(x,q){
@@ -221,6 +222,30 @@ $('grid').addEventListener('click',e=>{const t=e.target.closest('[data-nedit],[d
 $('grid').addEventListener('keydown',e=>{const n=e.target.closest('[data-nin]');if(n&&e.key==='Enter'){e.preventDefault();saveName(n.dataset.nin,n.value);return}if(n&&e.key==='Escape'){editingN=null;render();return}const i=e.target.closest('[data-ain]');if(i&&e.key==='Enter'){e.preventDefault();saveAddr(i.dataset.ain,i.value)}});
 document.addEventListener('focusout',()=>{if(pend){setTimeout(()=>{if(!(document.activeElement&&document.activeElement.matches('[data-ain],[data-nin]'))){pend=false;render()}},200)}});
 $('more').addEventListener('click',()=>{st.n+=60;render()});
+// ── 공용 저장(JSONBin): 고친 내용을 모든 기기에서 같이 보기 ──
+// 읽기는 누구나(공개 Bin), 쓰기는 '관리자 키'를 이 기기에 넣어 둔 경우만. 키는 페이지에 적지 않고 각 기기 브라우저에만 저장.
+const BIN_ID='';  // JSONBin 공개 Bin ID (비어 있으면 공용 저장을 쓰지 않음)
+const BKEY=()=>{try{return localStorage.getItem('ilgabang-binkey')||''}catch(e){return ''}};
+const KINDS=[['name','ilgabang-name'],['addr','ilgabang-addr'],['edit','ilgabang-edit'],['closed','ilgabang-closed']];
+const UGet=k=>({name:UN,addr:UA,edit:UE,closed:UC})[k];
+function USet(k,o){if(k==='name')UN=o;else if(k==='addr')UA=o;else if(k==='edit')UE=o;else UC=o;if(BKEY())try{localStorage.setItem(KINDS.find(a=>a[0]===k)[1],JSON.stringify(o))}catch(e){}}
+const binGet=()=>fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,{headers:{'X-Bin-Meta':'false'},cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+const binPut=o=>fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`,{method:'PUT',headers:{'Content-Type':'application/json','X-Access-Key':BKEY()},body:JSON.stringify(o)}).then(r=>{if(!r.ok)throw r.status});
+const binStat=()=>{$('binstat').textContent=!BIN_ID?'(아직 공용 저장소가 연결되지 않았어요)':BKEY()?'✔ 이 기기는 관리자: 고치면 모든 기기에 저장돼요':'이 기기는 보기 전용: 고치면 이 기기에만 저장돼요'};
+async function shareLoad(){binStat();if(!BIN_ID)return;try{const S=await binGet();let up=false;const own=!!BKEY(),synced=localStorage.getItem('ilgabang-synced')==='1';
+ for(const [k] of KINDS){const sh=S[k]||{};let m;
+  if(own&&synced)m=sh;                       // 관리자 기기: 공용 내용을 그대로 따름
+  else{m=Object.assign({},sh,UGet(k));       // 그 밖: 공용 내용 위에 이 기기에서 고친 것
+   if(own&&JSON.stringify(m)!==JSON.stringify(sh)){S[k]=m;up=true}}  // 관리자 첫 연결: 이 기기에서 고친 것을 공용에 올림
+  USet(k,m)}
+ if(own){if(up||!synced)await binPut(S);  // 처음 연결할 땐 한 번 써 봐서 키가 맞는지 확인
+ localStorage.setItem('ilgabang-synced','1')}
+ applyUN();applyUA();applyUE();chips();stats();if(!(editingF||editing||editingN))render()}catch(e){if(e===401||e===403){try{localStorage.removeItem('ilgabang-binkey')}catch(_){}binStat();toast('관리자 키가 맞지 않아서 저장하지 않았어요.')}else toast('공용 수정 내용을 못 불러왔어요. 이 기기 내용만 보여요.')}}
+async function shareSave(no){if(!BIN_ID||!BKEY())return;try{const S=await binGet();for(const [k] of KINDS){const o=S[k]||(S[k]={});const v=UGet(k)[no];if(v)o[no]=v;else delete o[no]}await binPut(S);toast('모든 기기에 저장했어요.')}catch(e){toast(e===401||e===403?'관리자 키가 맞지 않아요. 이 기기에만 저장됐어요.':'공용 저장에 실패했어요. 이 기기에만 저장됐어요.')}}
+{const a=saveAddr,n=saveName,c=setClosed;saveAddr=async(no,v)=>{await a(no,v);shareSave(no)};saveName=async(no,v)=>{await n(no,v);shareSave(no)};setClosed=async(no,on)=>{await c(no,on);shareSave(no)}}
+$('binkeySave').addEventListener('click',()=>{const v=$('binkey').value.trim();if(!v){toast('관리자 키를 붙여 넣어 주세요.');return}try{localStorage.setItem('ilgabang-binkey',v);localStorage.removeItem('ilgabang-synced')}catch(e){}$('binkey').value='';toast('관리자 키를 이 기기에 저장했어요.');shareLoad()});
+$('binkeyDel').addEventListener('click',()=>{try{localStorage.removeItem('ilgabang-binkey');localStorage.removeItem('ilgabang-synced')}catch(e){}toast('이 기기에서 관리자 키를 지웠어요.');binStat()});
+shareLoad();
 $('grid').addEventListener('click',e=>{const t=e.target.closest('[data-fedit],[data-fsave],[data-fcancel],[data-freset]');if(!t)return;
  if(t.dataset.fedit){editingF=t.dataset.fedit;if(st.view==='list')st.view='card';render();const c=document.querySelector(`[data-fform="${editingF}"]`);if(c){c.scrollIntoView({block:'center'});const i=c.querySelector('input');i&&i.focus()}return}
  if(t.dataset.fsave){saveAll(t.dataset.fsave);return}
