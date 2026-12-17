@@ -98,6 +98,16 @@
     transition: color 0.15s, border-color 0.15s, background 0.15s;
   }
   .theme-toggle:hover { color: var(--text); border-color: var(--text3); background: var(--bg3); }
+  /* 모바일: 상단 버튼을 고정(fixed) 대신 제목 위 정상 흐름으로 배치 — 스크롤 시 내용과 겹치는 문제 해결 */
+  @media (max-width: 768px) {
+    #topActions {
+      position: static;
+      max-width: none;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: var(--bg);
@@ -461,10 +471,16 @@
       width: 28px; height: 28px;
     }
 
-    /* 지도 버튼 모바일에서 크게 */
+    /* 지도 버튼: 이동 입력칸과 겹치지 않게 아래 한 줄 전체로 내림 */
+    .sched-table td[data-label="이동"] { flex-wrap: wrap; }
+    /* 이동 입력칸은 라벨 옆에 그대로 유지(줄바꿈 방지) */
+    .sched-table td[data-label="이동"] .sched-input { min-width: 0; }
     .sched-table td[data-label="이동"] button {
+      flex: 1 0 100%; width: auto !important; margin-top: 6px;
       font-size: 12px !important;
     }
+    /* 일차 헤더: 좁은 화면에서 버튼들이 카드 밖으로 삐져나가지 않게 줄바꿈 */
+    .day-header { flex-wrap: wrap; justify-content: flex-start; row-gap: 8px; }
     /* 숨김 input은 모바일에서도 계속 숨김 */
     .sched-table input[type="hidden"] { display: none !important; }
   }
@@ -1388,7 +1404,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_0954</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_1024</span></div>
 
 <script>
 // ── 전역 상태 ──
