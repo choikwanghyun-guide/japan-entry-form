@@ -1934,7 +1934,7 @@
   </script>
 
   <footer>
-    <p>Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1011_1227</span></p>
+    <p>Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1218_0718</span></p>
   </footer>
 
 </div>
@@ -2006,7 +2006,7 @@
     }
     renderArchive();
     initGoogleApis();
-    pullSharedPool(true);
+    if (!usePortalToken()) pullSharedPool(true);  // 포털에서 로그인해 뒀으면 바로 로그인 상태로
     ['hotelName','infoDate'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('input', function(){ if(currentData && id==='hotelName') currentData.hotelName = el.value; updateRequiredGate(); }); });
     updateRequiredGate();
   });
@@ -2046,6 +2046,25 @@
     if (gapiInited && gisInited) {
       console.log('구글 API 준비 완료');
     }
+  }
+
+  // ===== 포털(도구 모음) 한 번 로그인 이어받기 (rev_2026_1218_0718) =====
+  // 포털에서 광현님 계정으로 로그인했을 때만 저장되는 출입증(약 1시간짜리)을 그대로 사용.
+  // 다른 가이드는 이 출입증이 없으므로 지금처럼 직접 로그인.
+  function usePortalToken() {
+    let t = null;
+    try { t = JSON.parse(localStorage.getItem('portalGoogleToken_v1') || 'null'); } catch (e) {}
+    if (!t || !t.token || !(t.exp > Date.now() + 60000)) return false;
+    googleUser = { name: t.name || t.email || '사용자', email: t.email || '', token: t.token, fileId: null };
+    updateLoginUI(true);
+    (async () => {
+      try {
+        await pullSharedPool(true);
+        await autoBackupToDrive();
+        if (archiveData.length >= 30) setViewMode('rows');
+      } catch (err) { console.warn('포털 로그인으로 드라이브 연결 실패:', err); }
+    })();
+    return true;
   }
 
   // ===== 구글 로그인 / 로그아웃 =====
@@ -2129,6 +2148,7 @@
     if (googleUser && googleUser.token) {
       google.accounts.oauth2.revoke(googleUser.token, () => {});
     }
+    try { localStorage.removeItem('portalGoogleToken_v1'); } catch (e) {}  // 포털 출입증도 같이 정리 (이미 폐기됨)
     googleUser = null;
     archiveData = [];
     lastSyncTime = null;
