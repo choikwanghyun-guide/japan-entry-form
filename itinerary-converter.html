@@ -471,13 +471,13 @@
       width: 28px; height: 28px;
     }
 
-    /* 지도 버튼: 이동 입력칸과 겹치지 않게 아래 한 줄 전체로 내림 */
-    .sched-table td[data-label="이동"] { flex-wrap: wrap; }
-    /* 이동 입력칸은 라벨 옆에 그대로 유지(줄바꿈 방지) */
+    /* 이동 칸: 라벨 · 값 · 지도버튼을 한 줄에. 지도버튼은 작게 오른쪽 정렬 */
+    .sched-table td[data-label="이동"] { flex-wrap: wrap; align-items: center; }
     .sched-table td[data-label="이동"] .sched-input { min-width: 0; }
     .sched-table td[data-label="이동"] button {
-      flex: 1 0 100%; width: auto !important; margin-top: 6px;
-      font-size: 12px !important;
+      flex: 0 0 auto; width: auto !important;
+      margin: 0 0 0 auto; align-self: center;
+      padding: 3px 16px !important; font-size: 12px !important;
     }
     /* 일차 헤더: 좁은 화면에서 버튼들이 카드 밖으로 삐져나가지 않게 줄바꿈 */
     .day-header { flex-wrap: wrap; justify-content: flex-start; row-gap: 8px; }
@@ -1404,7 +1404,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_1024</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_1042</span></div>
 
 <script>
 // ── 전역 상태 ──
