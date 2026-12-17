@@ -869,10 +869,16 @@
   }
   .archive-row:last-child { border-bottom: none; }
   .archive-row:hover { background: var(--bg2); }
+  .archive-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .archive-row-name {
     color: var(--text); font-weight: 600; font-size: 13px;
-    flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .archive-row-hit {
+    color: var(--text2); font-size: 11px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .archive-row-hit b { color: var(--accent); font-weight: 700; }
   .archive-row-meta {
     color: var(--text2); font-size: 11px; white-space: nowrap;
   }
@@ -1039,7 +1045,7 @@
   <!-- 검색창 (항상 보임) -->
   <div id="archiveSearchWrap" style="margin-top:12px;">
     <div class="archive-search">
-      <input type="text" id="archiveSearchInput" placeholder="일정표 제목·지역으로 검색 (예: 대마도, 후쿠오카)" oninput="filterArchive()">
+      <input type="text" id="archiveSearchInput" placeholder="제목·지역·장소·내용까지 검색 (예: 후쿠오카, 다자이후, 라멘)" oninput="filterArchive()">
       <button class="archive-search-clear" id="searchClearBtn" onclick="clearSearch()" title="검색어 지우기">✕</button>
     </div>
   </div>
@@ -1382,7 +1388,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1212_1327</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_0954</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2013,6 +2019,48 @@ function toggleArchiveCollapse() {
   document.getElementById('archiveContent').classList.toggle('collapsed', archiveCollapsed);
   document.getElementById('collapseBtn').textContent = archiveCollapsed ? '▶' : '▼';
 }
+// ── 저장된 일정표에서 검색할 전체 텍스트 모으기 ──
+// 제목뿐 아니라 지역·상품코드·항공편 + 모든 날짜의 장소·내용·비고·식사·교통까지 포함해서,
+// "후쿠오카", "다자이후", "라멘" 같은 내용으로도 저장된 일정표를 찾을 수 있게 한다.
+function archiveSearchText(it) {
+  const d = (it && it.data) || {};
+  const parts = [it.title || '', d.title || '', d.region || '', d.groupName || '',
+                 d.departureFlight || '', d.returnFlight || '', d.transport || '', d.pax || ''];
+  if (Array.isArray(d.days)) {
+    d.days.forEach(day => {
+      if (Array.isArray(day.items)) {
+        day.items.forEach(x => {
+          parts.push(x.place || '', x.desc || '', x.note || '', x.note2 || '', x.meal || '', x.transport || '');
+        });
+      }
+    });
+  }
+  return parts.join(' ').toLowerCase();
+}
+
+// ── 제목이 아니라 "내용"에서 걸린 경우, 어디서 걸렸는지 한 줄로 보여주기 ──
+// (제목에 이미 검색어가 있으면 굳이 미리보기를 안 띄운다)
+function archiveMatchSnippet(it, q) {
+  if (!q) return '';
+  const d = (it && it.data) || {};
+  if ((it.title || '').toLowerCase().includes(q)) return '';
+  const trim = (s) => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length > 48 ? s.slice(0, 48) + '…' : s; };
+  const topFields = [['지역', d.region], ['상품코드', d.groupName], ['항공', d.departureFlight], ['항공', d.returnFlight]];
+  for (const [label, val] of topFields) {
+    if (val && String(val).toLowerCase().includes(q)) return `${label}: ${trim(val)}`;
+  }
+  if (Array.isArray(d.days)) {
+    for (const day of d.days) {
+      if (!Array.isArray(day.items)) continue;
+      for (const x of day.items) {
+        const hit = [x.place, x.desc, x.note, x.note2, x.meal, x.transport].find(v => v && String(v).toLowerCase().includes(q));
+        if (hit) return `${day.dayNo || '?'}일차: ${trim(hit)}`;
+      }
+    }
+  }
+  return '';
+}
+
 function filterArchive() {
   const input = document.getElementById('archiveSearchInput');
   searchQuery = input.value.trim().toLowerCase();
@@ -2049,7 +2097,7 @@ function renderArchive() {
 
   let filtered = archive;
   if (searchQuery) {
-    filtered = archive.filter(it => (it.title || '').toLowerCase().includes(searchQuery));
+    filtered = archive.filter(it => archiveSearchText(it).includes(searchQuery));
     resultCountEl.style.display = '';
     resultCountEl.textContent = `검색 결과 ${filtered.length}개`;
   } else {
@@ -2068,9 +2116,13 @@ function renderArchive() {
     const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const dayCount = (item.data && Array.isArray(item.data.days)) ? item.data.days.length : 0;
     const metaStr = dayCount > 0 ? `${dayCount}일` : '';
+    const snippet = searchQuery ? archiveMatchSnippet(item, searchQuery) : '';
     return `
       <div class="archive-row" onclick="loadFromArchive('${item.id}')">
-        <div class="archive-row-name">${escapeHtmlItin(item.title)}</div>
+        <div class="archive-row-main">
+          <div class="archive-row-name">${escapeHtmlItin(item.title)}</div>
+          ${snippet ? `<div class="archive-row-hit"><b>🔍</b> ${escapeHtmlItin(snippet)}</div>` : ''}
+        </div>
         ${metaStr ? `<div class="archive-row-meta">${metaStr}</div>` : ''}
         <div class="archive-row-date">${dateStr}</div>
         <button class="archive-row-rename" onclick="event.stopPropagation(); renameItinerary('${item.id}')" title="이름 바꾸기">수정</button>
