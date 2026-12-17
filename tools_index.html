@@ -198,6 +198,38 @@
     .tool-icon svg { width: 26px; height: 26px; }
     .tool-title { font-size: 16px; }
   }
+
+  /* ===== 끌어서 순서 바꾸기 (rev_2026_1217_2334) ===== */
+  .tool-card {
+    -webkit-touch-callout: none;   /* 폰에서 길게 눌렀을 때 링크 미리보기 메뉴 안 뜨게 */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .tool-card.drag-ghost {          /* 원래 자리에 남는 빈 자리 표시 */
+    opacity: 0.25;
+    border-style: dashed;
+  }
+  .tool-card.drag-chosen {         /* 끌고 있는 카드 */
+    transform: scale(1.03);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 2px var(--c1);
+  }
+  .order-hint {
+    text-align: center;
+    margin: -36px 0 20px;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .order-hint button {
+    margin-left: 8px;
+    padding: 3px 10px;
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .order-hint button:hover { color: var(--text); border-color: var(--text3); }
 </style>
 </head>
 <body>
@@ -207,6 +239,11 @@
     <div class="badge">GUIDE TOOLS</div>
     <h1>가이드 도구 모음</h1>
     <p>최광현 가이드 · 일본 여행 도우미</p>
+  </div>
+
+  <div class="order-hint">
+    💡 카드를 끌어서 순서를 바꿀 수 있어요 (폰은 길게 누른 뒤 끌기)
+    <button type="button" id="resetOrder">원래 순서로</button>
   </div>
 
   <div class="tool-grid">
@@ -382,9 +419,59 @@
   </div>
 
   <div class="footer">
-    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1216_2307</span>
+    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1217_2334</span>
   </div>
 </div>
+
+<!-- 끌어서 순서 바꾸기: SortableJS 라이브러리 사용 (마우스 + 폰 터치 모두 지원) -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script>
+(function () {
+  var KEY = 'tools_index_order_v1';          // 이 브라우저에 순서를 저장하는 이름
+  var grid = document.querySelector('.tool-grid');
+  // 각 카드는 링크 주소(href)로 구분
+  function cardId(el) { return el.getAttribute('href'); }
+
+  // 1) 처음 페이지 순서를 기억 (초기화 버튼용)
+  var defaultOrder = Array.prototype.map.call(grid.children, cardId);
+
+  // 2) 저장된 순서가 있으면 그 순서대로 카드 재배치
+  //    (나중에 새로 추가한 카드는 저장 목록에 없으므로 맨 뒤에 그대로 남음)
+  function applyOrder(order) {
+    var cards = {};
+    Array.prototype.forEach.call(grid.children, function (el) { cards[cardId(el)] = el; });
+    order.forEach(function (id) { if (cards[id]) grid.appendChild(cards[id]); });
+    defaultOrder.forEach(function (id) {
+      if (order.indexOf(id) === -1 && cards[id]) grid.appendChild(cards[id]);
+    });
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (Array.isArray(saved)) applyOrder(saved);
+  } catch (e) {}
+
+  // 3) 끌어서 놓기 설정
+  if (window.Sortable) {
+    Sortable.create(grid, {
+      animation: 180,               // 다른 카드들이 부드럽게 밀려나는 효과
+      delay: 250,                   // 폰: 0.25초 길게 눌러야 끌기 시작 (그냥 스크롤과 구분)
+      delayOnTouchOnly: true,       // 컴퓨터 마우스는 바로 끌기
+      ghostClass: 'drag-ghost',
+      chosenClass: 'drag-chosen',
+      onEnd: function () {          // 놓는 순간 순서 저장
+        var order = Array.prototype.map.call(grid.children, cardId);
+        try { localStorage.setItem(KEY, JSON.stringify(order)); } catch (e) {}
+      }
+    });
+  }
+
+  // 4) '원래 순서로' 버튼
+  document.getElementById('resetOrder').addEventListener('click', function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    applyOrder(defaultOrder);
+  });
+})();
+</script>
 
 </body>
 </html>
