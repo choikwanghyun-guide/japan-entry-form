@@ -1677,6 +1677,9 @@
       </div>
     </div>
 
+    <!-- 이번 행사 호텔 (포털·일정표에서 ?trip=current 로 열 때만 보임) -->
+    <div id="tripHotelBox" style="display:none; margin-bottom:12px; padding:12px 14px; border:1.5px solid var(--accent-blue, #3b82f6); border-radius:12px; font-size:14px; line-height:1.7;"></div>
+
     <!-- 검색창 (항상 보임 - 접혀 있어도 검색은 가능) -->
     <div class="archive-search-wrap" id="archiveSearchWrap" style="margin-bottom: 12px;">
       <div class="archive-search">
@@ -1934,7 +1937,7 @@
   </script>
 
   <footer>
-    <p>Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1218_0718</span></p>
+    <p>Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1218_0720</span></p>
   </footer>
 
 </div>
@@ -2743,6 +2746,9 @@
 
     // 검색 필터링
     let filtered = archive;
+    if (!searchQuery && window.tripHotelIds && window.tripHotelIds.length) {
+      filtered = archive.filter(item => window.tripHotelIds.indexOf(item.id) >= 0);  // 이번 행사 호텔만
+    }
     if (searchQuery) {
       filtered = archive.filter(item => {
         const parsed = parseHotelName(item.hotelName || '');
@@ -4208,6 +4214,80 @@ ${rawText}
   function apply(){ document.body.classList.toggle('dark', theme==='dark'); if(btn) btn.textContent = theme==='dark' ? '☀️' : '🌙'; }
   apply();
   if(btn) btn.addEventListener('click', function(){ theme=(theme==='dark')?'light':'dark'; try{ localStorage.setItem(KEY,theme); }catch(e){} apply(); });
+})();
+</script>
+
+<script>
+// ===== 이번 행사(일정표)의 호텔을 보관함에서 찾아 꺼내기 (rev_2026_1218_0720) =====
+// 포털·일정표 변환기에서 저장한 '현재 행사'(일정 정보만)를 읽어, 일정표의 호텔 이름과 보관함 호텔을 맞춰 봄
+(function () {
+  if (new URLSearchParams(location.search).get('trip') !== 'current') return;
+  let trip = null;
+  try { trip = JSON.parse(localStorage.getItem('currentTrip_v1') || 'null'); } catch (e) {}
+  if (!trip || !trip.data) return;
+
+  // 비교용으로 이름 다듬기 (띄어쓰기·기호·'호텔'·'동급' 같은 말 빼기)
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/또는\s*동급|동급|예정|체크\s*인|check\s*-?\s*in|투숙|숙박|hotel|호텔|ホテル/g, '')
+      .replace(/[\s()\[\]{}<>\/·.,:;'"`~!@#$%^&*_+=|\\\-]/g, '');
+  }
+  // 일정표에서 호텔 이름 후보 모으기
+  const names = [];
+  (trip.data.days || []).forEach(d => (d.items || []).forEach(it => {
+    if (it.type !== 'hotel') return;
+    [it.desc, it.place].forEach(v => {
+      String(v || '').split(/\/|또는|\bor\b|\n|,/).forEach(x => {
+        x = x.replace(/^\s*(hotel|호텔)\s*[:：]\s*/i, '').trim();
+        if (x && names.indexOf(x) < 0) names.push(x);
+      });
+    });
+  }));
+  const box = document.getElementById('tripHotelBox');
+
+  function aliasesOf(h) {
+    const out = [];
+    parseHotelName(h.hotelName || '').all.forEach(a => {
+      out.push(a);
+      const m = a.match(/^(.*?)\(([^)]+)\)/);  // 'HOTEL A (호텔 에이)' → 둘 다
+      if (m) { out.push(m[1]); out.push(m[2]); }
+    });
+    return out.map(norm).filter(a => a.length >= 3);
+  }
+  function findMatches() {
+    const found = [], missing = [];
+    names.forEach(n => {
+      const k = norm(n);
+      if (k.length < 3) return;
+      const hit = archiveData.filter(h => aliasesOf(h).some(a => a.includes(k) || k.includes(a)));
+      if (hit.length) hit.forEach(h => { if (!found.some(f => f.h.id === h.id)) found.push({ n, h }); });
+      else missing.push(n);
+    });
+    return { found, missing };
+  }
+  function show() {
+    const r = findMatches();
+    window.tripHotelIds = r.found.map(f => f.h.id);
+    let html = '<b>🧳 이번 행사 호텔</b> <span style="opacity:.7">(' + escapeHtml(trip.title || '') + ')</span><br>';
+    if (!names.length) html += '일정표에 호텔 이름이 없어요. 아래 검색창에서 찾아보세요.';
+    r.found.forEach(f => {
+      html += '✅ <a href="#" onclick="loadFromArchive(\'' + f.h.id + '\'); window.scrollTo({top:0,behavior:\'smooth\'}); return false;">' + escapeHtml(parseHotelName(f.h.hotelName).main) + '</a> <span style="opacity:.6">← 일정표: ' + escapeHtml(f.n) + '</span><br>';
+    });
+    r.missing.forEach(n => { html += '❔ ' + escapeHtml(n) + ' <span style="opacity:.6">— 보관함에 없음</span><br>'; });
+    if (r.found.length) html += '<button type="button" onclick="window.tripHotelIds=null; document.getElementById(\'tripHotelBox\').style.display=\'none\'; renderArchive();" style="margin-top:6px; padding:4px 10px; border-radius:8px; border:1px solid currentColor; background:none; color:inherit; cursor:pointer;">보관함 전체 보기</button>';
+    box.innerHTML = html;
+    box.style.display = '';
+    renderArchive();
+    if (r.found.length) loadFromArchive(r.found[0].h.id);  // 첫 번째 호텔 정보를 바로 펼침
+  }
+  // 보관함(호텔 목록)을 불러올 때까지 기다렸다가 맞춰 봄
+  const t0 = Date.now();
+  (function wait() {
+    if (archiveData && archiveData.length) return show();
+    if (Date.now() - t0 > 20000) { box.innerHTML = '⚠ 호텔 보관함을 불러오지 못해 이번 행사 호텔을 찾지 못했어요.'; box.style.display = ''; return; }
+    setTimeout(wait, 300);
+  })();
+  history.replaceState(null, '', location.pathname);
 })();
 </script>
 
