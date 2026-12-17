@@ -230,6 +230,33 @@
     cursor: pointer;
   }
   .order-hint button:hover { color: var(--text); border-color: var(--text3); }
+
+  /* ===== 현재 행사 띠 · 한 번 로그인 (rev_2026_1218_0003) ===== */
+  .portal-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+  }
+  .portal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .portal-row + .portal-row { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .portal-label { font-size: 12px; color: var(--text3); font-weight: 600; letter-spacing: 0.5px; }
+  .trip-title { font-size: 15px; font-weight: 700; color: var(--text); word-break: break-all; }
+  .trip-meta { font-size: 12px; color: var(--text2); }
+  .portal-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+    background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border);
+  }
+  .portal-btn:hover { border-color: var(--text3); }
+  .portal-btn.green  { color: #34d399; border-color: rgba(16,185,129,0.5); }
+  .portal-btn.orange { color: #fbbf24; border-color: rgba(245,158,11,0.5); }
+  .portal-btn.violet { color: #a5b4fc; border-color: rgba(99,102,241,0.5); }
+  .portal-btn.lime   { color: #a3e635; border-color: rgba(132,204,22,0.5); }
+  .login-state { font-size: 12px; color: var(--text2); }
+  .login-state b { color: #34d399; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -244,6 +271,27 @@
   <div class="order-hint">
     💡 카드를 끌어서 순서를 바꿀 수 있어요 (폰은 길게 누른 뒤 끌기)
     <button type="button" id="resetOrder">원래 순서로</button>
+  </div>
+
+  <!-- 현재 행사 + 한 번 로그인 (일정 정보만 표시, 손님 개인정보 없음) -->
+  <div class="portal-bar">
+    <div class="portal-row" id="tripRow">
+      <span class="portal-label">현재 행사</span>
+      <span class="trip-title" id="tripTitle">아직 없어요</span>
+      <span class="trip-meta" id="tripMeta"></span>
+    </div>
+    <div class="portal-row" id="tripBtns">
+      <a class="portal-btn violet" href="itinerary-converter.html">📋 확정서 올리기 · 일정표</a>
+      <a class="portal-btn green" id="tripHappy" href="happycall.html?trip=current">💬 해피콜</a>
+      <a class="portal-btn orange" id="tripEntry" href="index.html?trip=current">🛂 입국 서류 · 명부 출력</a>
+      <a class="portal-btn lime" href="sendingbag.html">🧳 샌딩백</a>
+    </div>
+    <div class="portal-row" id="loginRow">
+      <span class="portal-label">한 번 로그인</span>
+      <span class="login-state" id="loginState">로그인하면 일정표 변환기·해피콜에서 다시 로그인하지 않아도 돼요.</span>
+      <button type="button" class="portal-btn" id="portalLoginBtn">🔑 구글 로그인</button>
+      <button type="button" class="portal-btn" id="portalHappyBtn" style="display:none">💬 해피콜도 연결</button>
+    </div>
   </div>
 
   <div class="tool-grid">
@@ -419,7 +467,7 @@
   </div>
 
   <div class="footer">
-    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1217_2334</span>
+    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1218_0003</span>
   </div>
 </div>
 
@@ -471,6 +519,132 @@
     applyOrder(defaultOrder);
   });
 })();
+</script>
+
+<!-- ===== 현재 행사 띠 (rev_2026_1218_0003) ===== -->
+<!-- 일정표 변환기에서 저장하거나 보관함에서 연 행사(일정 정보만)를 보여줌 -->
+<script>
+(function () {
+  var trip = null;
+  try { trip = JSON.parse(localStorage.getItem('currentTrip_v1') || 'null'); } catch (e) {}
+  var titleEl = document.getElementById('tripTitle'), metaEl = document.getElementById('tripMeta');
+  if (!trip || !trip.data) {
+    titleEl.textContent = '아직 없어요';
+    metaEl.textContent = '— 일정표 변환기에서 확정서를 올리고 "저장(드라이브)"을 누르면 여기에 떠요.';
+    document.getElementById('tripHappy').style.display = 'none';
+    document.getElementById('tripEntry').href = 'index.html';
+    return;
+  }
+  var d = trip.data;
+  titleEl.textContent = trip.title || '(이름 없음)';
+  var bits = [];
+  if (d.departureFlight) bits.push('✈ ' + d.departureFlight + (d.returnFlight ? ' / ' + d.returnFlight : ''));
+  if (d.pax) bits.push('👥 ' + d.pax);
+  metaEl.textContent = bits.join('  ·  ');
+})();
+</script>
+
+<!-- ===== 한 번 로그인 — 광현님 계정 전용 (rev_2026_1218_0003) ===== -->
+<!-- ① 일정표 변환기용 구글 드라이브 출입증(약 1시간)을 받아 이 기기에 잠깐 보관 → 변환기가 로그인 없이 사용 -->
+<!-- ② 해피콜과 같은 파이어베이스 계정으로 로그인 → 해피콜이 로그인된 상태로 열림 -->
+<!-- 다른 가이드 계정은 아무것도 보관하지 않음 (이메일 대신 암호화된 지문으로만 비교) -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+  var PORTAL_OWNER_HASH = 'aadc0b28d058d84bc63d4f424ac6213e3eb5891ad9ec9ea93582ec097b73aca5';
+  var PORTAL_TOKEN_KEY = 'portalGoogleToken_v1';
+  // 일정표 변환기와 같은 앱 ID·권한 (드라이브 보관함을 같이 쓰려면 같아야 함)
+  var PORTAL_CLIENT_ID = '12813919900-1bkc0ce3q32126efepta5b182mpru4ea.apps.googleusercontent.com';
+  var PORTAL_SCOPES = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
+
+  async function sha256Hex(s) {
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+  function readPortalToken() {
+    try {
+      var t = JSON.parse(localStorage.getItem(PORTAL_TOKEN_KEY) || 'null');
+      if (t && t.exp > Date.now() + 60000) return t;
+      localStorage.removeItem(PORTAL_TOKEN_KEY);   // 만료된 출입증은 바로 지움
+    } catch (e) {}
+    return null;
+  }
+  function renderLoginState() {
+    var t = readPortalToken();
+    var st = document.getElementById('loginState');
+    var hb = document.getElementById('portalHappyBtn');
+    if (!t) return;
+    var until = new Date(t.exp);
+    st.innerHTML = '<b>✓ ' + t.email.replace(/</g, '&lt;') + '</b> · 일정표 변환기 ' +
+      String(until.getHours()).padStart(2, '0') + ':' + String(until.getMinutes()).padStart(2, '0') + '까지 바로 사용' +
+      (window.portalHappyOk ? ' · 해피콜 연결됨' : '');
+    document.getElementById('portalLoginBtn').textContent = '🔄 다시 로그인 (시간 연장)';
+    if (hb) hb.style.display = window.portalHappyOk ? 'none' : 'inline-flex';
+  }
+  window.renderLoginState = renderLoginState;
+
+  document.getElementById('portalLoginBtn').addEventListener('click', function () {
+    if (!(window.google && google.accounts && google.accounts.oauth2)) { alert('구글 로그인을 준비 중이에요. 잠시 후 다시 눌러 주세요.'); return; }
+    var tc = google.accounts.oauth2.initTokenClient({
+      client_id: PORTAL_CLIENT_ID,
+      scope: PORTAL_SCOPES,
+      callback: async function (resp) {
+        if (resp.error) { alert('로그인 실패: ' + (resp.error_description || resp.error)); return; }
+        try {
+          var r = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', { headers: { Authorization: 'Bearer ' + resp.access_token } });
+          var u = r.ok ? await r.json() : {};
+          var email = String(u.email || '').trim().toLowerCase();
+          if (!email || (await sha256Hex(email)) !== PORTAL_OWNER_HASH) {
+            try { google.accounts.oauth2.revoke(resp.access_token, function () {}); } catch (e) {}
+            alert('한 번 로그인은 관리자 계정 전용이에요.\n각 도구에서 평소처럼 로그인해 주세요.');
+            return;
+          }
+          localStorage.setItem(PORTAL_TOKEN_KEY, JSON.stringify({
+            token: resp.access_token, email: email, name: u.name || email,
+            exp: Date.now() + (Number(resp.expires_in) || 3600) * 1000
+          }));
+          renderLoginState();
+          // 해피콜이 아직 연결 안 됐으면 바로 이어서 연결 (팝업이 막히면 '해피콜도 연결' 버튼으로)
+          if (!window.portalHappyOk && window.portalHappyLogin) window.portalHappyLogin(email);
+        } catch (e) { alert('로그인 정보를 확인하지 못했어요: ' + e.message); }
+      }
+    });
+    tc.requestAccessToken({ prompt: '' });
+  });
+  renderLoginState();
+</script>
+<script type="module">
+  // 해피콜과 같은 파이어베이스 설정 (로그인 상태는 같은 사이트 안에서 공유됨)
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js';
+  import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, setPersistence, browserLocalPersistence }
+    from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js';
+  const app = initializeApp({
+    apiKey: "AIzaSyDqA0UG3aibV4AcQLHGNPBSNRLeN-jbtmM",
+    authDomain: "japan-entry-form-594e0.firebaseapp.com",
+    projectId: "japan-entry-form-594e0",
+    storageBucket: "japan-entry-form-594e0.firebasestorage.app",
+    messagingSenderId: "940599688044",
+    appId: "1:940599688044:web:9fffd55468ccc034311149"
+  });
+  const auth = getAuth(app);
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+  onAuthStateChanged(auth, (user) => {
+    window.portalHappyOk = !!user;
+    if (window.renderLoginState) window.renderLoginState();
+  });
+  window.portalHappyLogin = async (email) => {
+    try {
+      const p = new GoogleAuthProvider();
+      if (email) p.setCustomParameters({ login_hint: email });
+      await signInWithPopup(auth, p);
+    } catch (e) {
+      if (e && e.code === 'auth/popup-blocked') { /* '해피콜도 연결' 버튼으로 다시 */ }
+      else if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') alert('해피콜 연결 실패: ' + (e.message || e));
+    }
+  };
+  document.getElementById('portalHappyBtn').addEventListener('click', () => {
+    const t = JSON.parse(localStorage.getItem('portalGoogleToken_v1') || 'null');
+    window.portalHappyLogin(t && t.email);
+  });
 </script>
 
 </body>
