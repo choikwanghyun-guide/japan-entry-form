@@ -100,6 +100,12 @@ mark{background:light-dark(#ffe58a,#6b5a12);color:inherit;border-radius:3px}
 .ae input{flex:1 1 220px;min-width:0;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14.5px;background:#fff;color:#141a22}
 .ae button,.edit{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:13.5px;white-space:nowrap}
 .ae button.ok{background:var(--ai);border-color:var(--ai);color:#fff}
+/* 추가 사진 */
+.xp{margin-top:8px}.xp summary{cursor:pointer;font-size:13px;color:var(--mute)}
+.xpl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.xpl figure{margin:0;width:140px}.xpl figure.big{width:100%}
+.xpl img{width:100%;display:block;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;min-height:40px;background:var(--line)}
+.xpl figure small{color:var(--mute);font-size:11.5px;margin-right:4px}.xpl button{font-size:12px;margin-top:3px}
+.pz{margin-top:8px;padding:14px;border:2px dashed var(--ai);border-radius:10px;text-align:center;font-size:14px;line-height:1.8}
 /* 전체 항목 수정 화면 */
 .ef label{display:block;font-size:12.5px;color:var(--mute);margin:6px 0}
 .ef input,.ef textarea,.ef select{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;color:var(--ink);background:var(--card)}
@@ -113,7 +119,7 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
 <footer><div class="wrap">
 <details class="share"><summary>공용 저장 설정 (관리자)</summary><p>관리자 키를 넣은 기기에서 고친 내용은 모든 기기에 같이 보여요. 키가 없는 기기에서 고친 내용은 그 기기에만 저장돼요.</p><input id="binkey" type="password" placeholder="관리자 키 (JSONBin Access Key)" autocomplete="off" style="width:min(360px,100%);padding:8px;border:1px solid var(--line);border-radius:8px"> <button id="binkeySave" type="button">이 기기에 저장</button> <button id="binkeyDel" type="button">이 기기에서 지우기</button> <small id="binstat"></small></details>
 <p>출처: 밴드 '일본가이드의 방' #식당 태그 글 본문과 사진(댓글 미포함)과 행사일정표 엑셀 2개(행사일정표_2024년, 행사일정표_NEW)에서 중식·석식으로 적힌 식당. '이용 횟수'는 그 식당이 나온 행사(시트) 수입니다. 일정표 식당 이름은 메모에서 뽑은 것이라 일부는 메뉴명·지역명일 수 있으니 메모를 함께 보세요. 주소는 밴드 글·일정표 메모에 적힌 주소, 또는 전화번호로 검색해서 같은 번호가 나온 가게의 주소만 넣었습니다(가게 이름으로 찾은 주소는 넣지 않음). 전화번호로 안 나온 곳은 "전화번호로 안 나옴", 번호가 없는 곳은 "전화번호 없음"으로 표시합니다. 별점과 직접 고친 이름·주소·폐업 표시는 지금 쓰는 기기·브라우저에만 저장됩니다. 가격 조건은 글 작성 당시 기준이니 예약 전 꼭 다시 확인하세요.</p>
-<p>Created by Choi KwangHyun · rev_2026_1217_1422</p>
+<p>Created by Choi KwangHyun · rev_2026_1217_1428</p>
 </div></footer>
 <script>
 {
@@ -134,6 +140,12 @@ const EK=['region','area','near','tel','menu','price','note'];
 D.forEach(x=>{x._o={};EK.forEach(k=>x._o[k]=x[k]??'')});
 let UE={};try{UE=JSON.parse(localStorage.getItem('ilgabang-edit')||'{}')}catch(e){}
 let editingF=null;
+// 공용 저장(JSONBin) 설정: 읽기는 누구나(공개 Bin), 쓰기는 '관리자 키'를 넣어 둔 기기만
+const BIN_ID='';  // JSONBin 공개 Bin ID (비어 있으면 공용 저장을 쓰지 않음)
+const BKEY=()=>{try{return localStorage.getItem('ilgabang-binkey')||''}catch(e){return ''}};
+// 추가 사진: 공용은 사진 한 장 = JSONBin 공개 Bin 하나, 목록은 공용 Bin의 photo {글번호:[Bin ID…]}
+let UP={};const PC={};let pasteNo=null,openXp=null;
+let LP={};try{LP=JSON.parse(localStorage.getItem('ilgabang-photo-local')||'{}')}catch(e){}  // 이 기기에만 있는 사진 {글번호:[사진 데이터…]}
 const applyUE=()=>D.forEach(x=>{const u=UE[x.no]||{};EK.forEach(k=>x[k]=k in u?u[k]:x._o[k])});applyUE();
 const stats=()=>{$('stats').innerHTML=[['식당',D.length],['전화번호',D.filter(x=>x.tel).length],['주소 확보',D.filter(x=>x.addr).length]].map(([a,b])=>`<div>${a}<b>${esc(b)}</b></div>`).join('')};
 let SR={};try{SR=JSON.parse(localStorage.getItem('ilgabang-stars')||'{}')}catch(e){}
@@ -158,6 +170,10 @@ async function saveAddr(no,val){val=(val||'').trim();if(val)UA[no]={a:val,t:Date
 function nameCell(x,q,tag){if(editingN==x.no)return `<span class="ae"><input data-nin="${x.no}" value="${esc(x.name)}" aria-label="식당 이름"><button class="ok" data-nsave="${x.no}">저장</button><button data-ncancel="${x.no}">취소</button>${UN[x.no]?`<button data-nclear="${x.no}">원래 이름으로</button>`:''}${DB?'':'<small>이 기기에만 저장돼요</small>'}</span>`;
  return `<${tag}${UN[x.no]?` title="원래 이름: ${esc(x._n0)}"`:''}>${hl(x.name,q)}<button class="edit" data-nedit="${x.no}" aria-label="이름 수정">✎</button></${tag}>${UN[x.no]?`<small style="display:block;color:var(--mute);font-size:12px">원래: ${esc(x._n0)}</small>`:''}`}
 async function saveName(no,val){val=(val||'').trim();const x=D.find(d=>d.no==no);if(!val||val===x._n0)delete UN[no];else UN[no]={a:val,t:Date.now()};try{localStorage.setItem('ilgabang-name',JSON.stringify(UN))}catch(e){}editingN=null;applyUN();render();if(DB){try{if(UN[no])await DB.doc('nm/'+no).set({a:val,t:Date.now()});else await DB.doc('nm/'+no).delete()}catch(e){toast('저장 중 문제가 생겼어요. 이 기기에는 저장됐어요.')}}}
+function photoBox(x){const s=UP[x.no]||[],l=LP[x.no]||[],n=s.length+l.length,own=!!(BIN_ID&&BKEY());
+ const add=pasteNo==x.no?`<div class="pz">캡처한 뒤 <b>Ctrl+V</b>로 붙여넣기<br>또는 <input type="file" accept="image/*" data-pfile="${x.no}" aria-label="사진 고르기"> <button data-pcancel="1">닫기</button><br><small style="color:var(--mute)">${own?'모든 기기에 올라가요':'이 기기에만 저장돼요'}</small></div>`:'';
+ if(!n)return add;
+ return `<details class="xp" data-no="${x.no}"${openXp==x.no?' open':''}><summary>추가 사진 ${n}장</summary><div class="xpl">${s.map(id=>`<figure><img data-pid="${esc(id)}" alt="추가 사진"${PC[id]?` src="${PC[id]}"`:''}>${own?`<button data-pdel="${x.no}" data-pk="s" data-pv="${esc(id)}">지우기</button>`:''}</figure>`).join('')}${l.map((d,i)=>`<figure><img src="${d}" alt="이 기기 사진"><small>이 기기에만</small><button data-pdel="${x.no}" data-pk="l" data-pv="${i}">지우기</button></figure>`).join('')}</div></details>`+add}
 function formCard(x){const f=(k,l)=>{if(k==='region')return `<label>${l}<select data-f="region">${[...new Set([x.region,...REG.filter(r=>r!=='전체')])].map(r=>`<option${r===x.region?' selected':''}>${esc(r)}</option>`).join('')}</select></label>`;
  const v=x[k]??'';return `<label>${l}${k==='menu'||k==='note'?`<textarea data-f="${k}" rows="3">${esc(v)}</textarea>`:`<input data-f="${k}" value="${esc(v)}">`}</label>`};
  return `<article class="card ef" data-fform="${x.no}"><h2 style="margin:0 0 4px;font-size:16px">✎ ${esc(x.name)} 수정</h2>${EF.map(([k,l])=>f(k,l)).join('')}<div class="foot"><button class="ok" data-fsave="${x.no}">저장</button><button data-fcancel="${x.no}">취소</button>${UE[x.no]||UN[x.no]||UA[x.no]?`<button data-freset="${x.no}">원래대로</button>`:''}<time>이 기기에만 저장돼요</time></div></article>`}
@@ -179,7 +195,8 @@ return `<article class="card${UC[x.no]?' closed':''}"><div class="top"><div>${na
 <dl>${row('근처',x.near,'near')}${row('전화',x.tel,'tel')}<dt>주소</dt><dd data-addr="${x.no}">${addrCell(x,q)}</dd>${row('메뉴',x.menu)}${row('단가',x.price,'price')}${x.src==='sheet'?row('행사',(x.sheets||[]).slice(0,3).join(', ')+((x.sheets||[]).length>3?` 외 ${(x.sheets||[]).length-3}건`:'')):''}${x.sheet?row('일정표',x.sheet):''}</dl>
 ${x.note?`<div class="note">${hl(x.note,q)}</div>`:''}
 ${x.body||x.ph?`<details class="orig" data-no="${x.no}" data-ph="${x.ph||0}"${q&&x.body&&x.body.toLowerCase().includes(q.toLowerCase())?' open':''}><summary>원문 보기${x.ph?` · 사진 ${x.ph}장`:''}</summary>${x.body?`<div class="body">${hl(x.body,q)}</div>`:''}<div class="ph"></div></details>`:''}
-<div class="foot"><button data-fedit="${x.no}">✎ 수정</button><button class="clbtn" data-close="${x.no}">${UC[x.no]?'영업 중으로':'폐업 표시'}</button><time>${x.n?`<b style="color:var(--ink)">${x.n}회 이용</b> · `:''}${x.src==='sheet'?'최근 ':'등록 '}${esc(x.d||'-')}</time>${x.tel?`<button data-copy="${esc(x.tel.split(' ')[0])}">번호 복사</button>`:''}<a href="${maps(x)}" target="_blank" rel="noopener">지도</a>${x.src==='sheet'?`<span title="${esc((x.sheets||[]).join(', '))}" style="color:var(--mute)">행사일정표</span>`:`<a href="https://band.us/band/54695835/post/${x.no}" target="_blank" rel="noopener">밴드 원문</a>`}</div></article>`}
+${photoBox(x)}
+<div class="foot"><button data-fedit="${x.no}">✎ 수정</button><button data-padd="${x.no}">📷 사진</button><button class="clbtn" data-close="${x.no}">${UC[x.no]?'영업 중으로':'폐업 표시'}</button><time>${x.n?`<b style="color:var(--ink)">${x.n}회 이용</b> · `:''}${x.src==='sheet'?'최근 ':'등록 '}${esc(x.d||'-')}</time>${x.tel?`<button data-copy="${esc(x.tel.split(' ')[0])}">번호 복사</button>`:''}<a href="${maps(x)}" target="_blank" rel="noopener">지도</a>${x.src==='sheet'?`<span title="${esc((x.sheets||[]).join(', '))}" style="color:var(--mute)">행사일정표</span>`:`<a href="https://band.us/band/54695835/post/${x.no}" target="_blank" rel="noopener">밴드 원문</a>`}</div></article>`}
 function render(){
 const q=st.q.trim().toLowerCase(), qd=q.replace(/[-\s]/g,'');
 let L=D.filter(x=>(st.reg==='전체'||x.region===st.reg)&&(st.src==='전체'||(x.src||'band')===st.src)&&(!st.tel||x.tel)&&(!st.fav||SR[x.no])&&(!st.noaddr||!x.addr)&&(!st.hidecl||!UC[x.no]));
@@ -224,15 +241,13 @@ document.addEventListener('focusout',()=>{if(pend){setTimeout(()=>{if(!(document
 $('more').addEventListener('click',()=>{st.n+=60;render()});
 // ── 공용 저장(JSONBin): 고친 내용을 모든 기기에서 같이 보기 ──
 // 읽기는 누구나(공개 Bin), 쓰기는 '관리자 키'를 이 기기에 넣어 둔 경우만. 키는 페이지에 적지 않고 각 기기 브라우저에만 저장.
-const BIN_ID='';  // JSONBin 공개 Bin ID (비어 있으면 공용 저장을 쓰지 않음)
-const BKEY=()=>{try{return localStorage.getItem('ilgabang-binkey')||''}catch(e){return ''}};
 const KINDS=[['name','ilgabang-name'],['addr','ilgabang-addr'],['edit','ilgabang-edit'],['closed','ilgabang-closed']];
 const UGet=k=>({name:UN,addr:UA,edit:UE,closed:UC})[k];
 function USet(k,o){if(k==='name')UN=o;else if(k==='addr')UA=o;else if(k==='edit')UE=o;else UC=o;if(BKEY())try{localStorage.setItem(KINDS.find(a=>a[0]===k)[1],JSON.stringify(o))}catch(e){}}
 const binGet=()=>fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,{headers:{'X-Bin-Meta':'false'},cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const binPut=o=>fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`,{method:'PUT',headers:{'Content-Type':'application/json','X-Access-Key':BKEY()},body:JSON.stringify(o)}).then(r=>{if(!r.ok)throw r.status});
 const binStat=()=>{$('binstat').textContent=!BIN_ID?'(아직 공용 저장소가 연결되지 않았어요)':BKEY()?'✔ 이 기기는 관리자: 고치면 모든 기기에 저장돼요':'이 기기는 보기 전용: 고치면 이 기기에만 저장돼요'};
-async function shareLoad(){binStat();if(!BIN_ID)return;try{const S=await binGet();let up=false;const own=!!BKEY(),synced=localStorage.getItem('ilgabang-synced')==='1';
+async function shareLoad(){binStat();if(!BIN_ID)return;try{const S=await binGet();UP=S.photo||{};let up=false;const own=!!BKEY(),synced=localStorage.getItem('ilgabang-synced')==='1';
  for(const [k] of KINDS){const sh=S[k]||{};let m;
   if(own&&synced)m=sh;                       // 관리자 기기: 공용 내용을 그대로 따름
   else{m=Object.assign({},sh,UGet(k));       // 그 밖: 공용 내용 위에 이 기기에서 고친 것
@@ -245,6 +260,28 @@ async function shareSave(no){if(!BIN_ID||!BKEY())return;try{const S=await binGet
 {const a=saveAddr,n=saveName,c=setClosed;saveAddr=async(no,v)=>{await a(no,v);shareSave(no)};saveName=async(no,v)=>{await n(no,v);shareSave(no)};setClosed=async(no,on)=>{await c(no,on);shareSave(no)}}
 $('binkeySave').addEventListener('click',()=>{const v=$('binkey').value.trim();if(!v){toast('관리자 키를 붙여 넣어 주세요.');return}try{localStorage.setItem('ilgabang-binkey',v);localStorage.removeItem('ilgabang-synced')}catch(e){}$('binkey').value='';toast('관리자 키를 이 기기에 저장했어요.');shareLoad()});
 $('binkeyDel').addEventListener('click',()=>{try{localStorage.removeItem('ilgabang-binkey');localStorage.removeItem('ilgabang-synced')}catch(e){}toast('이 기기에서 관리자 키를 지웠어요.');binStat()});
+// ── 사진 붙이기: 캡처를 Ctrl+V 또는 사진 고르기로 카드에 추가 (폭 900px 이하·약 90KB 이하로 줄여 저장) ──
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=Math.min(900,im.width),q=.8,d;const c=document.createElement('canvas');
+ for(let i=0;i<15;i++){c.width=w;c.height=Math.round(im.height*w/im.width);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<90000)break;if(q>.55)q-=.1;else w=Math.round(w*.85)}
+ URL.revokeObjectURL(u);ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+async function addPhoto(no,file){if(!file||!/^image\//.test(file.type)){toast('사진이 아니에요. 캡처한 뒤 다시 붙여 넣어 주세요.');return}toast('사진 올리는 중…');let d;try{d=await shrink(file)}catch(e){toast('사진을 읽지 못했어요.');return}
+ if(BIN_ID&&BKEY()){try{const r=await fetch('https://api.jsonbin.io/v3/b',{method:'POST',headers:{'Content-Type':'application/json','X-Access-Key':BKEY(),'X-Bin-Private':'false','X-Bin-Name':'ilgabang-photo-'+no},body:JSON.stringify({no,img:d,t:Date.now()})});if(!r.ok)throw r.status;
+   const id=(await r.json()).metadata.id;PC[id]=d;const S=await binGet();(S.photo||(S.photo={}))[no]=[...(S.photo[no]||[]),id];await binPut(S);UP=S.photo;pasteNo=null;openXp=no;render();toast('사진을 모든 기기에 올렸어요.');return}
+  catch(e){toast(e===401||e===403?'관리자 키에 Create 권한이 있는지 확인해 주세요. 이 기기에만 저장했어요.':'공용 저장에 실패해서 이 기기에만 저장했어요.')}}
+ else toast('사진을 이 기기에 저장했어요.');
+ (LP[no]||(LP[no]=[])).push(d);try{localStorage.setItem('ilgabang-photo-local',JSON.stringify(LP))}catch(e){LP[no].pop();if(!LP[no].length)delete LP[no];toast('이 기기 저장 공간이 꽉 찼어요.');return}pasteNo=null;openXp=no;render()}
+async function delPhoto(no,k,v){if(k==='s'){try{const S=await binGet();const a=((S.photo||{})[no]||[]).filter(id=>id!==v);if(a.length)S.photo[no]=a;else if(S.photo)delete S.photo[no];await binPut(S);UP=S.photo||{}}catch(e){toast('지우지 못했어요.');return}}
+ else{(LP[no]||[]).splice(+v,1);if(LP[no]&&!LP[no].length)delete LP[no];try{localStorage.setItem('ilgabang-photo-local',JSON.stringify(LP))}catch(e){}}openXp=no;render();toast('사진을 지웠어요.')}
+$('grid').addEventListener('click',e=>{const t=e.target.closest('[data-padd],[data-pcancel],[data-pdel],.xpl img');if(!t)return;
+ if(t.dataset.padd){pasteNo=pasteNo==t.dataset.padd?null:t.dataset.padd;render();return}
+ if(t.dataset.pcancel){pasteNo=null;render();return}
+ if(t.matches('img')){t.closest('figure').classList.toggle('big');return}
+ if(t.dataset.arm){delPhoto(t.dataset.pdel,t.dataset.pk,t.dataset.pv);return}
+ t.dataset.arm='1';t.textContent='한 번 더 누르면 지움';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='지우기'}},4000)});
+$('grid').addEventListener('change',e=>{const i=e.target.closest('[data-pfile]');if(i&&i.files[0])addPhoto(i.dataset.pfile,i.files[0])});
+document.addEventListener('paste',e=>{if(!pasteNo)return;const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(!it)return;e.preventDefault();addPhoto(pasteNo,it.getAsFile())});
+$('grid').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.xp'))return;openXp=d.open?d.dataset.no:null;if(!d.open)return;
+ d.querySelectorAll('img[data-pid]:not([src])').forEach(async im=>{const id=im.dataset.pid;try{if(!PC[id]){const r=await fetch(`https://api.jsonbin.io/v3/b/${id}/latest`,{headers:{'X-Bin-Meta':'false'}});if(!r.ok)throw 0;PC[id]=(await r.json()).img}im.src=PC[id]}catch(err){im.alt='사진을 못 불러왔어요'}})},true);
 shareLoad();
 $('grid').addEventListener('click',e=>{const t=e.target.closest('[data-fedit],[data-fsave],[data-fcancel],[data-freset]');if(!t)return;
  if(t.dataset.fedit){editingF=t.dataset.fedit;if(st.view==='list')st.view='card';render();const c=document.querySelector(`[data-fform="${editingF}"]`);if(c){c.scrollIntoView({block:'center'});const i=c.querySelector('input');i&&i.focus()}return}
