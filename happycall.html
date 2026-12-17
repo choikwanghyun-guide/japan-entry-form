@@ -928,7 +928,7 @@
     </div>
   </div>
 
-  <div class="rev-info">rev_2026_0603_0017</div>
+  <div class="rev-info">rev_2026_1218_0003</div>
 </div>
 
 <!-- 프리셋 추가/편집 모달 -->
@@ -2503,6 +2503,50 @@
   }
 
   document.getElementById('btn-import-confirm').addEventListener('click', openImportModal);
+
+  // ===== 일정표 변환기 '현재 행사'로 자동 채우기 (rev_2026_1218_0003) =====
+  // 일정표 변환기에서 [해피콜] 버튼으로 열면(?trip=current) 저장된 행사 정보로 채움
+  (function fillFromCurrentTrip() {
+    if (new URLSearchParams(location.search).get('trip') !== 'current') return;
+    let trip = null;
+    try { trip = JSON.parse(localStorage.getItem('currentTrip_v1') || 'null'); } catch (e) {}
+    if (!trip || !trip.data) return;
+    const t = trip.data;
+    const dm = String(t.startDate || '').match(/(\d{4})\D?(\d{1,2})\D?(\d{1,2})/);
+    const start = dm ? dm[1] + '-' + dm[2].padStart(2, '0') + '-' + dm[3].padStart(2, '0') : '';
+    // 출발 편명 앞 두 글자로 항공사 추정 (예: BX142 → 에어부산)
+    const AIRLINES = { BX: '에어부산', LJ: '진에어', '7C': '제주항공', ZE: '이스타항공', TW: '티웨이항공', KE: '대한항공', OZ: '아시아나항공' };
+    const fl = String(t.departureFlight || '').toUpperCase().trim();
+    const code = (fl.match(/^([A-Z0-9]{2})\s*\d{2,4}/) || [])[1] || '';
+    const firstDay = JSON.stringify((t.days && t.days[0]) || {});
+    const isShip = !code && /페리|카멜리아|선박|배편|비틀|오션플라워|니나|코비/.test(fl + ' ' + firstDay);
+    const d = {
+      region: t.region || '',
+      startDate: start,
+      nights: t.nights,
+      transport: code ? '항공' : (isShip ? '선박' : ''),
+      airline: AIRLINES[code] || ''
+    };
+    function apply() {
+      const filled = fillFromExtracted(d);
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20000;max-width:92%;' +
+        'background:#1f6f43;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.35);';
+      box.textContent = filled.length
+        ? '✓ "' + (trip.title || '현재 행사') + '" 정보로 채웠어요: ' + filled.join(', ') + ' — 미팅 시각·장소는 확인 후 입력해 주세요.'
+        : '현재 행사 정보에서 채울 항목을 찾지 못했어요. 직접 입력해 주세요.';
+      document.body.appendChild(box);
+      setTimeout(() => box.remove(), 7000);
+    }
+    apply();
+    // 로그인 직후 클라우드에 저장된 예전 입력값이 화면을 덮으면, 그 뒤에 한 번 더 채움
+    window.addEventListener('happycall-cloud-loaded', function once() {
+      window.removeEventListener('happycall-cloud-loaded', once);
+      setTimeout(apply, 0);
+    });
+    // 새로고침해도 다시 덮어쓰지 않게 주소에서 ?trip 제거
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  })();
 
   // ===== 안내 포맷 편집 모달 =====
   (function setupTemplateEditor() {
