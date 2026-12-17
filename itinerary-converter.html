@@ -1422,7 +1422,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_2150</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_2204</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -6291,8 +6291,8 @@ document.getElementById('infoGroupName').addEventListener('input', renderPreview
 // 추가 사진(캡처 붙이기) — 줄(항목)마다 사진 첨부
 //  · 이미지는 Firebase(restaurant-e1ffe)의 itinerary_photos 컬렉션에 한 장=문서 하나로 저장
 //  · 일정 데이터(parsedData)에는 사진 ID만(item.photos 배열) 넣어 저장 용량을 작게 유지
-//  · 읽기(보기)는 누구나, 올리기·지우기는 광현님 구글 계정으로 로그인했을 때만
-//  · 식당리스트가 쓰는 shared/state·photos 는 건드리지 않음(변환기는 itinerary_photos·itinerary_meta 사용)
+//  · 읽기(보기)는 누구나. 올리기는 '승인된 가이드 이메일'만(Firebase 보안규칙이 판단), 지우기는 본인·관리자만
+//  · 식당리스트가 쓰는 shared/state·photos 는 건드리지 않음(변환기는 itinerary_photos 컬렉션 사용)
 // ══════════════════════════════════════════════════════════════
 const IP_FB_CONFIG = {
   apiKey:"AIzaSyBrZD4_bmshMwW3Oo1q6qG5C145u9lzMuE", authDomain:"restaurant-e1ffe.firebaseapp.com",
@@ -6300,7 +6300,6 @@ const IP_FB_CONFIG = {
   messagingSenderId:"620659819129", appId:"1:620659819129:web:c339ad7f8b2b9f5c1a4aa8"
 };
 let ipFb = null;          // {f,u,db,auth}
-let ipOwner = false;      // 이 기기가 관리자(광현)로 로그인돼 쓰기 가능한지
 const ipCache = {};       // 사진 ID → dataURL (메모리 캐시)
 
 function ipMsg(m, t){ try { showSyncStatus(m, t || 'success'); } catch(e){} }
@@ -6315,13 +6314,13 @@ async function ipInit(){
 }
 // 현재 로그인 사용자 확인(복원 포함). 한 번만 기다림.
 function ipCurUser(){ return new Promise(res => { const un = ipFb.u.onAuthStateChanged(ipFb.auth, x => { un(); res(x); }); }); }
-// 관리자 권한 확보: 로그인 안돼 있으면 구글 팝업 → itinerary_meta/probe 에 써 봐서 되면 관리자
-async function ipEnsureOwner(){
+// 로그인 확보: 로그인 안돼 있으면 구글 팝업. 실제 쓰기 허용 여부는 Firebase 보안 규칙이 판단
+// (승인된 가이드 이메일만 올리기 가능, 본인·관리자만 지우기 가능).
+async function ipEnsureSignedIn(){
   await ipInit();
-  const user = await ipCurUser();
-  if (!user) { await ipFb.u.signInWithPopup(ipFb.auth, new ipFb.u.GoogleAuthProvider()); }
-  await ipFb.f.setDoc(ipFb.f.doc(ipFb.db, 'itinerary_meta', 'probe'), { t: Date.now() }, { merge: true });
-  ipOwner = true;
+  let user = await ipCurUser();
+  if (!user) { const r = await ipFb.u.signInWithPopup(ipFb.auth, new ipFb.u.GoogleAuthProvider()); user = r.user; }
+  return user;
 }
 // 사진 1장 ID로 내려받기 (공개 읽기 — 로그인 불필요)
 async function ipFetch(id){
@@ -6359,24 +6358,24 @@ function ipShrink(file){
 async function ipAddPhoto(di, ii, file){
   if (!parsedData || !parsedData.days[di] || !parsedData.days[di].items[ii]) return;
   if (!file || !/^image\//.test(file.type)) { ipMsg('사진이 아니에요. 캡처한 뒤 다시 붙여넣어 주세요.', 'error'); return; }
-  try { await ipEnsureOwner(); } catch(e){ ipMsg('사진 올리기는 광현님 구글 계정으로 로그인해야 해요.', 'error'); return; }
+  let user; try { user = await ipEnsureSignedIn(); } catch(e){ ipMsg('사진을 올리려면 구글 로그인이 필요해요.', 'error'); return; }
   ipMsg('사진 올리는 중…', 'success');
   let d; try { d = await ipShrink(file); } catch(e){ ipMsg('사진을 읽지 못했어요.', 'error'); return; }
   try {
-    const id = (await ipFb.f.addDoc(ipFb.f.collection(ipFb.db, 'itinerary_photos'), { img: d, t: Date.now() })).id;
+    const id = (await ipFb.f.addDoc(ipFb.f.collection(ipFb.db, 'itinerary_photos'), { img: d, t: Date.now(), uid: user.uid, email: user.email || '' })).id;
     ipCache[id] = d;
     const item = parsedData.days[di].items[ii];
     (item.photos || (item.photos = [])).push(id);
     try { hasUnsavedChanges = true; } catch(e){}
     renderPreview();
     ipMsg('사진을 올렸어요. 저장하면 모든 기기에서 보여요.', 'success');
-  } catch(e){ ipMsg('사진 저장에 실패했어요.', 'error'); }
+  } catch(e){ ipMsg('사진 올리기 권한이 없어요. 광현님께 가이드 등록(이메일 추가)을 요청해 주세요.', 'error'); }
 }
 // 사진 지우기
 async function ipDelPhoto(di, ii, id){
   const item = parsedData && parsedData.days[di] && parsedData.days[di].items[ii];
   if (!item || !item.photos) return;
-  try { await ipEnsureOwner(); } catch(e){ ipMsg('사진 지우기는 광현님 구글 계정으로 로그인해야 해요.', 'error'); return; }
+  try { await ipEnsureSignedIn(); } catch(e){ ipMsg('사진을 지우려면 구글 로그인이 필요해요.', 'error'); return; }
   item.photos = item.photos.filter(x => x !== id);
   if (!item.photos.length) delete item.photos;
   try { hasUnsavedChanges = true; } catch(e){}
