@@ -1458,7 +1458,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1218_0003</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1218_0705</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -1618,6 +1618,35 @@ function usePortalToken() {
   syncFromCloud(true).catch(err => console.warn('드라이브 동기화 실패:', err));
   return true;
 }
+
+// ── 포털(도구 모음) 안에 품어서 쓸 때의 연결고리 (rev_2026_1218_0705) ──
+// 포털에 올린 확정서를 이 변환기로 넘기고, 포털에서 정한 이름으로 저장·동기화함
+window.itinEmbed = {
+  feedFile(file) { handleConfirmFile({ files: [file] }); },
+  isLoggedIn() { return !!googleUser; },
+  usePortalToken() { return usePortalToken(); },
+  getInfo() {
+    if (!parsedData) return null;
+    const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    return { region: v('infoTitle'), land: v('infoLand'), suffix: v('infoNameSuffix'), startDate: v('infoStartDate'),
+             days: (parsedData.days || []).length, departureFlight: v('infoDepartureFlight'), title: parsedData.title || '' };
+  },
+  makeName(region, land, suffix, startDate) {
+    if (startDate) { const el = document.getElementById('infoStartDate'); if (el) el.value = startDate; }  // 포털에서 고친 출발일 반영
+    return makeTripName(Object.assign({}, parsedData || {}, { region, landName: land, nameSuffix: suffix }));
+  },
+  async saveAll(region, land, suffix, startDate) {
+    if (!parsedData) return { ok: false, reason: 'nodata' };
+    if (!googleUser) return { ok: false, reason: 'login' };
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+    set('infoTitle', region); set('infoLand', land); set('infoNameSuffix', suffix);
+    const title = this.makeName(region, land, suffix, startDate);
+    const ok = saveItineraryToArchive(true, title);
+    if (!ok) return { ok: false, reason: 'cancel' };
+    await syncToCloud();
+    return { ok: true, title };
+  }
+};
 
 async function handleGoogleLogin(promptMode) {
   if (!tokenClient) {
@@ -2016,7 +2045,7 @@ function openTripTool(page) {
 document.addEventListener('DOMContentLoaded', renderLandList);
 
 // ── 보관함에 저장 ──
-function saveItineraryToArchive(silent) {
+function saveItineraryToArchive(silent, forcedTitle) {
   if (!parsedData) { showSyncStatus('저장할 일정표가 없어요. 먼저 확정서를 변환해주세요.', 'error'); return; }
   if (!googleUser) { alert('먼저 위에서 구글 로그인을 해주세요.'); return; }
 
@@ -2043,7 +2072,7 @@ function saveItineraryToArchive(silent) {
   const autoTitle = makeTripName(saveData);   // 출발일_지역_랜드사_뒷부분
   const existingEntry = editingItineraryId ? archive.find(it => it.id === editingItineraryId) : null;
   const suggested = (existingEntry && existingEntry.title) || autoTitle;
-  const input = prompt('저장할 일정표 이름을 정해주세요:', suggested);
+  const input = (typeof forcedTitle === 'string') ? forcedTitle : prompt('저장할 일정표 이름을 정해주세요:', suggested);  // 포털에서 저장하면 이름을 바로 받음
   if (input === null) return; // 취소 → 저장 안 함
   const displayTitle = input.trim() || suggested;
 
@@ -4382,6 +4411,7 @@ function applyParsedData() {
 
   // 다운로드 카드 표시
   document.getElementById('downloadCard').style.display = 'block';
+  try { window.dispatchEvent(new Event('itinerary-parsed')); } catch (e) {}  // 포털 연동용 알림
 }
 
 // ── 미리보기 렌더링 ──
