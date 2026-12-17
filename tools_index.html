@@ -281,6 +281,14 @@
     background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
     padding: 9px 10px; font-size: 14px; font-family: inherit; min-width: 0;
   }
+  .tc-warn {
+    margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.6;
+    background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.6); color: #fbbf24;
+  }
+  .tc-warn button {
+    margin-top: 6px; padding: 5px 12px; border-radius: 8px; border: 1px solid #fbbf24; background: none;
+    color: #fbbf24; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
   .tc-name { margin: 12px 0; font-size: 13px; color: var(--text2); word-break: break-all; }
   .tc-name b { color: var(--text); }
   .tc-go {
@@ -347,6 +355,7 @@
         <label>랜드사<input type="text" id="tcLand" placeholder="예: 투어폰"></label>
         <label>파일명 뒷부분<input type="text" id="tcSuffix" placeholder="예: 팩_부산산악회"></label>
       </div>
+      <div class="tc-warn" id="tcWarn" hidden></div>
       <div class="tc-name">저장 이름: <b id="tcName"></b></div>
       <button type="button" class="tc-go" id="tcGo">💾 저장하고 전부 만들기 (일정표 · 해피콜 · 입국 서류)</button>
     </div>
@@ -540,7 +549,7 @@
   </div>
 
   <div class="footer">
-    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1218_0720</span>
+    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1218_0725</span>
   </div>
 </div>
 
@@ -690,7 +699,28 @@ refreshTripBar();
     var y = m[1].length === 2 ? '20' + m[1] : m[1];
     return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
   }
+  // ===== 파일 이름 날짜 ≠ 확정서 내용 날짜 경고 (rev_2026_1218_0725) =====
+  // 예: 파일 이름 '2027 0422 …' 인데 내용은 '26년 4/20' → 옛 견적서를 재사용했을 수 있음
+  function fileNameDate(name) {
+    var s = String(name || '').replace(/\.[a-z0-9]+$/i, '');
+    var m = s.match(/(20\d{2})[\s._\-년]*(\d{1,2})[\s._\-월]*(\d{1,2})(?!\d)/);   // 2027 0422 / 20270422 / 2027.4.22 / 2027년 4월 22
+    if (!m) { m = s.match(/(?:^|\D)(\d{2})[._\-년]\s*(\d{1,2})[._\-월]\s*(\d{1,2})(?!\d)/); if (m) m[1] = '20' + m[1]; }  // 27.04.22 / 27년 4월 22
+    if (!m) return '';
+    var mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+    return m[1] + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+  }
+  function checkDateWarn() {
+    var fd = fileNameDate(lastFileName), cd = $('tcDate').value, w = $('tcWarn');
+    if (!fd || !cd || fd === cd) { w.hidden = true; return; }
+    w.innerHTML = '⚠ 날짜가 달라요 — 파일 이름: <b>' + fd + '</b> / 확정서 내용: <b>' + cd + '</b><br>' +
+      '옛 견적서·확정서를 고쳐 쓴 파일일 수 있어요. 일정·호텔 내용이 최신인지 랜드사에 확인해 주세요.<br>' +
+      '<button type="button" id="tcUseFileDate">파일 이름 날짜(' + fd + ')로 바꾸기</button>';
+    w.hidden = false;
+    $('tcUseFileDate').onclick = function () { $('tcDate').value = fd; updateName(); };
+  }
   function updateName() {
+    checkDateWarn();
     var w = itinWin();
     var name = (w && w.itinEmbed) ? w.itinEmbed.makeName($('tcRegion').value.trim(), $('tcLand').value.trim(), $('tcSuffix').value.trim(), $('tcDate').value) : '';
     $('tcName').textContent = name;
@@ -698,8 +728,10 @@ refreshTripBar();
   ['tcDate', 'tcRegion', 'tcLand', 'tcSuffix'].forEach(function (id) { $(id).addEventListener('input', updateName); });
 
   // 확정서 받기 → 변환기로 넘김
+  var lastFileName = '';
   async function takeFile(file) {
     if (!file) return;
+    lastFileName = file.name || '';
     $('tripConfirm').hidden = true;
     $('tcRegion').value = '';
     status('⏳ "' + file.name + '" 변환 중…');
