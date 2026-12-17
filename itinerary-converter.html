@@ -1458,7 +1458,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1218_0705</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1218_0807</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2551,6 +2551,7 @@ function parseExcelConfirm(file) {
   const reader = new FileReader();
   reader.onload = e => {
     const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false, raw: true });
+    window.__pickedSheetNote = ''; window.__lastSheetName = '';
 
     // 여러 시트 중 인식 가능한 형식이 있는 시트를 찾음
     // (이트레블처럼 첫 시트가 안내문이고 일정은 '확정서' 시트에 있는 경우 대비)
@@ -2558,7 +2559,7 @@ function parseExcelConfirm(file) {
     for (const name of wb.SheetNames) {
       const r = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
       const f = detectExcelFormat(r);
-      if (f !== 'unknown') { rows = r; format = f; break; }
+      if (f !== 'unknown') { rows = r; format = f; window.__lastSheetName = name; break; }  // 포털 '원본' 탭에서 어느 시트를 읽었는지 표시
     }
     if (!rows) rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
 
@@ -2566,6 +2567,10 @@ function parseExcelConfirm(file) {
     // 파일명의 출발일(YYMMDD)과 일치하는 시트, 없으면 출발일이 가장 최신인 시트를 선택
     if (format === 'etravel' && wb.SheetNames.length > 1) {
       const picked = pickEtravelSheet(wb, file.name);
+      if (picked) rows = picked;
+    } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1218_0807)
+      const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
     showFormatBadge(format);
@@ -2766,6 +2771,51 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1218_0807) ──
+// 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
+// ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
+function sheetStartDate(rows) {
+  const toYmd = v => {
+    const s = String(v == null ? '' : v).trim();
+    const m = s.match(/(20\d{2})[\s.\-\/년]+(\d{1,2})[\s.\-\/월]+(\d{1,2})/);
+    if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+    const n = typeof v === 'number' ? v : (/^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN);
+    if (!isNaN(n) && n > 30000 && n < 60000) {
+      const d = new Date(Math.round((n - 25569) * 86400000));
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+    }
+    return '';
+  };
+  for (let i = 0; i < 25; i++) {
+    const row = rows[i] || [];
+    if (!row.some(c => /^(기\s*간|출발일|일\s*정)$/.test(String(c || '').trim()))) continue;
+    for (const rr of [row, rows[i + 1] || []]) {        // 날짜가 바로 아랫줄에 있는 양식도 있음
+      for (const v of rr) { const y = toYmd(v); if (y) return y; }
+    }
+  }
+  return '';
+}
+function pickLatestSheet(wb, fileName, format) {
+  const fn = String(fileName || '');
+  let fnYmd = '';
+  let m = fn.match(/(20\d{2})[\s._\-]?(\d{2})(\d{2})(?!\d)/);           // 2027 0422 / 20270422
+  if (m) fnYmd = `${m[1]}-${m[2]}-${m[3]}`;
+  else if ((m = fn.match(/(?:^|\D)(\d{2})(\d{2})(\d{2})(?!\d)/))) fnYmd = `20${m[1]}-${m[2]}-${m[3]}`;  // 270422
+  const cands = [];
+  for (const name of wb.SheetNames) {
+    const r = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
+    if (detectExcelFormat(r) !== format) continue;
+    cands.push({ name, rows: r, ymd: sheetStartDate(r) });
+  }
+  if (cands.length < 2) return null;
+  let best = fnYmd && cands.find(c => c.ymd === fnYmd);
+  if (!best) best = cands.filter(c => c.ymd).sort((a, b) => b.ymd.localeCompare(a.ymd))[0];
+  if (!best) return null;
+  window.__lastSheetName = best.name;
+  window.__pickedSheetNote = `시트가 ${cands.length}개라 출발일 ${best.ymd}인 '${best.name.trim()}' 시트를 읽었어요.`;
+  return best.rows;
+}
+
 function pickEtravelSheet(wb, fileName) {
   const fnDates = String(fileName || '').match(/\d{6}/g) || [];
   let best = null;
@@ -4379,7 +4429,8 @@ function applyParsedData() {
   if (!parsedData._savedAt) cleanupParsedSymbols();
 
   clearAlert('uploadAlert');
-  showAlert('uploadAlert', 'success', `확정서 분석 완료! ${parsedData.days.length}일 일정을 인식했어요.`);
+  showAlert('uploadAlert', 'success', `확정서 분석 완료! ${parsedData.days.length}일 일정을 인식했어요.` + (window.__pickedSheetNote ? ' (' + window.__pickedSheetNote + ')' : ''));
+  window.__pickedSheetNote = '';
 
   // 공통정보 카드 표시
   document.getElementById('infoCard').style.display = 'block';
