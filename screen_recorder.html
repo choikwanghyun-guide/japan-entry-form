@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화면 녹화 + 받아쓰기</title>
+<!-- 화면 녹화 + 말 받아쓰기 (rev_2026_1218_0751)
+     버튼 하나로: 화면·목소리 녹화 + 말한 내용을 글자로(구글 음성인식, 크롬 전용)
+     녹화 파일·글자 파일은 '다운로드' 폴더에 저장. 어디에도 올리지 않음. -->
+<style>
+  body { margin: 0; font-family: 'Malgun Gothic', sans-serif; background: #16181d; color: #eef0f4; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .sub { color: #9aa1ad; font-size: 14px; margin-bottom: 22px; line-height: 1.6; }
+  .big {
+    display: block; width: 100%; padding: 22px; border: none; border-radius: 16px; cursor: pointer;
+    font-size: 22px; font-weight: 800; font-family: inherit; color: #fff;
+    background: linear-gradient(90deg, #ef4444, #f97316);
+  }
+  .big.stop { background: linear-gradient(90deg, #374151, #1f2937); border: 2px solid #ef4444; }
+  .state { margin: 14px 2px; font-size: 15px; min-height: 22px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #ef4444; margin-right: 6px; animation: blink 1s infinite; vertical-align: middle; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .box { background: #22252d; border: 1px solid #333844; border-radius: 12px; padding: 14px; margin-top: 12px; }
+  .box h2 { font-size: 14px; margin: 0 0 8px; color: #9aa1ad; }
+  #live { font-size: 16px; line-height: 1.7; white-space: pre-wrap; min-height: 60px; }
+  #live .interim { color: #7b8290; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 180px; background: #16181d; color: #eef0f4; border: 1px solid #333844; border-radius: 8px; padding: 10px; font-size: 14px; font-family: inherit; line-height: 1.6; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn { padding: 10px 16px; border-radius: 10px; border: 1px solid #4b5262; background: #2c313c; color: #eef0f4; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn.green { background: #10b981; border-color: #10b981; }
+  .tip { font-size: 13px; color: #9aa1ad; line-height: 1.7; }
+  .warn { color: #fbbf24; }
+  #wave { display: block; width: 100%; height: 70px; background: #16181d; border-radius: 8px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎬 화면 녹화 + 받아쓰기</h1>
+  <div class="sub">
+    빨간 버튼 → 녹화할 화면 고르기 → 말하면서 보여주기 → 다시 버튼 누르면 끝.<br>
+    끝나면 <b>녹화 파일</b>이 '다운로드' 폴더에 저장돼요. <b>이 탭으로 돌아오면</b> 클로드에게 보낼 글이 자동으로 복사돼요.
+  </div>
+
+  <button class="big" id="recBtn">⏺ 녹화 시작</button>
+  <div class="state" id="state"></div>
+  <button class="btn" id="pipBtn" hidden>🪟 떠 있는 자막 창 띄우기</button>
+
+  <div class="box">
+    <h2>🎤 받아쓰는 중 (말하면 여기에 글자가 나와요)</h2>
+    <canvas id="wave" width="720" height="70"></canvas>
+    <div id="live"></div>
+  </div>
+
+  <div class="box" id="resultBox" hidden>
+    <h2 id="resultHead">📋 클로드에게 보낼 글</h2>
+    <textarea id="result"></textarea>
+    <div class="row">
+      <button class="btn green" id="copyBtn">📋 복사하기</button>
+      <button class="btn" id="saveTxtBtn">📄 글 파일로도 저장</button>
+    </div>
+    <div class="tip" style="margin-top:8px">받아쓴 글이 틀린 곳은 위 칸에서 고친 뒤 '다시 복사'를 누르세요.</div>
+  </div>
+
+  <div class="box tip">
+    <b>처음 한 번만:</b> 크롬이 <b>"마이크 사용"</b>을 물으면 <b>허용</b>을 눌러 주세요.<br>
+    <b>화면 고르기 창</b>은 보안 때문에 매번 떠요 → "전체 화면" 탭에서 화면을 누르고 <b>[공유]</b>.<br>
+    녹화 중엔 <b>작은 자막 창</b>이 다른 화면 위에 계속 떠 있어요 (말소리 파형 + 자막 + ⏹ 끝내기). 끌어서 위치·크기를 바꿀 수 있어요.<br>
+    녹화를 멈추는 다른 방법: 화면 아래 크롬의 <b>[공유 중지]</b> 버튼을 눌러도 돼요. → 그 뒤 탭 목록에서 <b>✅ 녹화 완료</b> 탭을 눌러 돌아오세요.<br>
+    <span class="warn">※ 목소리는 글자로 바꾸기 위해 구글 음성인식으로 보내져요. 녹화 영상은 PC에만 저장돼요.</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let screenStream = null, micStream = null, recorder = null, chunks = [];
+  let rec = null, recording = false, startTime = 0, timer = null;
+  let lines = [];            // [{t:초, text}]
+  let interimText = '';
+  let baseName = '';
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function mmss(sec) { sec = Math.max(0, Math.floor(sec)); return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); }
+  function stamp() {
+    const d = new Date();
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+  }
+  function renderLive() {
+    $('live').innerHTML = '';
+    lines.forEach(l => { const div = document.createElement('div'); div.textContent = '[' + mmss(l.t) + '] ' + l.text; $('live').appendChild(div); });
+    if (interimText) { const s = document.createElement('div'); s.className = 'interim'; s.textContent = interimText; $('live').appendChild(s); }
+    renderPipCaption();
+  }
+
+  // ===== 떠 있는 자막 창 (크롬 '항상 위' 작은 창) — 다른 탭·프로그램 위에도 계속 보임, 녹화에도 찍힘 =====
+  let pipWin = null;
+  function renderPipCaption() {
+    if (!pipWin) return;
+    const cap = pipWin.document.getElementById('cap');
+    if (!cap) return;
+    cap.innerHTML = '';
+    lines.slice(-2).forEach(l => { const d = pipWin.document.createElement('div'); d.textContent = l.text; cap.appendChild(d); });
+    if (interimText) { const d = pipWin.document.createElement('div'); d.className = 'im'; d.textContent = interimText; cap.appendChild(d); }
+    if (!lines.length && !interimText) cap.innerHTML = '<div class="im">말하면 여기에 자막이 나와요…</div>';
+    cap.scrollTop = cap.scrollHeight;
+  }
+  async function openPip() {
+    if (!('documentPictureInPicture' in window)) return false;
+    try { pipWin = await documentPictureInPicture.requestWindow({ width: 560, height: 210 }); }
+    catch (e) { pipWin = null; return false; }
+    const d = pipWin.document;
+    d.title = '자막';
+    const st = d.createElement('style');
+    st.textContent = `body{margin:0;background:#111318;color:#fff;font-family:'Malgun Gothic',sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+      .top{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px;color:#cbd0d8}
+      .dot{width:10px;height:10px;border-radius:50%;background:#ef4444;animation:b 1s infinite}@keyframes b{50%{opacity:.2}}
+      #lvl{margin-left:auto;font-size:12px}
+      button{border:1px solid #ef4444;background:#2a1215;color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;font-family:inherit}
+      canvas{display:block;width:100%;height:46px}
+      #cap{flex:1;padding:6px 12px 10px;font-size:22px;font-weight:700;line-height:1.35;overflow:hidden}
+      #cap .im{color:#9aa1ad;font-weight:600}`;
+    d.head.appendChild(st);
+    d.body.innerHTML = '<div class="top"><span class="dot"></span><span id="tm">00:00</span><span id="lvl">🎤</span><button id="stopB">⏹ 끝내기</button></div>'
+      + '<canvas id="pw" width="560" height="46"></canvas><div id="cap"></div>';
+    d.getElementById('stopB').addEventListener('click', stop);
+    pipWin.addEventListener('pagehide', () => { pipWin = null; if (recording) $('pipBtn').hidden = false; });
+    $('pipBtn').hidden = true;
+    renderPipCaption();
+    return true;
+  }
+
+  // ===== 말소리 파형 =====
+  let analyser = null, waveData = null, waveTick = 0;
+  function drawOne(cv, speaking) {
+    if (!cv) return;
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = speaking ? '#34d399' : '#4b5262';
+    g.lineWidth = 2; g.beginPath();
+    const n = waveData.length;
+    for (let i = 0; i < n; i++) {
+      const x = i / (n - 1) * W, y = H / 2 + (waveData[i] - 128) / 128 * H * 1.6;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke();
+  }
+  function drawWave(tick) {
+    if (tick === undefined) tick = ++waveTick;
+    if (tick !== waveTick || !recording || !analyser) return;
+    analyser.getByteTimeDomainData(waveData);
+    let peak = 0;
+    for (let i = 0; i < waveData.length; i++) peak = Math.max(peak, Math.abs(waveData[i] - 128));
+    const speaking = peak > 10;
+    drawOne($('wave'), speaking);
+    if (pipWin) {
+      drawOne(pipWin.document.getElementById('pw'), speaking);
+      const lv = pipWin.document.getElementById('lvl'); if (lv) lv.textContent = speaking ? '🎤 소리 들어옴' : '🎤 조용함';
+      const tm = pipWin.document.getElementById('tm'); if (tm) tm.textContent = mmss((Date.now() - startTime) / 1000);
+    }
+    // 이 탭이 뒤에 있어도 떠 있는 창 기준으로 계속 그림
+    (pipWin || window).requestAnimationFrame(() => drawWave(tick));
+  }
+
+  // 구글 음성인식은 한국어에 물음표를 안 붙여서, 의문형으로 끝나면 '?'를 붙임 (확실한 끝말만)
+  function addQuestionMark(t) {
+    if (!t || /[?.!]$/.test(t)) return t;
+    return /(까|니|냐|나요|까요|가요|ㄹ래|할래|볼래|어때|뭐야|뭐지|왜지|맞아|맞지|되나|있나|없나|하나요|인가)$/.test(t) ? t + '?' : t;
+  }
+
+  // ===== 받아쓰기 (구글 음성인식) — 말이 끊겨도 녹화 중엔 계속 다시 켬 =====
+  function startSpeech() {
+    if (!SR) { $('live').innerHTML = '<span class="warn">이 브라우저는 받아쓰기를 지원하지 않아요. 크롬으로 열어 주세요.</span>'; return; }
+    rec = new SR();
+    rec.lang = 'ko-KR';
+    rec.continuous = true;
+    rec.interimResults = true;
+    let segStart = null;
+    rec.onresult = e => {
+      interimText = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (segStart === null) segStart = (Date.now() - startTime) / 1000;
+        if (r.isFinal) {
+          const text = addQuestionMark(r[0].transcript.trim());
+          if (text) lines.push({ t: segStart, text });
+          segStart = null;
+        } else interimText += r[0].transcript;
+      }
+      renderLive();
+    };
+    rec.onerror = e => { if (e.error === 'not-allowed') $('state').innerHTML = '<span class="warn">⚠ 마이크가 막혀 있어요. 주소창 왼쪽 자물쇠 → 마이크 → 허용</span>'; };
+    rec.onend = () => { if (recording) { try { rec.start(); } catch (e) {} } };
+    try { rec.start(); } catch (e) {}
+  }
+
+  // ===== 녹화 시작 =====
+  async function start() {
+    const dispP = navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: true });
+    const pipP = openPip();   // 같은 클릭에서 바로 요청해야 크롬이 허락함
+    try { screenStream = await dispP; }
+    catch (e) { $('state').textContent = '화면 고르기를 취소했어요.'; await pipP; if (pipWin) pipWin.close(); return; }
+    try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { micStream = null; $('state').innerHTML = '<span class="warn">⚠ 마이크 없이 녹화해요 (마이크 허용이 필요해요)</span>'; }
+
+    // 화면 소리 + 내 목소리를 한 소리로 합치기
+    const ac = new AudioContext();
+    const dest = ac.createMediaStreamDestination();
+    [screenStream, micStream].forEach(s => { if (s && s.getAudioTracks().length) ac.createMediaStreamSource(s).connect(dest); });
+    if (micStream) {   // 파형용
+      analyser = ac.createAnalyser(); analyser.fftSize = 1024;
+      waveData = new Uint8Array(analyser.fftSize);
+      ac.createMediaStreamSource(micStream).connect(analyser);
+    } else analyser = null;
+    const tracks = [...screenStream.getVideoTracks(), ...dest.stream.getAudioTracks()];
+    const mixed = new MediaStream(tracks);
+
+    chunks = []; lines = []; interimText = ''; renderLive();
+    $('resultBox').hidden = true;
+    baseName = '화면녹화_' + stamp();
+    const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+    recorder = new MediaRecorder(mixed, { mimeType: mime, videoBitsPerSecond: 2500000 });
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => { ac.close(); finish(); };
+    recorder.start(1000);
+    screenStream.getVideoTracks()[0].addEventListener('ended', stop);   // 크롬 [공유 중지]로 멈춰도 OK
+
+    recording = true; startTime = Date.now();
+    $('recBtn').textContent = '⏹ 녹화 끝내기'; $('recBtn').classList.add('stop');
+    timer = setInterval(() => { $('state').innerHTML = '<span class="dot"></span>녹화 중 ' + mmss((Date.now() - startTime) / 1000); }, 500);
+    startSpeech();
+    drawWave();
+    if (!(await pipP)) $('pipBtn').hidden = !('documentPictureInPicture' in window);  // 자동으로 못 띄웠으면 버튼으로
+  }
+
+  // ===== 녹화 끝 =====
+  function stop() {
+    if (!recording) return;
+    recording = false;
+    clearInterval(timer);
+    try { rec && rec.stop(); } catch (e) {}
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    [screenStream, micStream].forEach(s => s && s.getTracks().forEach(t => t.stop()));
+    $('recBtn').textContent = '⏺ 녹화 시작'; $('recBtn').classList.remove('stop');
+    $('state').textContent = '⏳ 저장 중…';
+    $('pipBtn').hidden = true;
+    if (pipWin) { try { pipWin.close(); } catch (e) {} pipWin = null; }
+  }
+
+  function download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+
+  // 저장 + 클로드에게 보낼 글 만들기
+  function finish() {
+    // 마지막에 아직 확정 안 된 말도 넣기
+    if (interimText.trim()) { lines.push({ t: (Date.now() - startTime) / 1000, text: interimText.trim() }); interimText = ''; renderLive(); }
+    const dur = mmss((Date.now() - startTime) / 1000);
+    const videoName = baseName + '.webm', textName = baseName + '.txt';
+    download(new Blob(chunks, { type: 'video/webm' }), videoName);
+    const said = lines.length ? lines.map(l => '[' + mmss(l.t) + '] ' + l.text).join('\n') : '(받아쓴 말 없음)';
+    lastText = { said, textName };
+
+    const msg = '화면 녹화 영상: C:\\Users\\User\\Downloads\\' + videoName + '  (길이 ' + dur + ')\n'
+      + '아래는 녹화하면서 내가 한 말이야 ([분:초]는 영상 시간):\n' + said;
+    $('result').value = msg;
+    $('resultBox').hidden = false;
+    $('state').textContent = '✓ 영상 저장 완료 — 다운로드 폴더에 ' + videoName;
+    copied = false;
+    if (document.hasFocus()) copy();
+    else document.title = '✅ 녹화 완료 — 여기를 누르세요';   // 다른 탭에 있을 때 눈에 띄게
+  }
+  // 다른 탭에서 [공유 중지]로 끝낸 경우: 이 탭으로 돌아오면 그때 복사
+  let copied = true, lastText = null;
+  window.addEventListener('focus', () => { if (!copied) copy(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !copied) setTimeout(copy, 200); });
+
+  function copy() {
+    const t = $('result');
+    const done = () => {
+      copied = true; document.title = '화면 녹화 + 받아쓰기';
+      $('resultHead').textContent = '📋 클로드에게 보낼 글 — ✓ 복사됨! 채팅창에 Ctrl+V';
+      $('copyBtn').textContent = '✓ 복사됨'; setTimeout(() => $('copyBtn').textContent = '📋 다시 복사', 1500);
+    };
+    navigator.clipboard.writeText(t.value).then(done).catch(() => {
+      t.select();
+      try { if (document.execCommand('copy')) return done(); } catch (e) {}
+      $('resultHead').textContent = '📋 클로드에게 보낼 글 — 아래 [복사하기]를 눌러 주세요';
+    });
+  }
+  // 받아쓴 글을 파일로도 남기기 (원할 때만 — 크롬이 자동 연속 저장을 막아서 버튼으로)
+  function saveTxt() {
+    if (!lastText) return;
+    download(new Blob(['\ufeff' + $('result').value + '\n'], { type: 'text/plain;charset=utf-8' }), lastText.textName);
+  }
+
+  $('recBtn').addEventListener('click', () => recording ? stop() : start());
+  $('copyBtn').addEventListener('click', copy);
+  $('pipBtn').addEventListener('click', () => { if (recording) openPip().then(() => { if (pipWin) drawWave(); }); });
+  $('saveTxtBtn').addEventListener('click', saveTxt);
+})();
+</script>
+</body>
+</html>
