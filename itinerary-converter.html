@@ -527,6 +527,26 @@
   .ip-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 100002; cursor: zoom-out; }
   .ip-lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 6px; }
 
+  /* ── 가이드 사진권한 관리(관리자 패널) ── */
+  .ip-admin-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 100003; padding: 16px; }
+  .ip-admin-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; width: 100%; max-width: 420px; max-height: 85vh; overflow: auto; padding: 18px; }
+  .ip-admin-head { display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .ip-admin-x { background: transparent; border: none; color: var(--text2); font-size: 16px; cursor: pointer; padding: 4px; }
+  .ip-admin-desc { font-size: 12px; color: var(--text3); line-height: 1.5; margin-bottom: 14px; }
+  .ip-admin-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .ip-guide-row { display: flex; align-items: center; gap: 8px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 13px; color: var(--text); }
+  .ip-gname { flex: 0 0 92px; background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 5px 7px; color: var(--text); font-size: 12px; font-family: inherit; outline: none; }
+  .ip-gname:focus { border-color: var(--accent); }
+  .ip-gemail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text2); }
+  .ip-guide-row button { background: transparent; border: 1px solid var(--border); color: var(--text2); border-radius: 4px; padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+  .ip-admin-empty { font-size: 12px; color: var(--text3); padding: 8px 2px; }
+  .ip-admin-add { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ip-admin-add input { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 9px 10px; color: var(--text); font-size: 13px; font-family: inherit; outline: none; }
+  .ip-admin-add .ip-gname-add { flex: 0 0 92px; min-width: 0; }
+  .ip-admin-add .ip-gemail-add { flex: 1 1 150px; min-width: 0; }
+  .ip-admin-add input:focus { border-color: var(--accent); }
+  .ip-admin-add button { flex: 0 0 auto; background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
   /* 행 조작 버튼 */
   .row-btns { display: flex; flex-direction: column; gap: 2px; align-items: center; }
   .row-btn {
@@ -1380,6 +1400,7 @@
   <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
     <button onclick="saveItineraryFile()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">파일로 저장</button>
     <button onclick="document.getElementById('loadItineraryInput').click()" style="background:transparent; color:var(--text2); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;">파일 불러오기</button>
+    <button onclick="ipOpenGuideAdmin()" style="background:transparent; color:var(--text3); border:1px solid var(--border); border-radius: 4px; padding:8px 14px; font-size:12px; cursor:pointer; font-family:inherit;" title="관리자(광현)만: 사진 올리기 허용 가이드 명단 관리">가이드 사진권한 (관리자)</button>
   </div>
 </div>
 
@@ -1422,7 +1443,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_2204</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1217_2247</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -6453,6 +6474,109 @@ document.addEventListener('paste', e => {
   e.preventDefault();
   ipAddPhoto(+m[1], +m[2], it.getAsFile());
 });
+
+// ── 가이드 사진권한 관리 (관리자 전용 패널) ──
+// 허용 명단을 Firestore 문서 config/guides { emails:[...], names:{이메일:이름} } 로 관리.
+// 보안 규칙은 emails 배열만 읽어 판단하고, names(이름)는 화면 표시용.
+// 가이드 추가/삭제 때 규칙을 손댈 필요 없음.
+const IP_ADMIN_EMAIL = 'multichampnet@gmail.com';
+// config/guides 문서가 아직 없을 때 처음 만들며 넣을 기본 명단(현재 명단과 동일, 이름은 비어있음)
+const IP_GUIDE_SEED = ['multichampnet@gmail.com','dolte69@gmail.com','kmh2318@gmail.com','test2002test2002test2002@gmail.com','via0805@gmail.com'];
+let _ipData = { emails: [], names: {} };
+
+async function ipLoadGuides(){
+  await ipInit();
+  try {
+    const s = await ipFb.f.getDoc(ipFb.f.doc(ipFb.db, 'config', 'guides'));
+    if (s.exists() && Array.isArray(s.data().emails)) return { emails: s.data().emails, names: s.data().names || {} };
+  } catch(e){}
+  return null;
+}
+async function ipSaveGuides(data){
+  await ipFb.f.setDoc(ipFb.f.doc(ipFb.db, 'config', 'guides'), { emails: data.emails, names: data.names || {}, t: Date.now() });
+}
+async function ipOpenGuideAdmin(){
+  let user; try { user = await ipEnsureSignedIn(); } catch(e){ ipMsg('로그인이 필요해요.', 'error'); return; }
+  if ((user.email || '').toLowerCase() !== IP_ADMIN_EMAIL) { alert('가이드 관리는 관리자(광현)님만 쓸 수 있어요.'); return; }
+  let data = await ipLoadGuides();
+  if (!data) { data = { emails: IP_GUIDE_SEED.slice(), names: {} }; try { await ipSaveGuides(data); } catch(e){ alert('명단을 만들지 못했어요. 잠시 후 다시 시도해 주세요.'); return; } }
+  ipRenderGuideAdmin(data);
+}
+function ipRenderGuideAdmin(data){
+  const old = document.getElementById('ipGuideAdmin'); if (old) old.remove();
+  const m = document.createElement('div');
+  m.id = 'ipGuideAdmin';
+  m.className = 'ip-admin-overlay';
+  m.innerHTML = `<div class="ip-admin-box">
+    <div class="ip-admin-head">가이드 사진권한 관리 <button type="button" class="ip-admin-x" title="닫기">✕</button></div>
+    <div class="ip-admin-desc">여기에 있는 구글 계정만 일정표에 사진을 올릴 수 있어요. 이름은 누군지 알아보기 위한 메모예요(자동 저장).<br>(변환기 <b>로그인</b> 허용은 구글 콘솔의 '테스트 사용자'에서 따로 관리합니다.)</div>
+    <div class="ip-admin-list" id="ipGuideList"></div>
+    <div class="ip-admin-add">
+      <input type="text" id="ipGuideName" class="ip-gname-add" placeholder="이름 (예: 김민호)" autocomplete="off" spellcheck="false">
+      <input type="email" id="ipGuideInput" class="ip-gemail-add" placeholder="guide@gmail.com" autocomplete="off" spellcheck="false">
+      <button type="button" id="ipGuideAddBtn">추가</button>
+    </div>
+  </div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  m.querySelector('.ip-admin-x').addEventListener('click', () => m.remove());
+  m.querySelector('#ipGuideAddBtn').addEventListener('click', ipGuideAdd);
+  m.querySelector('#ipGuideInput').addEventListener('keydown', e => { if (e.key === 'Enter') ipGuideAdd(); });
+  m.querySelector('#ipGuideName').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('ipGuideInput').focus(); });
+  const listEl = m.querySelector('#ipGuideList');
+  listEl.addEventListener('click', e => { const b = e.target.closest('[data-ipg]'); if (b) ipGuideRemoveIdx(+b.dataset.ipg); });
+  // 이름 칸 수정 → 포커스 벗어나거나 Enter 시 저장
+  listEl.addEventListener('change', e => { const n = e.target.closest('.ip-gname'); if (n) ipGuideNameChange(n.dataset.email, n.value); });
+  listEl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.ip-gname')) e.target.blur(); });
+  ipFillGuideList(data);
+}
+function ipFillGuideList(data){
+  _ipData = { emails: data.emails.slice(), names: Object.assign({}, data.names) };
+  const el = document.getElementById('ipGuideList');
+  if (!el) return;
+  el.innerHTML = data.emails.length
+    ? data.emails.map((e, i) => `<div class="ip-guide-row">
+        <input type="text" class="ip-gname" data-email="${e}" value="${escapeHtmlItin(data.names[e] || '')}" placeholder="이름" autocomplete="off" spellcheck="false">
+        <span class="ip-gemail" title="${escapeHtmlItin(e)}">${escapeHtmlItin(e)}</span>
+        <button type="button" data-ipg="${i}">삭제</button>
+      </div>`).join('')
+    : '<div class="ip-admin-empty">아직 등록된 가이드가 없어요.</div>';
+}
+async function ipGuideNameChange(email, name){
+  if (email == null) return;
+  name = (name || '').trim();
+  const names = Object.assign({}, _ipData.names);
+  if (name) names[email] = name; else delete names[email];
+  const data = { emails: _ipData.emails.slice(), names: names };
+  try { await ipSaveGuides(data); _ipData = data; ipMsg('이름을 저장했어요.', 'success'); } catch(e){ alert('이름 저장에 실패했어요.'); }
+}
+async function ipGuideAdd(){
+  const nameInp = document.getElementById('ipGuideName');
+  const inp = document.getElementById('ipGuideInput');
+  const email = (inp.value || '').trim().toLowerCase();
+  const name = (nameInp.value || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alert('올바른 이메일 주소를 입력해 주세요. (예: guide@gmail.com)'); return; }
+  if (_ipData.emails.includes(email)) { alert('이미 등록된 이메일이에요.'); return; }
+  const names = Object.assign({}, _ipData.names);
+  if (name) names[email] = name;
+  const data = { emails: _ipData.emails.concat(email), names: names };
+  try { await ipSaveGuides(data); } catch(e){ alert('저장에 실패했어요. 관리자 계정이 맞는지 확인해 주세요.'); return; }
+  nameInp.value = ''; inp.value = '';
+  ipFillGuideList(data);
+  ipMsg('가이드를 추가했어요. 이제 그분도 사진을 올릴 수 있어요.', 'success');
+}
+async function ipGuideRemoveIdx(i){
+  const email = _ipData.emails[i];
+  if (email == null) return;
+  const who = _ipData.names[email] ? `${_ipData.names[email]} (${email})` : email;
+  if (!confirm(`'${who}' 님의 사진 올리기 권한을 뺄까요?`)) return;
+  const names = Object.assign({}, _ipData.names);
+  delete names[email];
+  const data = { emails: _ipData.emails.filter((_, idx) => idx !== i), names: names };
+  try { await ipSaveGuides(data); } catch(e){ alert('저장에 실패했어요.'); return; }
+  ipFillGuideList(data);
+  ipMsg('가이드를 명단에서 뺐어요.', 'success');
+}
 </script>
 </body>
 </html>
