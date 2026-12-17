@@ -185,7 +185,7 @@
       <div class="btns"><button id="pReset">엑셀 양식 값으로 되돌리기</button></div>
     </details>
   </section>
-  <footer>rev_2026_1212_1518</footer>
+  <footer>rev_2026_1218_0003</footer>
 </main>
 <!-- 인쇄할 때만 보이는 영역 (화면에선 숨김) -->
 <div id="printArea"></div>
@@ -965,6 +965,30 @@ $('roomFile').onchange = async e => {
 };
 $('roomSheet').onchange = () => { $('roomColSel').innerHTML = ''; loadRoomSheet(); };
 $('roomColSel').onchange = loadRoomSheet;
+
+// ===== 입국 서류에서 넘겨받은 명단으로 바로 조편성 (rev_2026_1218_0003) =====
+// 입국 서류의 [샌딩백 조편성 만들기]로 열면(?from=entry), 엑셀을 올린 것과 똑같은 방식으로 읽음
+(function () {
+  if (new URLSearchParams(location.search).get('from') !== 'entry') return;
+  let hd = null;
+  try { hd = JSON.parse(localStorage.getItem('sendingbagHandoff_v1') || 'null'); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (!hd || !Array.isArray(hd.sheets) || !hd.sheets.length) { setRoomMsg('넘겨받은 명단이 없어요. 엑셀을 직접 올려 주세요.'); return; }
+  const wb = { SheetNames: [], Sheets: {} };
+  hd.sheets.forEach((s, k) => {
+    const ws = XLSX.utils.aoa_to_sheet(s.rows || []);
+    if (s.merges && s.merges.length) ws['!merges'] = s.merges;
+    const nm = wb.Sheets[s.name] ? s.name + ' (' + (k + 1) + ')' : (s.name || ('시트' + (k + 1)));
+    wb.SheetNames.push(nm); wb.Sheets[nm] = ws;
+  });
+  roomWb = wb; roomBuf = null; pdfPages = null;
+  $('sheetWord').textContent = '시트';
+  const sel = $('roomSheet');
+  sel.innerHTML = wb.SheetNames.map((n, k) => `<option value="${k}">${esc(n)}</option>`).join('');
+  sel.parentElement.hidden = wb.SheetNames.length < 2;
+  $('roomColSel').innerHTML = '';
+  loadRoomSheet();
+})();
 
 // ===== 붙여넣기 (엑셀 없을 때) =====
 function parseLine(line) {
