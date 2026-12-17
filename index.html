@@ -39,19 +39,6 @@
 </script>
 <!-- ===== /Google Analytics ===== -->
 
-<!-- ===== Microsoft Clarity ===== -->
-<!-- 프로젝트 ID: wzsoxra8tp / "내 방문 제외"(ga_optout) 설정 시 함께 비활성화 -->
-<script type="text/javascript">
-(function () {
-  try { if (localStorage.getItem('ga_optout') === '1') return; } catch (e) { /* 무시 */ }
-  (function(c,l,a,r,i,t,y){
-    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-  })(window, document, "clarity", "script", "wzsoxra8tp");
-})();
-</script>
-<!-- ===== /Microsoft Clarity ===== -->
 
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
@@ -221,6 +208,7 @@
           <div class="file-size" id="fileSize"></div>
         </div>
       </div>
+      <button type="button" id="toSendingbagBtn" onclick="sendToSendingbag()" style="margin-top:10px; background:rgba(132,204,22,0.14); color:#4d7c0f; border:1px solid rgba(132,204,22,0.55); border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;">🧳 이 명단으로 샌딩백 조편성 만들기 <span style="font-weight:400; font-size:11.5px;">(이름·방·예약번호만 넘어가요)</span></button>
     </div>
     <div id="uploadAlert"></div>
 
@@ -2884,7 +2872,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1211_1934</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1218_0003</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
@@ -3004,4 +2992,73 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 })();
 </script>
 <!-- ===== /자동 업데이트 ===== -->
+<!-- ===== 포털 연결 (rev_2026_1218_0003) ===== -->
+<!-- ① 일정표 변환기에서 [입국 서류]로 열면(?trip=current) 공통정보 자동 채우기 -->
+<!-- ② 명부에서 이름·방번호·예약번호 칸만 골라 샌딩백 조편성으로 넘기기 (여권·생년월일 등은 절대 안 넘김) -->
+<script>
+(function () {
+  if (new URLSearchParams(location.search).get('trip') !== 'current') return;
+  try {
+    var trip = JSON.parse(localStorage.getItem('currentTrip_v1') || 'null');
+    if (trip && trip.data) {
+      var box = document.getElementById('itineraryBox');
+      if (box) box.style.display = 'block';
+      var d = Object.assign({}, trip.data, { _fileType: 'guide-itinerary' });
+      var f = new File([JSON.stringify(d)], 'trip.itinerary', { type: 'application/json' });
+      loadItineraryCommon({ files: [f], value: '' });   // 기존 '일정표 파일에서 불러오기'와 같은 방식으로 채움
+    }
+  } catch (e) { console.warn('현재 행사 불러오기 실패', e); }
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+})();
+
+function sendToSendingbag() {
+  // 샌딩백 조편성이 찾는 머리글과 같은 규칙
+  var NAME_RE = /^(성명|이름|한글명|한글이름|고객명|성함)$/;
+  var ROOM_RE = /^(room|rm|roomno\.?|객실|객실번호|방|방번호|룸|룸번호|호실)\d*$/i;
+  var RESV_RE = /^(예약번호|예약코드|예약no\.?|예약|booking(no\.?|code)?|rsv(no\.?)?)$/i;
+  var norm = function (v) { return String(v == null ? '' : v).replace(/[\s\u00a0]/g, ''); };
+  var sheets = [];
+  if (travelData && travelData.SheetNames) {
+    travelData.SheetNames.forEach(function (sn) {
+      var ws = travelData.Sheets[sn];
+      if (!ws || !ws['!ref']) return;
+      var R = XLSX.utils.decode_range(ws['!ref']);
+      var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false, blankrows: true });
+      var hr = -1, keep = [];
+      for (var r = 0; r < Math.min(rows.length, 31) && hr < 0; r++) {
+        var row = rows[r] || [];
+        if (!row.some(function (v) { return NAME_RE.test(norm(v)); })) continue;
+        hr = r;
+        for (var c = 0; c < row.length; c++) {
+          var hd = norm(row[c]);
+          if (NAME_RE.test(hd) || ROOM_RE.test(hd) || RESV_RE.test(hd)) keep.push(c);
+        }
+      }
+      if (hr < 0) return;
+      var out = rows.slice(hr).map(function (row) { return keep.map(function (c) { return row[c] == null ? '' : String(row[c]); }); });
+      // 세로로 합쳐진 칸(같은 방) 정보도 같이 넘김
+      var merges = [];
+      (ws['!merges'] || []).forEach(function (g) {
+        if (g.e.r === g.s.r || g.s.r - R.s.r <= hr) return;
+        keep.forEach(function (c, k) {
+          if (g.s.c - R.s.c <= c && c <= g.e.c - R.s.c)
+            merges.push({ s: { r: g.s.r - R.s.r - hr, c: k }, e: { r: g.e.r - R.s.r - hr, c: k } });
+        });
+      });
+      sheets.push({ name: sn, rows: out, merges: merges });
+    });
+  }
+  // 머리글을 못 찾은 명부(TXT 등): 한글 이름만 순서대로
+  if (!sheets.length) {
+    var names = (passengers || []).map(function (p) { return (p.korName || '').trim(); }).filter(Boolean);
+    if (names.length) sheets.push({ name: '명단', rows: [['성명']].concat(names.map(function (n) { return [n]; })), merges: [] });
+  }
+  if (!sheets.length) { alert('명단에서 한글 이름을 찾지 못해 샌딩백을 만들 수 없어요.'); return; }
+  try {
+    localStorage.setItem('sendingbagHandoff_v1', JSON.stringify({ sheets: sheets, savedAt: Date.now() }));
+  } catch (e) { alert('샌딩백으로 명단을 넘기지 못했어요.'); return; }
+  window.open('sendingbag.html?from=entry', '_blank');
+}
+</script>
+<!-- ===== /포털 연결 ===== -->
 </body></html>
