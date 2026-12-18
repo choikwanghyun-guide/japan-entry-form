@@ -199,7 +199,7 @@
     .tool-title { font-size: 16px; }
   }
 
-  /* ===== 끌어서 순서 바꾸기 (rev_2026_1219_0342) ===== */
+  /* ===== 끌어서 순서 바꾸기 (rev_2026_1219_0401) ===== */
   .tool-card {
     -webkit-touch-callout: none;   /* 폰에서 길게 눌렀을 때 링크 미리보기 메뉴 안 뜨게 */
     -webkit-user-select: none;
@@ -236,14 +236,8 @@
 
 <div class="container">
   <div class="header">
-    <div class="badge">GUIDE TOOLS</div>
     <h1>가이드 도구 모음</h1>
     <p>최광현 가이드 · 일본 여행 도우미</p>
-  </div>
-
-  <div class="order-hint">
-    💡 카드를 끌어서 순서를 바꿀 수 있어요 (폰은 길게 누른 뒤 끌기)
-    <button type="button" id="resetOrder">원래 순서로</button>
   </div>
 
   <div class="tool-grid">
@@ -419,7 +413,7 @@
   </div>
 
   <div class="footer">
-    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1219_0342</span>
+    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1219_0401</span>
   </div>
 </div>
 
@@ -464,12 +458,6 @@
       }
     });
   }
-
-  // 4) '원래 순서로' 버튼
-  document.getElementById('resetOrder').addEventListener('click', function () {
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    applyOrder(defaultOrder);
-  });
 })();
 </script>
 
