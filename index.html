@@ -310,6 +310,9 @@
           </div>
         </div>
         <input type="text" id="hotelName" class="form-input" placeholder="예: ホテルユニバーサルポート">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
+          <button type="button" class="quick-fill" onclick="googleHotel('name')">🔍 구글에서 일본어 이름 찾기</button>
+        </div>
         <div class="hotel-fontrow" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px;">
           <label class="form-label" style="margin-bottom:0; visibility:hidden;" aria-hidden="true">호텔명</label>
           <div class="hotel-fontctrl" style="display:flex; align-items:center; gap:6px; flex:1; max-width:340px;">
@@ -340,6 +343,9 @@
       <div class="form-group">
         <label class="form-label">일본 내 연락처</label>
         <input type="text" id="telNo" class="form-input" placeholder="예: 06-6465-1000">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
+          <button type="button" class="quick-fill" onclick="googleHotel('tel')">🔍 구글에서 호텔 전화번호 찾기</button>
+        </div>
       </div>
       <div class="form-group">
         <label class="form-label">체류기간</label>
@@ -2872,7 +2878,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1218_0003</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1219_0247</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
@@ -3006,10 +3012,87 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
       var d = Object.assign({}, trip.data, { _fileType: 'guide-itinerary' });
       var f = new File([JSON.stringify(d)], 'trip.itinerary', { type: 'application/json' });
       loadItineraryCommon({ files: [f], value: '' });   // 기존 '일정표 파일에서 불러오기'와 같은 방식으로 채움
+      fixTripHotel(trip.data);                            // 첫날 호텔 이름 다듬기 + 호텔 보관함 전화번호
     }
   } catch (e) { console.warn('현재 행사 불러오기 실패', e); }
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
 })();
+
+// ===== 첫날 호텔: 일정 문구 떼고 호텔 이름만 + 호텔 보관함에 있으면 영문·일본어 이름과 전화번호 채우기 (rev_2026_1219_0247) =====
+// 보관함 = 호텔 정보 정리(hotel.html)의 공개 목록. 호텔 이름만 비교하고 아무것도 저장/전송하지 않음
+function hotelNorm(s) {
+  return String(s || '').toLowerCase()
+    .replace(/또는\s*동급|동급|예정|체크\s*인|check\s*-?\s*in|투숙|숙박|hotel|호텔|ホテル/g, '')
+    .replace(/[\s()\[\]{}<>\/·.,:;'"`~!@#$%^&*_+=|\\\-]/g, '');
+}
+function pickHotelSegment(raw) {
+  // '호텔 체크인 후 석식 및 온천욕/카노야 호텔급 (2인1실)' → '카노야 호텔'
+  var parts = String(raw).split(/\/|또는|\n|,/).map(function (x) {
+    return x.replace(/\([^)]*\)/g, '').replace(/^\s*(hotel|호텔)\s*[:：]\s*/i, '')
+            .replace(/호텔급/g, '호텔').replace(/동급|급\s*$/g, '').trim();
+  }).filter(function (x) { return x && !/체크\s*인|석식|조식|중식|온천욕|휴식|이동/.test(x); });
+  if (!parts.length) return String(raw).trim();
+  var kw = parts.filter(function (x) { return /호텔|ホテル|旅館|료칸|리조트|여관|hotel|inn|resort|ryokan/i.test(x); });
+  return (kw.length ? kw[kw.length - 1] : parts[parts.length - 1]);
+}
+async function fixTripHotel(data) {
+  var raw = findFirstItinHotel(data);
+  if (!raw) return;
+  var seg = pickHotelSegment(raw);
+  var HOTEL_STORE_URL = 'https://script.google.com/macros/s/AKfycbx5KFUdoRAqGwfBXlouTxmfsXqOmXVShZDkOwGXKwmsQMj3qTielJziu6nmANMKwxCDpw/exec';
+  var list = null;
+  try {
+    var res = await fetch(HOTEL_STORE_URL + '?store=hotels&t=' + Date.now());
+    var j = await res.json();
+    if (j && j.ok) list = j.hotels || [];
+  } catch (e) {}
+  if (!list) { try { list = JSON.parse(localStorage.getItem('hotel_pool_cache_hotels') || 'null'); } catch (e) {} }
+  var hit = null, k = hotelNorm(seg);
+  if (list && k.length >= 3) {
+    hit = list.find(function (h) {
+      return String(h.hotelName || '').split('#').some(function (a) {
+        var m = a.match(/^(.*?)\(([^)]+)\)/);
+        return [a].concat(m ? [m[1], m[2]] : []).map(hotelNorm).some(function (x) { return x.length >= 3 && (x.indexOf(k) >= 0 || k.indexOf(x) >= 0); });
+      });
+    }) || null;
+  }
+  var nameEl = document.getElementById('hotelName'), telEl = document.getElementById('telNo');
+  var msg = '';
+  if (hit) {
+    // 보관함 이름 중 일본어 → 영문 순으로 고르기 (입국카드엔 한글보다 낫다)
+    var cands = [];
+    String(hit.hotelName || '').split('#').forEach(function (a) {
+      var m = a.match(/^(.*?)\(([^)]+)\)/);
+      (m ? [m[1], m[2]] : [a]).forEach(function (x) { x = x.trim(); if (x) cands.push(x); });
+    });
+    var jp = cands.find(function (x) { return /[\u3040-\u30ff\u4e00-\u9fff]/.test(x) && !/[가-힣]/.test(x); });
+    var en = cands.find(function (x) { return /[A-Za-z]{3,}/.test(x) && !/[가-힣]/.test(x); });
+    var best = jp || en || seg;
+    var telF = (hit.fields || []).find(function (f) { return f.label === '전화번호'; });
+    var tel = telF ? (String(telF.value).match(/\+?\d[\d\-() ]{6,}\d/) || [''])[0].trim() : '';
+    nameEl.value = best;
+    if (tel) telEl.value = tel;
+    msg = '🏨 첫날 호텔을 호텔 보관함에서 찾았어요: <b>' + escHtml(best) + '</b>' + (tel ? ' · 전화 <b>' + escHtml(tel) + '</b>' : ' (전화번호는 보관함에 없음)')
+        + (jp ? '' : '<br>일본어 이름은 보관함에 없어서 영문으로 넣었어요. 일본어로 바꾸려면 호텔명 아래 🔍 버튼을 눌러 찾아 주세요.');
+  } else {
+    nameEl.value = seg;
+    msg = '🏨 첫날 호텔 <b>' + escHtml(seg) + '</b>은(는) 호텔 보관함에 없어요. 호텔명·연락처 아래 🔍 버튼으로 구글에서 일본어 이름과 전화번호를 찾아 넣어 주세요.';
+  }
+  var box = document.getElementById('itineraryAlert');
+  if (box) {
+    var n = document.getElementById('tripHotelNote');
+    if (!n) { n = document.createElement('div'); n.id = 'tripHotelNote'; n.className = 'alert alert-info'; n.style.marginTop = '8px'; box.parentNode.insertBefore(n, box.nextSibling); }
+    n.innerHTML = '<div>' + msg + '</div>';
+  }
+}
+function escHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+// 호텔명·연락처 칸 아래 🔍 버튼: 구글 검색을 새 탭으로 열기 (자동 입력은 안 함)
+function googleHotel(kind) {
+  var n = document.getElementById('hotelName').value.trim();
+  if (!n) { alert('호텔명 칸에 호텔 이름을 먼저 넣어 주세요.'); return; }
+  var q = kind === 'tel' ? n + ' 電話番号' : n + ' ホテル 日本語';
+  window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank');
+}
 
 function sendToSendingbag() {
   // 샌딩백 조편성이 찾는 머리글과 같은 규칙
