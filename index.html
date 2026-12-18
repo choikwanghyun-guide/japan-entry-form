@@ -2011,8 +2011,15 @@ function loadItineraryCommon(input) {
       document.getElementById('stayDuration').value = days + ' Days';
       filled.push('체류기간: ' + days + ' Days  (박수 기준 추정 — 확인 권장)');
     } else skipped.push('체류기간');
-    // 출발 도시·일본 내 연락처는 일정표에 없음 → 비어 있으면 수동 안내
-    if (!document.getElementById('cityName').value.trim()) skipped.push('출발 도시');
+    // 출발 도시 ← 일정표의 한국 출발 공항에서 추정 (비어 있을 때만)
+    if (!document.getElementById('cityName').value.trim()) {
+      const depCity = findItinDepartCity(data);
+      if (depCity) {
+        document.getElementById('cityName').value = depCity;
+        filled.push('출발 도시: ' + depCity + '  (일정표 공항 기준 추정 — 확인 권장)');
+      } else skipped.push('출발 도시');
+    }
+    // 일본 내 연락처는 일정표에 없음 → 비어 있으면 수동 안내
     if (!document.getElementById('telNo').value.trim()) skipped.push('일본 내 연락처');
 
     if (filled.length) {
@@ -2045,6 +2052,32 @@ function findFirstItinHotel(data) {
         const name = ((it.desc || it.place || '') + '').trim();
         if (name) return name;
       }
+    }
+  }
+  return '';
+}
+
+// 일정표 days[]에서 한국 출발 공항을 찾아 출발 도시(영문)로 변환
+// (공항이 언급된 항목만 보고, 가장 먼저 나오는 한국 공항 = 출발지로 간주)
+function findItinDepartCity(data) {
+  if (!Array.isArray(data.days)) return '';
+  const MAP = [
+    [/김해|부산/, 'BUSAN'],
+    [/인천/,     'INCHEON'],
+    [/대구/,     'DAEGU'],
+    [/청주/,     'CHEONGJU'],
+    [/제주/,     'JEJU'],
+    [/김포/,     'SEOUL'],
+    [/무안/,     'MUAN'],
+    [/양양/,     'YANGYANG']
+  ];
+  for (const day of data.days) {
+    const items = (day && Array.isArray(day.items)) ? day.items : [];
+    for (const it of items) {
+      if (!it) continue;
+      const txt = ((it.place || '') + ' ' + (it.desc || '')).trim();
+      if (txt.indexOf('공항') === -1) continue;   // 공항이 언급된 줄만
+      for (const [re, city] of MAP) { if (re.test(txt)) return city; }
     }
   }
   return '';
@@ -2878,7 +2911,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1219_0247</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1219_0402</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
@@ -3018,7 +3051,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
 })();
 
-// ===== 첫날 호텔: 일정 문구 떼고 호텔 이름만 + 호텔 보관함에 있으면 영문·일본어 이름과 전화번호 채우기 (rev_2026_1219_0247) =====
+// ===== 첫날 호텔: 일정 문구 떼고 호텔 이름만 + 호텔 보관함에 있으면 영문·일본어 이름과 전화번호 채우기 (rev_2026_1219_0402) =====
 // 보관함 = 호텔 정보 정리(hotel.html)의 공개 목록. 호텔 이름만 비교하고 아무것도 저장/전송하지 않음
 function hotelNorm(s) {
   return String(s || '').toLowerCase()
