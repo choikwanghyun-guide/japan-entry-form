@@ -1458,7 +1458,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1219_0322</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1219_2214</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2569,7 +2569,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1219_0322)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1219_2214)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -2771,7 +2771,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1219_0322) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1219_2214) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
@@ -5584,6 +5584,98 @@ function setWeatherStatus(msg, kind) {
   el.className = 'weather-status' + (kind ? ' ' + kind : '');
 }
 
+// ===== 기상청(JMA) 날씨 (공식·무료·API 키 불필요) =====
+// 全角 숫자/기호 정리 + メートル→m
+function jmaNormNum(s){ return String(s||'').replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/．/g,'.').replace(/　/g,' ').replace(/メートル/g,'m'); }
+// 일본 기상청 날씨 문구 → 한국어(대략). 공식 문구를 읽기 좋게 바꿔줌.
+function jmaJaToKo(s){
+  if(!s) return '';
+  var o=jmaNormNum(s);
+  var map=[
+    ['雨か雪','비/눈'],['雪か雨','눈/비'],['みぞれ','진눈깨비'],
+    ['所により','곳에따라 '],['山沿い','산간 '],['海上','해상 '],['海岸','해안 '],
+    ['朝の内','아침 '],['朝夕','아침·저녁 '],['明け方','새벽 '],['未明','새벽 '],
+    ['昼前','오전 '],['昼過ぎ','낮 '],['昼頃から','낮부터 '],['昼頃','낮 '],
+    ['夕方から','저녁부터 '],['夕方','저녁 '],['夜遅く','밤늦게 '],['夜のはじめ頃','초저녁 '],['夜は','밤 '],
+    ['日中','낮 '],['午前中','오전 '],['午後は','오후 '],['午後','오후 '],
+    ['朝','아침 '],['昼','낮 '],['夜','밤 '],
+    ['時々','때때로 '],['時折','때때로 '],['一時','한때 '],
+    ['大雨','큰비'],['大雪','폭설'],['暴風雪','폭풍설'],['暴風','폭풍'],
+    ['雷を伴う','천둥동반'],['雷雨','천둥번개'],['雷','천둥'],
+    ['晴れ','맑음'],['晴','맑음'],['はれ','맑음'],
+    ['曇り','흐림'],['曇','흐림'],['くもり','흐림'],
+    ['雨','비'],['あめ','비'],['雪','눈'],['ゆき','눈'],['霧','안개'],['きり','안개'],
+    ['強く','강하게 '],['強い','강한 '],['風','바람'],
+    ['のち','뒤 '],['後','뒤 '],['から','부터 '],['まで','까지 '],
+    ['を伴う',' 동반'],['で',' ']
+  ];
+  map.forEach(function(p){ o=o.split(p[0]).join(p[1]); });
+  return o.replace(/\s+/g,' ').trim();
+}
+function jmaEmoji(c){ c=String(c||''); return /^1/.test(c)?'☀️':/^2/.test(c)?'☁️':/^3/.test(c)?'🌧️':/^4/.test(c)?'❄️':''; }
+function jmaCodeLabel(c){ c=String(c||''); return /^1/.test(c)?'☀️ 맑음':/^2/.test(c)?'☁️ 흐림':/^3/.test(c)?'🌧️ 비':/^4/.test(c)?'❄️ 눈':'–'; }
+function jmaPickArea(areas, hint){
+  if(!areas||!areas.length) return null;
+  if(hint){ var h=areas.find(function(a){return ((a.area&&a.area.name)||'').indexOf(hint)>=0;}); if(h) return h; }
+  return areas[0];
+}
+// JMA 예보 JSON → { 'YYYY-MM-DD': {code,text,pop,tmin,tmax,wave} }
+async function fetchWeatherJMA(preset){
+  var office=preset.jma.office, wHint=preset.jma.w||'', tHint=preset.jma.t||'';
+  var r=await fetch('https://www.jma.go.jp/bosai/forecast/data/forecast/'+office+'.json');
+  if(!r.ok) throw new Error('기상청 응답 오류: '+r.status);
+  var d=await r.json();
+  var dkey=function(t){return String(t).slice(0,10);};
+  var byDate={}, tempCand={};
+  var b0=d[0].timeSeries, wA=jmaPickArea(b0[0].areas,wHint);
+  (b0[0].timeDefines||[]).forEach(function(t,i){ var k=dkey(t); byDate[k]=byDate[k]||{};
+    if(wA){ byDate[k].code=wA.weatherCodes&&wA.weatherCodes[i]; byDate[k].text=wA.weathers&&wA.weathers[i]; if(wA.waves) byDate[k].wave=wA.waves[i]; } });
+  if(b0[1]){ var pA=jmaPickArea(b0[1].areas,wHint); (b0[1].timeDefines||[]).forEach(function(t,i){ var k=dkey(t); if(!byDate[k])return; var v=pA&&pA.pops&&parseInt(pA.pops[i],10); if(!isNaN(v)) byDate[k].pop=Math.max(byDate[k].pop||0,v); }); }
+  if(b0[2]){ var tA=jmaPickArea(b0[2].areas,tHint); (b0[2].timeDefines||[]).forEach(function(t,i){ var k=dkey(t); var v=tA&&tA.temps&&parseInt(tA.temps[i],10); if(!isNaN(v)) (tempCand[k]=tempCand[k]||[]).push(v); }); }
+  var b1=d[1].timeSeries, w1=jmaPickArea(b1[0].areas,wHint);
+  (b1[0].timeDefines||[]).forEach(function(t,i){ var k=dkey(t); byDate[k]=byDate[k]||{};
+    if(byDate[k].code==null&&w1) byDate[k].code=w1.weatherCodes&&w1.weatherCodes[i];
+    if(byDate[k].pop==null&&w1&&w1.pops){ var v=parseInt(w1.pops[i],10); if(!isNaN(v)) byDate[k].pop=v; } });
+  var t1=jmaPickArea(b1[1].areas,tHint);
+  (b1[1].timeDefines||[]).forEach(function(t,i){ var k=dkey(t);
+    var mn=t1&&t1.tempsMin&&t1.tempsMin[i], mx=t1&&t1.tempsMax&&t1.tempsMax[i];
+    if(mn!==''&&mn!=null) (tempCand[k]=tempCand[k]||[]).push(parseInt(mn,10));
+    if(mx!==''&&mx!=null) (tempCand[k]=tempCand[k]||[]).push(parseInt(mx,10)); });
+  Object.keys(tempCand).forEach(function(k){ var a=tempCand[k].filter(function(x){return !isNaN(x);}); if(a.length){ byDate[k]=byDate[k]||{}; byDate[k].tmin=Math.min.apply(null,a); byDate[k].tmax=Math.max.apply(null,a); } });
+  return byDate;
+}
+function renderWeatherTableJMA(byDate, startDate, days, preset, showWave){
+  var dow=['일','월','화','수','목','금','토'];
+  var rows=[], first=null, last=null, requested=0, haveWave=false;
+  for(var i=0;i<days;i++){
+    var iso=addDaysISO(startDate,i); requested++;
+    var o=byDate[iso]; if(!o) continue;
+    if(!first) first=iso; last=iso;
+    if(o.wave) haveWave=true;
+    rows.push({iso:iso,o:o});
+  }
+  var wantWave=showWave&&haveWave;
+  var html='<table><thead><tr><th>날짜</th><th>날씨</th><th>최고/최저</th><th>강수확률</th>';
+  if(wantWave) html+='<th>파도(기상청)</th>';
+  html+='</tr></thead><tbody>';
+  rows.forEach(function(r){
+    var iso=r.iso, o=r.o;
+    var p=iso.split('-').map(Number);
+    var dt=new Date(Date.UTC(p[0],p[1]-1,p[2],12,0,0));
+    var dateLabel=iso.slice(5)+' ('+dow[dt.getUTCDay()]+')';
+    var wtext=o.text ? (jmaEmoji(o.code)+' '+jmaJaToKo(o.text)).trim() : jmaCodeLabel(o.code);
+    var tmax=(o.tmax!=null&&o.tmax!=='')?'<span class="temp-high">'+o.tmax+'°</span>':'–';
+    var tmin=(o.tmin!=null&&o.tmin!=='')?'<span class="temp-low">'+o.tmin+'°</span>':'–';
+    var pop=(o.pop!=null)?o.pop+'%':'–';
+    var row='<tr><td>'+dateLabel+'</td><td>'+wtext+'</td><td>'+tmax+' / '+tmin+'</td><td>'+pop+'</td>';
+    if(wantWave) row+='<td class="wave-cell">'+(o.wave?jmaJaToKo(o.wave):'–')+'</td>';
+    row+='</tr>'; html+=row;
+  });
+  html+='</tbody></table>';
+  document.getElementById('weatherResult').innerHTML=html;
+  return { count:rows.length, first:first, last:last, partial:rows.length<requested };
+}
+
 async function fetchWeather() {
   const cityEl = document.getElementById('weatherCity');
   const startEl = document.getElementById('weatherStartDate');
@@ -5599,6 +5691,30 @@ async function fetchWeather() {
   if (!startDate) { setWeatherStatus('시작일을 입력해 주세요.', 'error'); return; }
   if (!days || days < 1) days = 1;
   if (days > 16) days = 16;
+
+  // 기상청(JMA) 경로: 사전등록 도시에 지역코드가 있으면 일본 공식 예보를 사용
+  const jmaPreset = findCityPreset(city);
+  if (jmaPreset && jmaPreset.jma && jmaPreset.jma.office) {
+    btn.disabled = true; btn.textContent = '⏳ 조회 중…';
+    setWeatherStatus('기상청에서 날씨를 가져오고 있어요…');
+    try {
+      const byDate = await fetchWeatherJMA(jmaPreset);
+      const shown = renderWeatherTableJMA(byDate, startDate, days, jmaPreset, shouldShowKoreaStraitWave(city));
+      if (!shown.count) {
+        setWeatherStatus(`기상청 예보는 오늘부터 약 1주일까지만 있어요. ${startDate} 날짜는 아직 예보가 나오지 않았어요.`, 'warn');
+      } else if (shown.partial) {
+        setWeatherStatus(`기상청(${jmaPreset.label}) · ${shown.first} ~ ${shown.last}까지 표시했어요. 그 이후 날짜는 아직 예보 전이에요.`, 'warn');
+      } else {
+        setWeatherStatus(`기상청(${jmaPreset.label}) · ${shown.first} ~ ${shown.last}`);
+      }
+      return;
+    } catch (e) {
+      console.warn('기상청 조회 실패 → 일반 예보(Open-Meteo)로 대체', e);
+      // 아래 Open-Meteo 경로로 계속 진행
+    } finally {
+      btn.disabled = false; btn.textContent = '조회';
+    }
+  }
 
   // 예보 범위 안내: 오늘로부터 16일을 넘어가면 가능 범위까지만 보여줌
   // (모든 비교를 'YYYY-MM-DD' 문자열로 처리해 시간대 영향 제거)
@@ -5681,34 +5797,34 @@ async function fetchWeather() {
 // 사용자가 어떤 표기로 입력해도 같은 좌표를 쓰도록 keys에 변형을 다 넣어둠
 const CITY_PRESETS = [
   // 한일 항로 (파도 표시 트리거 도시)
-  { keys:['대마도','쓰시마','對馬','対馬','tsushima'], lat:34.5378, lon:129.3786, label:'대마도 (나가사키)' },
-  { keys:['후쿠오카','福岡','fukuoka'],               lat:33.5904, lon:130.4017, label:'후쿠오카' },
-  { keys:['오사카','大阪','osaka'],                   lat:34.6937, lon:135.5023, label:'오사카' },
+  { keys:['대마도','쓰시마','對馬','対馬','tsushima'], lat:34.5378, lon:129.3786, label:'대마도 (나가사키)', jma:{office:'420000', w:'対馬', t:'厳原'} },
+  { keys:['후쿠오카','福岡','fukuoka'],               lat:33.5904, lon:130.4017, label:'후쿠오카', jma:{office:'400000', w:'福岡', t:'福岡'} },
+  { keys:['오사카','大阪','osaka'],                   lat:34.6937, lon:135.5023, label:'오사카', jma:{office:'270000', t:'大阪'} },
 
   // 그 외 자주 가는 곳
-  { keys:['오키나와','나하','沖縄','那覇','okinawa','naha'], lat:26.2124, lon:127.6809, label:'오키나와 (나하)' },
-  { keys:['마츠야마','마쓰야마','松山','matsuyama'],  lat:33.8392, lon:132.7657, label:'마쓰야마 (에히메)' },
-  { keys:['나고야','名古屋','nagoya'],                lat:35.1815, lon:136.9066, label:'나고야' },
-  { keys:['도쿄','東京','tokyo'],                     lat:35.6762, lon:139.6503, label:'도쿄' },
-  { keys:['도야마','富山','toyama'],                  lat:36.6953, lon:137.2113, label:'도야마' },
-  { keys:['요코하마','横浜','yokohama'],              lat:35.4437, lon:139.6380, label:'요코하마' },
-  { keys:['히로시마','広島','hiroshima'],             lat:34.3853, lon:132.4553, label:'히로시마' },
-  { keys:['야마구치','山口','yamaguchi'],             lat:34.1858, lon:131.4706, label:'야마구치' },
-  { keys:['가고시마','鹿児島','kagoshima'],           lat:31.5969, lon:130.5571, label:'가고시마' },
-  { keys:['나가사키','長崎','nagasaki'],              lat:32.7503, lon:129.8779, label:'나가사키' },
-  { keys:['구마모토','熊本','kumamoto'],              lat:32.8032, lon:130.7079, label:'구마모토' },
-  { keys:['유후인','由布院','湯布院','yufuin'],        lat:33.2647, lon:131.3556, label:'유후인 (오이타)' },
-  { keys:['벳부','벳푸','別府','beppu'],              lat:33.2846, lon:131.4910, label:'벳푸 (오이타)' },
-  { keys:['히타','日田','hita'],                      lat:33.3214, lon:130.9410, label:'히타 (오이타)' },
+  { keys:['오키나와','나하','沖縄','那覇','okinawa','naha'], lat:26.2124, lon:127.6809, label:'오키나와 (나하)', jma:{office:'471000', w:'中南部', t:'那覇'} },
+  { keys:['마츠야마','마쓰야마','松山','matsuyama'],  lat:33.8392, lon:132.7657, label:'마쓰야마 (에히메)', jma:{office:'380000', w:'中予', t:'松山'} },
+  { keys:['나고야','名古屋','nagoya'],                lat:35.1815, lon:136.9066, label:'나고야', jma:{office:'230000', w:'西部', t:'名古屋'} },
+  { keys:['도쿄','東京','tokyo'],                     lat:35.6762, lon:139.6503, label:'도쿄', jma:{office:'130000', w:'東京地方', t:'東京'} },
+  { keys:['도야마','富山','toyama'],                  lat:36.6953, lon:137.2113, label:'도야마', jma:{office:'160000', w:'東部', t:'富山'} },
+  { keys:['요코하마','横浜','yokohama'],              lat:35.4437, lon:139.6380, label:'요코하마', jma:{office:'140000', w:'東部', t:'横浜'} },
+  { keys:['히로시마','広島','hiroshima'],             lat:34.3853, lon:132.4553, label:'히로시마', jma:{office:'340000', w:'南部', t:'広島'} },
+  { keys:['야마구치','山口','yamaguchi'],             lat:34.1858, lon:131.4706, label:'야마구치', jma:{office:'350000', w:'中部', t:'山口'} },
+  { keys:['가고시마','鹿児島','kagoshima'],           lat:31.5969, lon:130.5571, label:'가고시마', jma:{office:'460100', w:'薩摩', t:'鹿児島'} },
+  { keys:['나가사키','長崎','nagasaki'],              lat:32.7503, lon:129.8779, label:'나가사키', jma:{office:'420000', w:'南部', t:'長崎'} },
+  { keys:['구마모토','熊本','kumamoto'],              lat:32.8032, lon:130.7079, label:'구마모토', jma:{office:'430000', w:'熊本', t:'熊本'} },
+  { keys:['유후인','由布院','湯布院','yufuin'],        lat:33.2647, lon:131.3556, label:'유후인 (오이타)', jma:{office:'440000', w:'中部', t:'大分'} },
+  { keys:['벳부','벳푸','別府','beppu'],              lat:33.2846, lon:131.4910, label:'벳푸 (오이타)', jma:{office:'440000', w:'中部', t:'大分'} },
+  { keys:['히타','日田','hita'],                      lat:33.3214, lon:130.9410, label:'히타 (오이타)', jma:{office:'440000', w:'西部', t:'日田'} },
 
   // 북해도
-  { keys:['삿포로','札幌','sapporo'],                 lat:43.0618, lon:141.3545, label:'삿포로 (홋카이도)' },
-  { keys:['도야','도야호','洞爺','洞爺湖','toya','lake toya'], lat:42.6090, lon:140.8580, label:'도야호 (홋카이도)' },
-  { keys:['노보리베츠','登別','noboribetsu'],         lat:42.4126, lon:141.1163, label:'노보리베츠 (홋카이도)' },
-  { keys:['오타루','小樽','otaru'],                   lat:43.1907, lon:140.9947, label:'오타루 (홋카이도)' },
-  { keys:['비에이','美瑛','biei'],                    lat:43.5882, lon:142.4669, label:'비에이 (홋카이도)' },
-  { keys:['후라노','富良野','furano'],                lat:43.3422, lon:142.3833, label:'후라노 (홋카이도)' },
-  { keys:['북해도','홋카이도','北海道','hokkaido'],    lat:43.0618, lon:141.3545, label:'홋카이도 (삿포로 기준)' },
+  { keys:['삿포로','札幌','sapporo'],                 lat:43.0618, lon:141.3545, label:'삿포로 (홋카이도)', jma:{office:'016000', w:'石狩', t:'札幌'} },
+  { keys:['도야','도야호','洞爺','洞爺湖','toya','lake toya'], lat:42.6090, lon:140.8580, label:'도야호 (홋카이도)', jma:{office:'015000', w:'胆振', t:'室蘭'} },
+  { keys:['노보리베츠','登別','noboribetsu'],         lat:42.4126, lon:141.1163, label:'노보리베츠 (홋카이도)', jma:{office:'015000', w:'胆振', t:'室蘭'} },
+  { keys:['오타루','小樽','otaru'],                   lat:43.1907, lon:140.9947, label:'오타루 (홋카이도)', jma:{office:'016000', w:'後志', t:'小樽'} },
+  { keys:['비에이','美瑛','biei'],                    lat:43.5882, lon:142.4669, label:'비에이 (홋카이도)', jma:{office:'012000', w:'上川', t:'旭川'} },
+  { keys:['후라노','富良野','furano'],                lat:43.3422, lon:142.3833, label:'후라노 (홋카이도)', jma:{office:'012000', w:'上川', t:'旭川'} },
+  { keys:['북해도','홋카이도','北海道','hokkaido'],    lat:43.0618, lon:141.3545, label:'홋카이도 (삿포로 기준)', jma:{office:'016000', w:'石狩', t:'札幌'} },
 ];
 
 function findCityPreset(input) {
