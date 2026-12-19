@@ -52,18 +52,6 @@
     text-align: center;
     margin-bottom: 56px;
   }
-  .badge {
-    display: inline-block;
-    padding: 5px 12px;
-    background: rgba(99,102,241,0.18);
-    color: var(--c-itinerary-1);
-    border: 1px solid rgba(99,102,241,0.4);
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1.5px;
-    margin-bottom: 18px;
-  }
   .header h1 {
     font-size: 38px;
     font-weight: 800;
@@ -75,52 +63,23 @@
     color: var(--text2);
     font-size: 14px;
   }
+  /* 크롬 바로가기 모양: 둥근 네모 배경 + 가운데 아이콘 + 아래 이름 */
   .tool-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-  }
-  @media (max-width: 900px) {
-    .tool-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 600px) {
-    .tool-grid { grid-template-columns: 1fr; }
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 28px 8px;
+    max-width: 800px;
+    margin: 0 auto;
   }
   .tool-card {
-    position: relative;
+    width: 124px;
     display: flex;
     flex-direction: column;
-    padding: 28px 24px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    align-items: center;
     color: var(--text);
     text-decoration: none;
-    overflow: hidden;
-    transition: all 0.25s;
   }
-  .tool-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, var(--c1), var(--c2));
-    opacity: 0.9;
-  }
-  .tool-card::after {
-    content: '';
-    position: absolute;
-    top: 0; right: 0; width: 140px; height: 140px;
-    background: radial-gradient(circle at top right, var(--c1) 0%, transparent 70%);
-    opacity: 0.08;
-    pointer-events: none;
-    transition: opacity 0.25s;
-  }
-  .tool-card:hover {
-    border-color: var(--c1);
-    transform: translateY(-3px);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.4), 0 0 0 1px var(--c1);
-  }
-  .tool-card:hover::after { opacity: 0.18; }
 
   .tool-card.c-itinerary  { --c1: var(--c-itinerary-1);  --c2: var(--c-itinerary-2); }
   .tool-card.c-happycall  { --c1: var(--c-happycall-1);  --c2: var(--c-happycall-2); }
@@ -133,50 +92,33 @@
   .tool-card.c-sendingbag { --c1: var(--c-sendingbag-1); --c2: var(--c-sendingbag-2); }
   .tool-card.c-restaurant { --c1: var(--c-restaurant-1); --c2: var(--c-restaurant-2); }
 
-  .tool-icon {
-    width: 56px;
-    height: 56px;
+  .tool-icon {                     /* 모서리가 둥근 배경 */
+    width: 76px;
+    height: 76px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, var(--c1), var(--c2));
-    border-radius: 14px;
-    font-size: 28px;
-    margin-bottom: 18px;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    margin-bottom: 12px;
+    transition: background 0.2s, border-color 0.2s;
   }
-  .tool-icon svg {
-    width: 30px;
-    height: 30px;
+  .tool-card:hover .tool-icon { background: #2e313a; border-color: var(--c1); }
+  .tool-icon svg {                 /* 색깔 아이콘 */
+    width: 42px;
+    height: 42px;
+    padding: 8px;
     color: #fff;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    border-radius: 11px;
   }
   .tool-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 8px;
-  }
-  .tool-desc {
-    flex: 1;
-    font-size: 13px;
-    color: var(--text2);
-    line-height: 1.5;
-    margin-bottom: 16px;
-  }
-  .tool-arrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--c1);
-    letter-spacing: 0.3px;
-  }
-  .tool-arrow .arrow {
-    transition: transform 0.25s;
-  }
-  .tool-card:hover .arrow {
-    transform: translateX(4px);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.35;
+    word-break: keep-all;
   }
 
   .footer {
@@ -193,13 +135,14 @@
   @media (max-width: 480px) {
     body { padding: 32px 16px; }
     .header h1 { font-size: 26px; }
-    .tool-card { padding: 22px 20px; }
-    .tool-icon { width: 48px; height: 48px; font-size: 24px; margin-bottom: 14px; }
-    .tool-icon svg { width: 26px; height: 26px; }
-    .tool-title { font-size: 16px; }
+    .tool-grid { gap: 22px 0; }
+    .tool-card { width: 25%; padding: 0 3px; }   /* 폰: 한 줄에 4개 */
+    .tool-icon { width: 64px; height: 64px; border-radius: 17px; margin-bottom: 8px; }
+    .tool-icon svg { width: 36px; height: 36px; padding: 7px; border-radius: 9px; }
+    .tool-title { font-size: 12px; }
   }
 
-  /* ===== 끌어서 순서 바꾸기 (rev_2026_1219_0404) ===== */
+  /* ===== 끌어서 순서 바꾸기 (rev_2026_1219_1822) ===== */
   .tool-card {
     -webkit-touch-callout: none;   /* 폰에서 길게 눌렀을 때 링크 미리보기 메뉴 안 뜨게 */
     -webkit-user-select: none;
@@ -207,29 +150,10 @@
   }
   .tool-card.drag-ghost {          /* 원래 자리에 남는 빈 자리 표시 */
     opacity: 0.25;
-    border-style: dashed;
   }
   .tool-card.drag-chosen {         /* 끌고 있는 카드 */
-    transform: scale(1.03);
-    box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 2px var(--c1);
+    transform: scale(1.06);
   }
-  .order-hint {
-    text-align: center;
-    margin: -36px 0 20px;
-    font-size: 12px;
-    color: var(--text3);
-  }
-  .order-hint button {
-    margin-left: 8px;
-    padding: 3px 10px;
-    background: transparent;
-    color: var(--text2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 11px;
-    cursor: pointer;
-  }
-  .order-hint button:hover { color: var(--text); border-color: var(--text3); }
 </style>
 </head>
 <body>
@@ -391,7 +315,7 @@
   </div>
 
   <div class="footer">
-    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1219_0404</span>
+    Created by Choi KwangHyun · © 2026 · <span class="rev">rev_2026_1219_1822</span>
   </div>
 </div>
 
