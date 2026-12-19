@@ -1458,7 +1458,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1219_2246</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1219_2249</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2569,7 +2569,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1219_2246)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1219_2249)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -2771,7 +2771,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1219_2246) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1219_2249) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
@@ -5720,13 +5720,24 @@ function renderWeatherTableJMA(byDate, startDate, days, preset, showWave){
     if(wantWave) row+='<td class="wave-cell">'+(o.wave?jmaJaToKo(o.wave):'–')+'</td>';
     row+='</tr>'; html+=row;
     if(hasSlots){
-      var sc=function(key){ var v=o.slots[key]; return (v!=null)?v+'%':'–'; };
-      var cell='style="text-align:center;padding:5px 4px"';
-      html+='<tr class="jma-slot-row" style="display:none"><td colspan="'+cspan+'" style="padding:8px 14px;background:rgba(127,127,127,.08)">'
-        +'<table style="width:100%;border-collapse:collapse;font-size:.85em"><tbody>'
-        +'<tr><th style="text-align:left;padding:5px 8px;opacity:.7;white-space:nowrap">시간대</th><td '+cell+'>0~6시</td><td '+cell+'>6~12시</td><td '+cell+'>12~18시</td><td '+cell+'>18~24시</td></tr>'
-        +'<tr><th style="text-align:left;padding:5px 8px;opacity:.7;white-space:nowrap">강수확률</th><td '+cell+'>'+sc('0-6')+'</td><td '+cell+'>'+sc('6-12')+'</td><td '+cell+'>'+sc('12-18')+'</td><td '+cell+'>'+sc('18-24')+'</td></tr>'
-        +'</tbody></table></td></tr>';
+      var slotDef=[['0-6','0~6시'],['6-12','6~12시'],['12-18','12~18시'],['18-24','18~24시']];
+      var cells=slotDef.map(function(sd){
+        var v=o.slots[sd[0]], has=(v!=null);
+        var col='inherit', wt='600', op='.45';
+        if(has){
+          if(v>=60){ col='#5fa8ff'; wt='800'; op='1'; }
+          else if(v>=30){ col='#8fc2ff'; wt='700'; op='1'; }
+          else { col='inherit'; wt='600'; op='.8'; }
+        }
+        return '<div style="flex:1;text-align:center;padding:9px 4px;border-radius:8px;background:rgba(127,127,127,.12)">'
+          +'<div style="font-size:.8em;opacity:.65;margin-bottom:4px">'+sd[1]+'</div>'
+          +'<div style="font-size:1.2em;font-weight:'+wt+';color:'+col+';opacity:'+op+';line-height:1.1">'+(has?v+'%':'–')+'</div>'
+          +'</div>';
+      }).join('');
+      html+='<tr class="jma-slot-row" style="display:none"><td colspan="'+cspan+'" style="padding:10px 14px 13px;background:rgba(127,127,127,.05)">'
+        +'<div style="font-size:.82em;opacity:.75;margin:0 2px 8px;font-weight:600">시간대별 강수확률</div>'
+        +'<div style="display:flex;gap:8px">'+cells+'</div>'
+        +'</td></tr>';
     }
   });
   html+='</tbody></table><div style="font-size:.8em;opacity:.6;margin-top:6px">※ ▾ 표시된 날짜를 누르면 시간대별 강수확률이 펼쳐져요 (가까운 날짜만 제공)</div>';
