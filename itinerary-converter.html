@@ -1458,7 +1458,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1219_2214</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1219_2224</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2569,7 +2569,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1219_2214)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1219_2224)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -2771,7 +2771,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1219_2214) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1219_2224) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
@@ -5594,6 +5594,7 @@ function jmaJaToKo(s){
   var map=[
     ['雨か雪','비/눈'],['雪か雨','눈/비'],['みぞれ','진눈깨비'],
     ['所により','곳에따라 '],['山沿い','산간 '],['海上','해상 '],['海岸','해안 '],
+    ['飛騨','히다 '],['美濃','미노 '],['北部','북부 '],['南部','남부 '],['中部','중부 '],['東部','동부 '],['西部','서부 '],['地方',' '],
     ['朝の内','아침 '],['朝夕','아침·저녁 '],['明け方','새벽 '],['未明','새벽 '],
     ['昼前','오전 '],['昼過ぎ','낮 '],['昼頃から','낮부터 '],['昼頃','낮 '],
     ['夕方から','저녁부터 '],['夕方','저녁 '],['夜遅く','밤늦게 '],['夜のはじめ頃','초저녁 '],['夜は','밤 '],
@@ -5607,7 +5608,7 @@ function jmaJaToKo(s){
     ['雨','비'],['あめ','비'],['雪','눈'],['ゆき','눈'],['霧','안개'],['きり','안개'],
     ['強く','강하게 '],['強い','강한 '],['風','바람'],
     ['のち','뒤 '],['後','뒤 '],['から','부터 '],['まで','까지 '],
-    ['を伴う',' 동반'],['で',' ']
+    ['を伴う',' 동반'],['では',' '],['は',' '],['で',' ']
   ];
   map.forEach(function(p){ o=o.split(p[0]).join(p[1]); });
   return o.replace(/\s+/g,' ').trim();
@@ -5816,6 +5817,9 @@ const CITY_PRESETS = [
   { keys:['유후인','由布院','湯布院','yufuin'],        lat:33.2647, lon:131.3556, label:'유후인 (오이타)', jma:{office:'440000', w:'中部', t:'大分'} },
   { keys:['벳부','벳푸','別府','beppu'],              lat:33.2846, lon:131.4910, label:'벳푸 (오이타)', jma:{office:'440000', w:'中部', t:'大分'} },
   { keys:['히타','日田','hita'],                      lat:33.3214, lon:130.9410, label:'히타 (오이타)', jma:{office:'440000', w:'西部', t:'日田'} },
+  { keys:['게로','下呂','gero'],                       lat:35.8071, lon:137.2446, label:'게로 (기후/히다)', jma:{office:'210000', w:'飛騨', t:'高山'} },
+  { keys:['다카야마','타카야마','高山','takayama'],    lat:36.1408, lon:137.2520, label:'다카야마 (기후/히다)', jma:{office:'210000', w:'飛騨', t:'高山'} },
+  { keys:['기후','岐阜','gifu'],                       lat:35.4233, lon:136.7606, label:'기후', jma:{office:'210000', w:'美濃', t:'岐阜'} },
 
   // 북해도
   { keys:['삿포로','札幌','sapporo'],                 lat:43.0618, lon:141.3545, label:'삿포로 (홋카이도)', jma:{office:'016000', w:'石狩', t:'札幌'} },
