@@ -1458,7 +1458,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1219_2232</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1219_2246</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2569,7 +2569,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1219_2232)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1219_2246)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -2771,7 +2771,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1219_2232) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1219_2246) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
@@ -4436,6 +4436,7 @@ function applyParsedData() {
   document.getElementById('infoCard').style.display = 'block';
   document.getElementById('infoStartDate').value = parsedData.startDate || '';
   if (typeof syncWeatherStartFromItinerary === 'function') syncWeatherStartFromItinerary();
+  if (typeof syncWeatherCityFromItinerary === 'function') syncWeatherCityFromItinerary();
   document.getElementById('infoNights').value = parsedData.nights || parsedData.days.length - 1 || '';
   document.getElementById('infoDepartureFlight').value = parsedData.departureFlight || '';
   document.getElementById('infoReturnFlight').value = parsedData.returnFlight || '';
@@ -5538,7 +5539,41 @@ async function aiEstimateTimes(di) {
 // 사용자가 시작일을 직접 손댔는지 추적: 손대지 않은 동안만 일정표 출발일을 따라감
 let _weatherStartTouched = false;
 function onWeatherStartDateInput() { _weatherStartTouched = true; }
-function onWeatherCityInput() { /* 현재는 안내문구만 표시. 추후 자동완성 자리 */ }
+// 사용자가 도시를 직접 손댔는지 추적: 손대지 않은 동안만 일정표 지역을 따라감
+let _weatherCityTouched = false;
+function onWeatherCityInput() { _weatherCityTouched = true; }
+
+// 일정표의 지역명·일정 내용을 보고 날씨 도시를 자동으로 채움(사용자가 손대지 않은 경우에 한해)
+function syncWeatherCityFromItinerary() {
+  if (_weatherCityTouched) return;
+  const dst = document.getElementById('weatherCity');
+  if (!dst || typeof parsedData === 'undefined' || !parsedData) return;
+  if (typeof CITY_PRESETS === 'undefined') return;
+  const SKIP = ['기후']; // '기후(Gifu)'는 날씨 설명의 '기후(climate)'와 헷갈려 자동인식에서 제외(다카야마/게로로 잡힘)
+  const scanOne = (text) => {
+    if (!text) return null;
+    const low = String(text).toLowerCase();
+    for (const p of CITY_PRESETS) {
+      for (const k of p.keys) {
+        if (SKIP.indexOf(k) >= 0) continue;
+        if (low.includes(String(k).toLowerCase())) return p;
+      }
+    }
+    return null;
+  };
+  // 1) 지역명/제목 우선
+  let hit = scanOne([parsedData.region, parsedData.title, parsedData.groupName].filter(Boolean).join(' '));
+  // 2) 없으면 일정 날짜순으로 첫 매칭 도시(= 보통 1일차 지역)
+  if (!hit && Array.isArray(parsedData.days)) {
+    for (const day of parsedData.days) {
+      const parts = [day.title, day.date, day.hotel];
+      if (Array.isArray(day.items)) day.items.forEach(x => parts.push(x.place, x.desc, x.note, x.note2, x.meal, x.transport, x.hotel));
+      hit = scanOne(parts.filter(Boolean).join(' '));
+      if (hit) break;
+    }
+  }
+  if (hit) dst.value = hit.keys[0];
+}
 
 // 일정표 출발일이 바뀌면 (사용자가 손대지 않은 경우에 한해) 날씨 시작일에 반영
 function syncWeatherStartFromItinerary() {
