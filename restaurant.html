@@ -112,6 +112,7 @@ mark{background:light-dark(#ffe58a,#6b5a12);color:inherit;border-radius:3px}
 .xpl figure small{color:var(--mute);font-size:11.5px;margin-right:4px}.xpl button{font-size:12px;margin-top:3px}
 .pz{margin-top:8px;padding:14px;border:2px dashed var(--ai);border-radius:10px;text-align:center;font-size:14px;line-height:1.8}
 /* 전체 항목 수정 화면 */
+#vwbox{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:10px;max-width:520px}#vwbox h3{margin:0 0 6px;font-size:18px;color:var(--ink)}#vwbox label{display:block;margin:10px 0;font-size:15px;color:var(--ink)}#vwbox input{display:block;width:100%;margin-top:4px;padding:9px;font-size:17px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}#vwbox ul{list-style:none;margin:0;padding:0}#vwbox li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:16px;color:var(--ink);overflow-wrap:anywhere}#vwbox button{flex:none}
 .ef label{display:block;font-size:16px;font-weight:600;color:var(--ink);margin:12px 0}
 .ef input,.ef textarea,.ef select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;height:auto;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400;font-size:18px;color:var(--ink);background:var(--card)}
 .ef .foot{font-size:15px}.ef .foot button{font-size:16px;min-height:42px;padding:0 16px}
@@ -123,9 +124,10 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
 </style>
 <main class="list"><div class="wrap"><div id="newbox" style="max-width:520px"></div><div class="grid" id="grid"></div><button class="more" id="more" hidden>더 보기</button></div></main>
 <footer><div class="wrap">
-<details class="share"><summary>공용 저장 설정 (관리자)</summary><p>관리자 구글 계정으로 로그인한 기기에서 고친 내용과 사진은 모든 기기에 같이 보여요. 로그인하지 않은 기기에서 고친 것은 그 기기에만 저장돼요.</p><button id="fbin" type="button">관리자 로그인 (구글)</button><button id="fbout" type="button" hidden>로그아웃</button> <small id="binstat"></small></details>
+<details class="share"><summary>공용 저장 설정 (관리자)</summary><p>관리자 구글 계정으로 로그인한 기기에서 고친 내용과 사진은 모든 기기에 같이 보여요. 로그인하지 않은 기기에서 고친 것은 그 기기에만 저장돼요.</p><button id="fbin" type="button">관리자 로그인 (구글)</button><button id="fbout" type="button" hidden>로그아웃</button> <small id="binstat"></small>
+<div id="vwbox" hidden><h3>식당리스트를 볼 수 있는 사람</h3><p id="vwmsg"></p><div id="vwkey" hidden><label>열쇠 (처음 한 번만)<input id="vwk" type="password" autocomplete="off"></label><button id="vwks" type="button">열쇠 저장</button></div><div id="vwed" hidden><ul id="vwl"></ul><label>이름<input id="vwn" autocomplete="off"></label><label>구글 이메일<input id="vwe" type="email" autocomplete="off"></label><button id="vwa" type="button">허가하기</button></div></div></details>
 <p>출처: 밴드 '일본가이드의 방' #식당 태그 글 본문과 사진(댓글 미포함)과 행사일정표 엑셀 2개(행사일정표_2024년, 행사일정표_NEW)에서 중식·석식으로 적힌 식당. '이용 횟수'는 그 식당이 나온 행사(시트) 수입니다. 일정표 식당 이름은 메모에서 뽑은 것이라 일부는 메뉴명·지역명일 수 있으니 메모를 함께 보세요. 주소는 밴드 글·일정표 메모에 적힌 주소, 또는 전화번호로 검색해서 같은 번호가 나온 가게의 주소만 넣었습니다(가게 이름으로 찾은 주소는 넣지 않음). 전화번호로 안 나온 곳은 "전화번호로 안 나옴", 번호가 없는 곳은 "전화번호 없음"으로 표시합니다. 별(파란별=맛, 빨간별=자주 가는 곳)은 지금 쓰는 기기·브라우저에만 저장됩니다. 직접 고친 내용·추가 사진·폐업 표시는 관리자가 로그인한 기기에서 고치면 모든 기기에 같이 보이고, 그 밖의 기기에서 고치면 그 기기에만 저장됩니다. 가격 조건은 글 작성 당시 기준이니 예약 전 꼭 다시 확인하세요.</p>
-<p>Created by Choi KwangHyun · rev_2026_1223_2207</p>
+<p>Created by Choi KwangHyun · rev_2026_1223_2214</p>
 </div></footer>
 <script>
 {
@@ -320,7 +322,7 @@ async function fbInit(){if(fb)return fb;const V='https://www.gstatic.com/firebas
  const app=a.initializeApp(FB_CONFIG);fb={f,u,db:f.getFirestore(app),auth:u.getAuth(app)};fb.ref=f.doc(fb.db,'shared','state');return fb}
 const binGet=async()=>{const s=await fb.f.getDoc(fb.ref);return s.exists()?s.data():{}};
 const binPut=o=>fb.f.setDoc(fb.ref,o);
-const binStat=()=>{$('binstat').textContent=!FB_CONFIG?'(아직 공용 저장소가 연결되지 않았어요)':OWN?'✔ 관리자로 로그인됨: 고치면 모든 기기에 저장돼요':'보기 전용: 고치면 이 기기에만 저장돼요';$('fbin').hidden=!FB_CONFIG||OWN;$('fbout').hidden=!OWN};
+const binStat=()=>{$('binstat').textContent=!FB_CONFIG?'(아직 공용 저장소가 연결되지 않았어요)':OWN?'✔ 관리자로 로그인됨: 고치면 모든 기기에 저장돼요':'보기 전용: 고치면 이 기기에만 저장돼요';$('fbin').hidden=!FB_CONFIG||OWN;$('fbout').hidden=!OWN&&!window.__vk;viewers()};
 // 일정표 변환기에서 다른 가이드가 보낸 새 식당(restaurant_inbox)을 공용 목록에 합침. 이미 있는 번호·전에 자동 등록한 번호는 버림
 async function inboxTake(S){const ids=[];let n=0;try{const q=await fb.f.getDocs(fb.f.collection(fb.db,'restaurant_inbox'));if(!q.docs.length)return {ids,n};
  const dg=v=>String(v||'').replace(/\D/g,''),all=[...D.map(x=>x.tel),...D.map(x=>x._o.tel),...Object.values(S.added||{}).map(u=>u.tel),...Object.values(S.edit||{}).map(u=>u.tel)].map(dg).join('|');S.auto=S.auto||{};S.added=S.added||{};
@@ -342,10 +344,25 @@ async function shareSave(no){if(!FB_CONFIG||!OWN)return;try{const S=await binGet
  const gone=/^n\d/.test(no)&&!UX[no]?(S.photo||{})[no]||[]:[];if(gone.length)delete S.photo[no];  // 삭제한 식당의 추가 사진도 정리
  await binPut(S);UP=S.photo||{};if(UX[no]){delete UX[no].p;saveUX()}gone.forEach(id=>fb.f.deleteDoc(fb.f.doc(fb.db,'photos',id)).catch(()=>{}));toast('모든 기기에 저장했어요.')}catch(e){toast('공용 저장에 실패했어요. 이 기기에만 저장됐어요.')}}
 {const a=saveAddr,n=saveName,c=setClosed;saveAddr=async(no,v)=>{await a(no,v);shareSave(no)};saveName=async(no,v)=>{await n(no,v);shareSave(no)};setClosed=async(no,on)=>{await c(no,on);shareSave(no)}}
+// ── 볼 수 있는 사람 관리 (관리자만): config/viewers {emails:[…],names:{이메일:이름}}, 여는 열쇠는 secure/viewkey {k}
+const VKH='08a87f3b32cc';let VW=null;
+async function vwOpen(p){try{return (await fetch(`https://firestore.googleapis.com/v1/projects/${FB_CONFIG.projectId}/databases/(default)/documents/${p}`)).status!==403}catch(e){return true}}  // 로그인 없이 읽히면 true
+async function viewers(){const b=$('vwbox');b.hidden=!OWN;if(!OWN)return;const m=t=>$('vwmsg').textContent=t;$('vwkey').hidden=$('vwed').hidden=true;m('확인하는 중…');
+ if(await vwOpen('secure/viewkey')||await vwOpen('config/viewers')){m('먼저 Firebase 보안 규칙을 바꿔 주세요. 지금은 명단이 누구에게나 보일 수 있어서 등록을 막아 두었어요.');return}
+ try{const k=await fb.f.getDoc(fb.f.doc(fb.db,'secure','viewkey')),v=await fb.f.getDoc(fb.f.doc(fb.db,'config','viewers'));VW=v.exists()?{emails:v.data().emails||[],names:v.data().names||{}}:{emails:[],names:{}};
+  $('vwkey').hidden=k.exists();$('vwed').hidden=false;m(k.exists()?`허가한 사람 ${VW.emails.length}명 (관리자는 항상 볼 수 있어요)`:'열쇠를 먼저 저장해 주세요.');
+  $('vwl').innerHTML=VW.emails.map((e,i)=>`<li><span>${esc(VW.names[e]||'이름 없음')} · ${esc(e)}</span><button type="button" data-vwd="${i}">빼기</button></li>`).join('')}catch(e){m('명단을 불러오지 못했어요.')}}
+async function vwSave(d,t){try{await fb.f.setDoc(fb.f.doc(fb.db,'config','viewers'),{emails:d.emails,names:d.names,t:Date.now()});toast(t);$('vwn').value=$('vwe').value=''}catch(e){toast('저장하지 못했어요.')}viewers()}
+$('vwks').addEventListener('click',async()=>{const k=$('vwk').value.trim();let ok=false;try{const r=Uint8Array.from(atob(k),c=>c.charCodeAt(0));const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',r))].map(x=>x.toString(16).padStart(2,'0')).join('');ok=r.length===32&&h.startsWith(VKH)}catch(e){}
+ if(!ok){toast('열쇠가 맞지 않아요. 파일 내용을 전부 복사했는지 확인해 주세요.');return}try{await fb.f.setDoc(fb.f.doc(fb.db,'secure','viewkey'),{k});$('vwk').value='';toast('열쇠를 저장했어요.')}catch(e){toast('저장하지 못했어요.')}viewers()});
+$('vwa').addEventListener('click',()=>{const e=$('vwe').value.trim().toLowerCase(),n=$('vwn').value.trim();if(!VW)return;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('이메일을 확인해 주세요. (예: guide@gmail.com)');return}
+ vwSave({emails:[...new Set([...VW.emails,e])],names:n?{...VW.names,[e]:n}:VW.names},'허가했어요.')});
+$('vwl').addEventListener('click',ev=>{const t=ev.target.closest('[data-vwd]');if(!t||!VW)return;if(!t.dataset.arm){t.dataset.arm='1';t.textContent='한 번 더 누르면 뺌';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='빼기'}},4000);return}
+ const e=VW.emails[+t.dataset.vwd],names={...VW.names};delete names[e];vwSave({emails:VW.emails.filter(x=>x!==e),names},'명단에서 뺐어요.')});
 async function fbStart(){binStat();if(!FB_CONFIG)return;try{await fbInit();
- fb.u.onAuthStateChanged(fb.auth,async user=>{OWN=false;
+ fb.u.onAuthStateChanged(fb.auth,async user=>{OWN=false;if(!user&&window.__vk){location.reload();return}   // 잠긴 페이지에서 로그아웃하면 잠금 화면으로
   if(user){try{await fb.f.setDoc(fb.ref,{t:Date.now()},{merge:true});OWN=true}   // 써 봐서 되면 관리자(보안 규칙이 관리자만 허용)
-   catch(e){toast('이 구글 계정은 관리자가 아니에요. 보기 전용으로 열려요.');fb.u.signOut(fb.auth);return}}
+   catch(e){if(!window.__vk){toast('이 구글 계정은 관리자가 아니에요. 보기 전용으로 열려요.');fb.u.signOut(fb.auth);return}}}
   binStat();shareLoad()})}catch(e){toast('공용 저장소에 연결하지 못했어요. 이 기기 내용만 보여요.')}}
 $('fbin').addEventListener('click',async()=>{try{await fbInit();await fb.u.signInWithPopup(fb.auth,new fb.u.GoogleAuthProvider())}catch(e){toast('로그인하지 못했어요.')}});
 $('fbout').addEventListener('click',async()=>{try{localStorage.removeItem('ilgabang-synced')}catch(e){}if(fb)await fb.u.signOut(fb.auth);toast('로그아웃했어요.')});
