@@ -119,7 +119,7 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
 <footer><div class="wrap">
 <details class="share"><summary>공용 저장 설정 (관리자)</summary><p>관리자 구글 계정으로 로그인한 기기에서 고친 내용과 사진은 모든 기기에 같이 보여요. 로그인하지 않은 기기에서 고친 것은 그 기기에만 저장돼요.</p><button id="fbin" type="button">관리자 로그인 (구글)</button><button id="fbout" type="button" hidden>로그아웃</button> <small id="binstat"></small></details>
 <p>출처: 밴드 '일본가이드의 방' #식당 태그 글 본문과 사진(댓글 미포함)과 행사일정표 엑셀 2개(행사일정표_2024년, 행사일정표_NEW)에서 중식·석식으로 적힌 식당. '이용 횟수'는 그 식당이 나온 행사(시트) 수입니다. 일정표 식당 이름은 메모에서 뽑은 것이라 일부는 메뉴명·지역명일 수 있으니 메모를 함께 보세요. 주소는 밴드 글·일정표 메모에 적힌 주소, 또는 전화번호로 검색해서 같은 번호가 나온 가게의 주소만 넣었습니다(가게 이름으로 찾은 주소는 넣지 않음). 전화번호로 안 나온 곳은 "전화번호로 안 나옴", 번호가 없는 곳은 "전화번호 없음"으로 표시합니다. 별(파란별=맛, 빨간별=자주 가는 곳)은 지금 쓰는 기기·브라우저에만 저장됩니다. 직접 고친 내용·추가 사진·폐업 표시는 관리자가 로그인한 기기에서 고치면 모든 기기에 같이 보이고, 그 밖의 기기에서 고치면 그 기기에만 저장됩니다. 가격 조건은 글 작성 당시 기준이니 예약 전 꼭 다시 확인하세요.</p>
-<p>Created by Choi KwangHyun · rev_2026_1217_2119</p>
+<p>Created by Choi KwangHyun · rev_2026_1223_1952</p>
 </div></footer>
 <script>
 {
@@ -198,15 +198,15 @@ const srow=(k,o,l)=>{const s=o[x.no]||0;return `<div class="stars ${k}" role="gr
 const stars=`<div class="starbox">${srow('b',SR,'맛')}${srow('r',SRr,'자주')}</div>`;
 const ab=x.am==='user'?'<span class="badge">직접 입력</span>':x.am==='guess'?'<span class="badge g">추정</span>':(x.am==='post'?'<span class="badge">글</span>':x.am==='sheet'?'<span class="badge">일정표</span>':(x.addr?'<span class="badge">전화검색</span>':''));
 return `<article class="card${UC[x.no]?' closed':''}"><div class="top"><div>${nameCell(x,q,'h2')}${UC[x.no]?'<span class="cl-stamp">폐업</span>':''}<div class="area">${esc(x.region)} · ${hl(x.area||'지역 미기재',q)}${UE[x.no]?'<span class="badge">직접 수정</span>':''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">${stars}</div></div>
-<dl>${row('근처',x.near,'near')}${row('전화',x.tel,'tel')}<dt>주소</dt><dd data-addr="${x.no}">${addrCell(x,q)}</dd>${row('메뉴',x.menu)}${row('단가',x.price,'price')}${x.src==='sheet'?row('행사',(x.sheets||[]).slice(0,3).join(', ')+((x.sheets||[]).length>3?` 외 ${(x.sheets||[]).length-3}건`:'')):''}${x.sheet?row('일정표',x.sheet):''}</dl>
-${x.note?`<div class="note">${hl(x.note,q)}</div>`:''}
+<dl>${row('근처',x.near,'near')}${row('전화',x.tel,'tel')}<dt>주소</dt><dd data-addr="${x.no}">${addrCell(x,q)}</dd>${row('메뉴',x.menu)}${row('단가',x.price,'price')}${x.sheet?row('일정표',x.sheet):''}</dl>
+${x.note?`<div class="note">${esc(x.note)}</div>`:''}
 ${x.body||x.ph?`<details class="orig" data-no="${x.no}" data-ph="${x.ph||0}"${q&&x.body&&x.body.toLowerCase().includes(q.toLowerCase())?' open':''}><summary>원문 보기${x.ph?` · 사진 ${x.ph}장`:''}</summary>${x.body?`<div class="body">${hl(x.body,q)}</div>`:''}<div class="ph"></div></details>`:''}
 ${photoBox(x)}
 <div class="foot"><button data-fedit="${x.no}">✎ 수정</button><button data-padd="${x.no}">📷 사진</button><button class="clbtn" data-close="${x.no}">${UC[x.no]?'영업 중으로':'폐업 표시'}</button><time>${x.n?`<b style="color:var(--ink)">${x.n}회 이용</b> · `:''}${x.src==='sheet'?'최근 ':'등록 '}${esc(x.d||'-')}</time>${x.tel?`<button data-copy="${esc(x.tel.split(' ')[0])}">번호 복사</button>`:''}<a href="${maps(x)}" target="_blank" rel="noopener">지도</a>${x.src==='sheet'?`<span title="${esc((x.sheets||[]).join(', '))}" style="color:var(--mute)">행사일정표</span>`:`<a href="https://band.us/band/54695835/post/${x.no}" target="_blank" rel="noopener">밴드 원문</a>`}</div></article>`}
 function render(){
 const q=st.q.trim().toLowerCase(), qd=q.replace(/[-\s]/g,'');
 let L=D.filter(x=>(st.reg==='전체'||x.region===st.reg)&&(st.src==='전체'||(x.src||'band')===st.src)&&(!st.tel||x.tel)&&(!st.fav||SR[x.no]||SRr[x.no])&&(!st.noaddr||!x.addr)&&(!st.hidecl||!UC[x.no]));
-if(q)L=L.filter(x=>{const h=[x.name,x._n0,x.area,x.near,x.sheet,(x.sheets||[]).join(' '),x.menu,x.price,x.note,x.addr,x.body].join(' ').toLowerCase();return h.includes(q)||(qd.length>2&&x.tel.replace(/[-\s]/g,'').includes(qd))});
+if(q)L=L.filter(x=>{const h=[x.name,x._n0,x.area,x.near,x.sheet,(x.sheets||[]).join(' '),x.menu,x.price,x.addr,x.body].join(' ').toLowerCase();return h.includes(q)||(qd.length>2&&x.tel.replace(/[-\s]/g,'').includes(qd))});
 const _sf=(st.sort==='used'?(a,b)=>(b.n||0)-(a.n||0)||(SR[b.no]||0)-(SR[a.no]||0)||b.d.localeCompare(a.d):st.sort==='star'?(a,b)=>(SR[b.no]||0)-(SR[a.no]||0)||b.d.localeCompare(a.d):st.sort==='starr'?(a,b)=>(SRr[b.no]||0)-(SRr[a.no]||0)||b.d.localeCompare(a.d):st.sort==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):st.sort==='old'?(a,b)=>a.d.localeCompare(b.d):(a,b)=>b.d.localeCompare(a.d));
 L.sort(_sf);
 $('count').textContent=`${L.length}곳`+(q?` · '${st.q.trim()}' 검색 결과`:'');
