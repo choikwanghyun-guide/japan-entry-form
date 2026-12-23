@@ -120,7 +120,7 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
 <footer><div class="wrap">
 <details class="share"><summary>공용 저장 설정 (관리자)</summary><p>관리자 구글 계정으로 로그인한 기기에서 고친 내용과 사진은 모든 기기에 같이 보여요. 로그인하지 않은 기기에서 고친 것은 그 기기에만 저장돼요.</p><button id="fbin" type="button">관리자 로그인 (구글)</button><button id="fbout" type="button" hidden>로그아웃</button> <small id="binstat"></small></details>
 <p>출처: 밴드 '일본가이드의 방' #식당 태그 글 본문과 사진(댓글 미포함)과 행사일정표 엑셀 2개(행사일정표_2024년, 행사일정표_NEW)에서 중식·석식으로 적힌 식당. '이용 횟수'는 그 식당이 나온 행사(시트) 수입니다. 일정표 식당 이름은 메모에서 뽑은 것이라 일부는 메뉴명·지역명일 수 있으니 메모를 함께 보세요. 주소는 밴드 글·일정표 메모에 적힌 주소, 또는 전화번호로 검색해서 같은 번호가 나온 가게의 주소만 넣었습니다(가게 이름으로 찾은 주소는 넣지 않음). 전화번호로 안 나온 곳은 "전화번호로 안 나옴", 번호가 없는 곳은 "전화번호 없음"으로 표시합니다. 별(파란별=맛, 빨간별=자주 가는 곳)은 지금 쓰는 기기·브라우저에만 저장됩니다. 직접 고친 내용·추가 사진·폐업 표시는 관리자가 로그인한 기기에서 고치면 모든 기기에 같이 보이고, 그 밖의 기기에서 고치면 그 기기에만 저장됩니다. 가격 조건은 글 작성 당시 기준이니 예약 전 꼭 다시 확인하세요.</p>
-<p>Created by Choi KwangHyun · rev_2026_1223_2002</p>
+<p>Created by Choi KwangHyun · rev_2026_1223_2038</p>
 </div></footer>
 <script>
 {
@@ -212,14 +212,22 @@ ${photoBox(x)}
 <div class="foot"><button data-fedit="${x.no}">✎ 수정</button><button data-padd="${x.no}">📷 사진</button><button class="clbtn" data-close="${x.no}">${UC[x.no]?'영업 중으로':'폐업 표시'}</button><time>${x.n?`<b style="color:var(--ink)">${x.n}회 이용</b> · `:''}${x.src==='sheet'?'최근 ':'등록 '}${esc(x.d||'-')}</time>${x.tel?`<button data-copy="${esc(x.tel.split(' ')[0])}">번호 복사</button>`:''}<a href="${maps(x)}" target="_blank" rel="noopener">지도</a>${x.src==='new'?'<span style="color:var(--mute)">직접 등록</span>':x.src==='sheet'?`<span title="${esc((x.sheets||[]).join(', '))}" style="color:var(--mute)">행사일정표</span>`:`<a href="https://band.us/band/54695835/post/${x.no}" target="_blank" rel="noopener">밴드 원문</a>`}</div></article>`}
 // 검색용: 행사 이름 속 지명은 그 식당의 실제 주소(없으면 지역 구분)와 맞을 때만 검색에 걸리게 함
 // 예) 구마모토 식당이 '대마도' 행사에 한 번 나왔다고 '대마도' 검색에 걸리지 않게. [지명들, 주소에 들어 있을 글자, 지역 구분]
-const PL=[[['대마도','쓰시마'],/対馬|tsushima/i,'대마도'],
- [['큐슈','규슈'],/福岡|佐賀|長崎(?!県対馬)|熊本|大分|宮崎|鹿児島|阿蘇|別府|由布|fukuoka|nagasaki|kumamoto|oita|kagoshima|miyazaki/i,'규슈'],
- [['후쿠오카'],/福岡|fukuoka/i,'규슈'],[['구마모토','쿠마모토'],/熊本|阿蘇|kumamoto/i,'규슈'],[['히라도'],/平戸|hirado/i,'규슈'],
- [['오사카'],/大阪|osaka/i,'간사이'],[['와카야마'],/和歌山|wakayama/i,'간사이'],[['교토'],/京都|kyoto/i,'간사이'],[['나라'],/奈良|nara\b/i,'간사이'],[['고베'],/神戸|kobe/i,'간사이'],
- [['도쿄','동경'],/東京|tokyo/i,'간토'],[['요코하마'],/横浜|yokohama/i,'간토'],[['나리타'],/成田|narita/i,'간토'],[['야마나시'],/山梨|yamanashi/i,'간토'],
- [['나고야'],/名古屋|愛知|nagoya|aichi/i,'주부'],[['시즈오카'],/静岡|shizuoka/i,'주부'],[['알펜루트','알펜','도야마'],/富山|長野|toyama|nagano/i,'주부'],
- [['북해도','홋카이도'],/北海道|札幌|小樽|函館|hokkaido|sapporo|otaru|hakodate/i,'홋카이도'],[['오키나와'],/沖縄|那覇|okinawa|naha/i,'오키나와'],
- [['야마구치'],/山口県|yamaguchi/i,'주고쿠·시코쿠'],[['다카마츠'],/高松|香川|takamatsu|kagawa/i,'주고쿠·시코쿠'],[['마츠야마'],/松山|愛媛|matsuyama|ehime/i,'주고쿠·시코쿠'],[['도쿠시마'],/徳島|tokushima/i,'주고쿠·시코쿠']];
+const PL=[[['대마도','쓰시마','츠시마','対馬'],/対馬市|tsushima/i,'대마도'],
+ [['큐슈','규슈','九州'],/福岡|佐賀|長崎(?:県(?!対馬)|市)|熊本|大分|宮崎|鹿児島|阿蘇|別府|由布|fukuoka|nagasaki|kumamoto|oita|kagoshima|miyazaki/i,'규슈'],
+ [['후쿠오카','福岡'],/福岡|fukuoka/i,'규슈'],[['하카타','博多'],/博多|hakata/i,'규슈'],[['구마모토','쿠마모토','熊本'],/熊本|阿蘇|kumamoto/i,'규슈'],[['히라도','平戸'],/平戸|hirado/i,'규슈'],
+ [['나가사키','長崎'],/長崎(?:県(?!対馬)|市)|nagasaki/i,'규슈'],[['가고시마','카고시마','鹿児島'],/鹿児島|kagoshima/i,'규슈'],[['미야자키','宮崎'],/宮崎県|宮崎市|miyazaki/i,'규슈'],[['오이타','大分'],/大分|別府市|由布市|oita/i,'규슈'],
+ [['벳푸','벳부','別府'],/別府|beppu/i,'규슈'],[['유후인','유휴인','湯布院','由布院'],/湯布院|由布|yufu/i,'규슈'],
+ [['오사카','大阪'],/大阪|osaka/i,'간사이'],[['와카야마','和歌山'],/和歌山|wakayama/i,'간사이'],[['교토','쿄토','京都'],/(?<!東)京都|kyoto/i,'간사이'],[['나라','奈良'],/奈良|nara\b/i,'간사이'],[['고베','코베','神戸'],/神戸|kobe/i,'간사이'],
+ [['도쿄','동경','토쿄','東京'],/東京|tokyo/i,'간토'],[['요코하마','横浜'],/横浜|yokohama/i,'간토'],[['나리타','成田'],/成田|narita/i,'간토'],[['하코네','箱根'],/箱根|hakone/i,'간토'],[['야마나시','山梨'],/山梨|yamanashi/i,'간토'],
+ [['나고야','名古屋'],/名古屋|愛知|nagoya|aichi/i,'주부'],[['시즈오카','静岡'],/静岡|shizuoka/i,'주부'],[['알펜루트','알펜','도야마','토야마'],/富山|長野|toyama|nagano/i,'주부'],
+ [['북해도','홋카이도','훗카이도','北海道'],/北海道|札幌|小樽|函館|hokkaido|sapporo|otaru|hakodate/i,'홋카이도'],[['삿포로','삿뽀로','札幌'],/札幌|sapporo/i,'홋카이도'],[['오타루','小樽'],/小樽|otaru/i,'홋카이도'],[['하코다테','函館'],/函館|hakodate/i,'홋카이도'],
+ [['오키나와','沖縄'],/沖縄|那覇|okinawa|naha/i,'오키나와'],[['히로시마','広島'],/広島|hiroshima/i,'주고쿠·시코쿠'],
+ [['야마구치','山口県'],/山口県|yamaguchi/i,'주고쿠·시코쿠'],[['다카마츠','다카마쓰','타카마츠','高松'],/高松|香川|takamatsu|kagawa/i,'주고쿠·시코쿠'],[['마츠야마','마쓰야마','松山'],/松山|愛媛|matsuyama|ehime/i,'주고쿠·시코쿠'],[['도쿠시마','토쿠시마','徳島'],/徳島|tokushima/i,'주고쿠·시코쿠']];
+// 같은 지명끼리 묶어 검색: 묶음의 다른 이름으로 바꾼 말도 찾고, 지명만 쳤으면 실제 주소(없으면 같은 이름의 지역 구분)로도 찾음
+const TK=v=>v.split('東京都').join('東京').replace(/(마[쓰츠]시)마/g,'$1|마');  // '東京都' 안의 '京都'(교토), '마쓰시마' 안의 '쓰시마'(대마도)가 걸리지 않게
+function finder(q){q=TK(q);const V=new Set([q]);let P=null;
+ PL.forEach(p=>{const w=[...p[0]].sort((a,b)=>b.length-a.length).find(w=>q.includes(w));if(!w)return;p[0].forEach(a=>V.add(q.replace(w,a)));if(q===w)P=p});
+ return (x,h)=>{h=TK(h);if([...V].some(v=>h.includes(v)))return true;if(!P)return false;const a=x.addr||'';return P[1].test(a)||(!a&&P[0].includes(P[2])&&x.region===P[2])}}
 function evText(x){const a=x.addr||'',known=a&&PL.some(p=>p[1].test(a)),ok=p=>known?p[1].test(a):x.region===p[2];
  let v=(x.src==='sheet'&&x.area===x._o.area?x.area:'')+' '+(x.sheet||'');const h=(x.sheets||[]).join(' ');let keep='';
  PL.forEach(p=>p[0].forEach(w=>{if(ok(p)){if(h.includes(w))keep+=' '+w}else v=v.split(w).join(' ')}));
@@ -227,7 +235,8 @@ function evText(x){const a=x.addr||'',known=a&&PL.some(p=>p[1].test(a)),ok=p=>kn
 function render(){
 const q=st.q.trim().toLowerCase(), qd=q.replace(/[-\s]/g,'');
 let L=D.filter(x=>(st.reg==='전체'||x.region===st.reg)&&(st.src==='전체'||(x.src||'band')===st.src)&&(!st.tel||x.tel)&&(!st.fav||SR[x.no]||SRr[x.no])&&(!st.noaddr||!x.addr)&&(!st.hidecl||!UC[x.no]));
-if(q)L=L.filter(x=>{const h=[x.name,x._n0,evText(x),x.near,x.menu,x.price,x.addr,x.body].join(' ').toLowerCase();return h.includes(q)||(qd.length>2&&x.tel.replace(/[-\s]/g,'').includes(qd))});
+const fnd=finder(q);
+if(q)L=L.filter(x=>{const h=[x.name,x._n0,evText(x),x.near,x.menu,x.price,x.addr,x.body].join(' ').toLowerCase();return fnd(x,h)||(qd.length>2&&x.tel.replace(/[-\s]/g,'').includes(qd))});
 const _sf=(st.sort==='used'?(a,b)=>(b.n||0)-(a.n||0)||(SR[b.no]||0)-(SR[a.no]||0)||b.d.localeCompare(a.d):st.sort==='star'?(a,b)=>(SR[b.no]||0)-(SR[a.no]||0)||b.d.localeCompare(a.d):st.sort==='starr'?(a,b)=>(SRr[b.no]||0)-(SRr[a.no]||0)||b.d.localeCompare(a.d):st.sort==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):st.sort==='old'?(a,b)=>a.d.localeCompare(b.d):(a,b)=>b.d.localeCompare(a.d));
 L.sort(_sf);
 if(pinNo){const p=D.find(x=>x.no===pinNo);if(p)L=[p,...L.filter(x=>x!==p)]}  // 방금 등록한 식당은 맨 앞에
