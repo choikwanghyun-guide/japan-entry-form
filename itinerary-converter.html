@@ -7142,9 +7142,12 @@ let _rlKnown = null;
 async function rlKnown(){
   if (!_rlKnown) {
     const r = await fetch('restaurant.html?_cb=' + Date.now()); if (!r.ok) throw new Error('list');
-    const set = new Set(); for (const m of (await r.text()).matchAll(/"tel":\s*"([^"]*)"/g)) rlTels(m[1]).forEach(t => set.add(t.d));
+    const h = await r.text(), box = h.match(/id="tels">(\[[^<]*\])</), set = new Set();
+    if (box) JSON.parse(box[1]).forEach(x => set.add(x));   // 잠긴 식당리스트: 전화번호 지문(해시)만 들어 있음
+    else for (const m of h.matchAll(/"tel":\s*"([^"]*)"/g)) rlTels(m[1]).forEach(t => set.add(t.d));
     if (set.size < 100) throw new Error('list');   // 목록을 못 읽었으면 중복 등록하지 않게 멈춤
-    _rlKnown = set;
+    const fp = async d => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rl:' + d)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
+    _rlKnown = async d => set.has(box ? await fp(d) : d);
   }
   return _rlKnown;
 }
@@ -7152,13 +7155,13 @@ async function rlSend(data){
   try {
     const all = rlCollect(data); if (!all.length) return;
     const known = await rlKnown(); await ipInit();
-    const F = ipFb.f, ref = F.doc(ipFb.db, 'shared', 'state'), snap = await F.getDoc(ref), S = snap.exists() ? snap.data() : {};
-    const has = new Set([...known, ...Object.keys(S.auto || {})]);
+    const user = await ipCurUser(), F = ipFb.f, ref = F.doc(ipFb.db, 'shared', 'state');
+    let S = {}; try { const snap = await F.getDoc(ref); if (snap.exists()) S = snap.data(); } catch (e) {}   // 볼 권한이 없으면 빈 목록으로(겹치는 것은 관리자가 받을 때 걸러짐)
+    const has = new Set(Object.keys(S.auto || {})); for (const r of all) if (await known(r.d)) has.add(r.d);
     [S.added, S.edit].forEach(o => Object.values(o || {}).forEach(v => rlTels(v && v.tel).forEach(t => has.add(t.d))));
     const fresh = all.filter(r => !has.has(r.d)), list = fresh.filter(r => r.name), bad = fresh.length - list.length;
     if (!fresh.length) return;
     const mine = localStorage.getItem('ilgabang-synced') === '1';   // 식당리스트에 관리자로 로그인했던 기기
-    const user = await ipCurUser();
     if (!user) { if (mine) showToast('새 식당을 식당리스트에 못 올렸어요. 식당리스트 맨 아래에서 관리자 로그인 후 다시 저장해 주세요.', 'error'); return; }
     if (list.length) {
       const n = new Date(), z = v => String(v).padStart(2, '0'), day = `${n.getFullYear()}-${z(n.getMonth() + 1)}-${z(n.getDate())}`;
