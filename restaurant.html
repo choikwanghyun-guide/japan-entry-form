@@ -121,7 +121,7 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
 <footer><div class="wrap">
 <details class="share"><summary>공용 저장 설정 (관리자)</summary><p>관리자 구글 계정으로 로그인한 기기에서 고친 내용과 사진은 모든 기기에 같이 보여요. 로그인하지 않은 기기에서 고친 것은 그 기기에만 저장돼요.</p><button id="fbin" type="button">관리자 로그인 (구글)</button><button id="fbout" type="button" hidden>로그아웃</button> <small id="binstat"></small></details>
 <p>출처: 밴드 '일본가이드의 방' #식당 태그 글 본문과 사진(댓글 미포함)과 행사일정표 엑셀 2개(행사일정표_2024년, 행사일정표_NEW)에서 중식·석식으로 적힌 식당. '이용 횟수'는 그 식당이 나온 행사(시트) 수입니다. 일정표 식당 이름은 메모에서 뽑은 것이라 일부는 메뉴명·지역명일 수 있으니 메모를 함께 보세요. 주소는 밴드 글·일정표 메모에 적힌 주소, 또는 전화번호로 검색해서 같은 번호가 나온 가게의 주소만 넣었습니다(가게 이름으로 찾은 주소는 넣지 않음). 전화번호로 안 나온 곳은 "전화번호로 안 나옴", 번호가 없는 곳은 "전화번호 없음"으로 표시합니다. 별(파란별=맛, 빨간별=자주 가는 곳)은 지금 쓰는 기기·브라우저에만 저장됩니다. 직접 고친 내용·추가 사진·폐업 표시는 관리자가 로그인한 기기에서 고치면 모든 기기에 같이 보이고, 그 밖의 기기에서 고치면 그 기기에만 저장됩니다. 가격 조건은 글 작성 당시 기준이니 예약 전 꼭 다시 확인하세요.</p>
-<p>Created by Choi KwangHyun · rev_2026_1223_2202</p>
+<p>Created by Choi KwangHyun · rev_2026_1223_2203</p>
 </div></footer>
 <script>
 {
@@ -280,7 +280,7 @@ $('more').addEventListener('click',()=>{st.n+=60;render()});
 // ── 새 식당 등록 ──
 function newForm(){const f=([k,l])=>k==='region'?`<label>${l} (꼭 선택)<select data-f="region"><option value="">선택하세요</option>${REG.filter(r=>r!=='전체').map(r=>`<option${r===st.reg?' selected':''}>${esc(r)}</option>`).join('')}</select></label>`
   :`<label>${l}${k==='name'?' (꼭 입력)':''}${k==='menu'||k==='note'?`<textarea data-f="${k}" rows="3"></textarea>`:`<input data-f="${k}"${k==='tel'?' inputmode="tel"':''}>`}</label>`;
- $('newbox').innerHTML=`<article class="card ef" style="margin-bottom:14px"><h2 style="margin:0 0 4px;font-size:21px">＋ 새 식당 등록</h2>${EF.map(f).join('')}<div class="foot"><button class="ok" id="newsave" type="button">등록</button><button id="newcancel" type="button">취소</button><time>${OWN?'모든 기기에 저장돼요':'이 기기에만 저장돼요'}. 누구나 보는 페이지예요</time></div></article>`;
+ $('newbox').innerHTML=`<article class="card ef" style="margin-bottom:14px"><h2 style="margin:0 0 4px;font-size:21px">＋ 새 식당 등록</h2>${EF.map(f).join('')}<div class="foot"><button class="ok" id="newsave" type="button">등록</button><button id="newcancel" type="button">취소</button>${OWN?'':'<time>이 기기에만 저장돼요</time>'}</div></article>`;
  $('newbox').scrollIntoView({block:'start'});$('newbox').querySelector('input').focus()}
 function addNew(){const b=$('newsave'),u={};EF.forEach(([k])=>u[k]=$('newbox').querySelector(`[data-f="${k}"]`).value.trim());
  if(!u.name||!u.region){toast(!u.name?'식당 이름을 적어 주세요.':'지역 구분을 선택해 주세요.');$('newbox').querySelector(`[data-f="${u.name?'region':'name'}"]`).focus();return}
