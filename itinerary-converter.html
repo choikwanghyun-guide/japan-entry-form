@@ -1486,7 +1486,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1223_2137</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1223_2207</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -7076,20 +7076,20 @@ const rlCutPrice = s => s.replace(/[(（]?\s*[¥￥]\s*[\d,]+\s*[)）]?|[(（]?\
 const rlTrim = s => s.replace(/^최\s+|\s+(반|\d{1,2})$/g, ' ').replace(/(조식|중식|석식|점심|저녁|朝食|昼食|夕食|현지식|자유식|런치|디너)(?=$|[\s(:：\-])\s*/g, ' ').replace(/\d{1,2}\s*[:시]\s*\d{0,2}분?/g, ' ').replace(/(☎|TEL|Tel|tel|전화|電話)\s*[:.]?/g, ' ').replace(/[(（]\s*[)）]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–:：,·•▷▶★☆()（）]+|[\s\-–:：,·•(（]+$/g, '');
 function rlRegion(d, hint){   // 전화 지역번호로 지역 구분. 휴대폰·050은 일정표 지역명으로
   if (/^0(50|70|80|90)\d{8}$/.test(d)) {
-    for (const [re, r] of [[/대마도|쓰시마|츠시마/,'대마도'],[/북해도|홋카이도|삿포로/,'홋카이도'],[/오키나와/,'오키나와'],[/[큐규]슈|구마모토|쿠마모토|후쿠오카|유후인|벳푸|나가사키|가고시마/,'규슈'],[/오사카|교토|나라|고베|와카야마|간사이/,'간사이'],[/도쿄|동경|요코하마|하코네|나리타/,'간토'],[/나고야|알펜|도야마|시즈오카|가나자와/,'주부'],[/마[츠쓰]야마|다카마[츠쓰]|히로시마|야마구치|도쿠시마|오카야마|요나고|돗토리/,'주고쿠·시코쿠'],[/센다이|아오모리|도호쿠|아키타/,'도호쿠']]) if (re.test(hint)) return r;
+    for (const [re, r] of [[/대마도|쓰시마|츠시마/,'대마도'],[/북해도|홋카이도|삿포로/,'홋카이도'],[/오키나와/,'오키나와'],[/[큐규]슈|구마모토|쿠마모토|후쿠오카|유후인|벳푸|나가사키|가고시마/,'규슈'],[/오사카|교토|나라|고베|와카야마|간사이/,'간사이'],[/도쿄|동경|요코하마|하코네|나리타/,'간토'],[/나고야|알펜|도야마|시즈오카|가나자와/,'중부'],[/마[츠쓰]야마|다카마[츠쓰]|도쿠시마|시코쿠/,'시코쿠'],[/히로시마|야마구치|오카야마|요나고|돗토리/,'주고쿠'],[/센다이|아오모리|도호쿠|아키타/,'도호쿠']]) if (re.test(hint)) return r;
     return '기타';
   }
   if (/^0920/.test(d)) return '대마도';
   if (/^098/.test(d)) return '오키나와';
   if (/^01/.test(d)) return /^0120/.test(d) ? '기타' : /^01[789]/.test(d) ? '도호쿠' : '홋카이도';
   if (/^09/.test(d)) return '규슈';
-  if (/^(076|0778|0776|025|05)/.test(d)) return '주부';
+  if (/^(076|0778|0776|025|05)/.test(d)) return '중부';
   if (/^(06|07)/.test(d)) return '간사이';
   if (/^(03|04)/.test(d)) return '간토';
-  if (/^08/.test(d)) return '주고쿠·시코쿠';
+  if (/^08/.test(d)) return /^08[789]/.test(d) ? '시코쿠' : '주고쿠';
   if (/^02[2-4]/.test(d)) return '도호쿠';
   if (/^02[789]/.test(d)) return '간토';
-  if (/^02/.test(d)) return /^02[06]/.test(d) ? '주부' : '도호쿠';
+  if (/^02/.test(d)) return /^02[06]/.test(d) ? '중부' : '도호쿠';
   return '기타';
 }
 function rlBlock(text, heads, hint){
