@@ -1015,6 +1015,9 @@
   .act-image { border-color: rgba(236,72,153,0.4); color: #ec4899; }
   .act-image:hover { background: rgba(236,72,153,0.15); border-color: #ec4899; box-shadow: 0 6px 16px rgba(236,72,153,0.25); }
 
+  .act-ment { border-color: rgba(139,92,246,0.4); color: #8b5cf6; }
+  .act-ment:hover { background: rgba(139,92,246,0.15); border-color: #8b5cf6; box-shadow: 0 6px 16px rgba(139,92,246,0.25); }
+
   @media (max-width: 520px) {
     .action-btn .act-label { font-size: 12px; }
     .action-btn .act-icon { font-size: 20px; }
@@ -1432,6 +1435,9 @@
     <button class="action-btn act-image" onclick="captureItinerary()">
       <span class="act-label">이미지</span>
     </button>
+    <button class="action-btn act-ment" onclick="copyGuideScriptPrompt(this)" title="관광지별 10분 가이드 멘트 명령어를 복사해요 (AI에 붙여넣기)">
+      <span class="act-label">관광지 멘트</span>
+    </button>
   </div>
   <!-- 파일 저장/불러오기 (보조) -->
   <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
@@ -1486,7 +1492,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1223_2207</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2026_1224_0554</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2125,7 +2131,6 @@ function saveItineraryToArchive(silent, forcedTitle) {
   saveArchiveLocal();
   setCurrentTrip(entry);  // 이 행사를 '현재 행사'로 (해피콜·입국서류가 읽어감)
   collectToShared(entry);   // 팀 공유 시트로 사본 자동 전송(설정됐을 때만)
-  rlSend(saveData);         // 전화번호 있는 새 식당을 식당리스트로 (맨 아래 '식당리스트 자동 등록')
   updateLastSyncDisplay();
   renderArchive();
   if (!silent) {
@@ -2472,6 +2477,66 @@ function copyConvertPrompt(btn) {
   }
 }
 
+// ── 관광지 가이드 멘트 명령어 만들기 ──
+// 일정에서 '관광지'만 뽑아낸다(공항·호텔·식사·이동 등은 제외)
+function collectTourSpots() {
+  if (!parsedData || !Array.isArray(parsedData.days)) return [];
+  const skipType = { flight:1, hotel:1, meal:1, move:1 };
+  const skipRe = /(공항|호텔|체크인|체크아웃|조식|중식|석식|점심|저녁|식사|자유\s*시간|쇼핑|면세|마트|드럭|돈키|휴식|이동|경유|탑승|출국|입국|집결|해산|숙소|숙박)/;
+  const seen = {}, list = [];
+  parsedData.days.forEach(day => {
+    (day.items || []).forEach(it => {
+      if (it.type && skipType[it.type]) return;
+      let name = String(it.place || '').replace(/\s+/g,' ').trim();
+      if (!name || name.length < 2) return;
+      if (skipRe.test(name)) return;
+      const key = name.replace(/\s+/g,'').toLowerCase();
+      if (seen[key]) return;
+      seen[key] = 1; list.push(name);
+    });
+  });
+  return list;
+}
+
+function buildGuideScriptPrompt() {
+  const spots = collectTourSpots();
+  const titleEl = document.getElementById('infoTitle');
+  const region = (titleEl && titleEl.value.trim()) || (parsedData && parsedData.region) || '';
+  const nights = (parsedData && Array.isArray(parsedData.days)) ? parsedData.days.length : 0;
+  let p = '당신은 일본 전문 한국어 투어가이드를 돕는 멘트 작가입니다.\n';
+  p += '아래 [관광지 목록]의 각 장소에 대해, 가이드가 버스 안이나 현장에서 손님에게 그대로 말할 수 있는 토크 스크립트를 만들어 주세요.\n\n';
+  p += '[작성 규칙]\n';
+  p += '- 각 장소당 약 10분 분량(소리 내어 읽어 한국어 2,500~3,200자 정도, 넉넉하게).\n';
+  p += '- 구어체 존댓말로, 손님에게 말 걸듯 자연스럽게 ("자, 여러분~", "~하거든요" 같은 가이드 말투).\n';
+  p += '- 다음 요소를 재미있게 녹여서 쓰기: ① 위치·면적·인구 규모(한국 도시와 비교해 감이 오게) ② 지역 성향·기질·분위기 ③ 역사·문화 ④ 꼭 먹어봐야 할 먹거리 ⑤ 전설·설화·숨은 이야기 ⑥ 한국과의 비교나 연결고리(손님이 "오~" 하는 포인트).\n';
+  p += '- 백과사전식 딱딱한 나열 금지. 손님이 신기해할 "의외의 사실"을 1~2개 꼭 넣기.\n';
+  p += '- 각 장소는 "=== 장소명 ===" 제목 줄 뒤에 본문을 쓰기.\n';
+  p += '- 수치(면적·인구 등)가 확실하지 않으면 "대략/약"으로. 모르는 건 지어내지 말고 자연스럽게 넘어가기.\n\n';
+  if (region || nights) {
+    p += '[이 투어 정보]\n';
+    if (region) p += '- 지역/상품: ' + region + '\n';
+    if (nights) p += '- 일정: ' + nights + '일\n';
+    p += '\n';
+  }
+  p += '[관광지 목록]\n';
+  spots.forEach((s, i) => { p += (i + 1) + '. ' + s + '\n'; });
+  return { prompt: p, count: spots.length };
+}
+
+function copyGuideScriptPrompt(btn) {
+  if (!parsedData) { showToast('먼저 일정표를 불러오거나 변환해 주세요.', 'error'); return; }
+  const r = buildGuideScriptPrompt();
+  if (!r.count) { showToast('일정에서 관광지를 찾지 못했어요. 장소가 들어간 일정표인지 확인해 주세요.', 'error'); return; }
+  const done = () => {
+    showToast('✓ 관광지 ' + r.count + '곳 멘트 명령어 복사됨! 챗GPT·제미나이·클로드 중 하나에 붙여넣으세요.', 'success');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(r.prompt).then(done).catch(() => fallbackCopyPrompt(r.prompt, done));
+  } else {
+    fallbackCopyPrompt(r.prompt, done);
+  }
+}
+
 function fallbackCopyPrompt(text, cb) {
   const ta = document.createElement('textarea');
   ta.value = text;
@@ -2624,7 +2689,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1219_2329)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2026_1224_0554)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -2826,7 +2891,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1219_2329) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2026_1224_0554) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
@@ -7040,146 +7105,6 @@ async function ipGuideRemoveIdx(i){
   try { await ipSaveGuides(data); } catch(e){ alert('저장에 실패했어요.'); return; }
   ipFillGuideList(data);
   ipMsg('가이드를 명단에서 뺐어요.', 'success');
-}
-
-// ══════════════════════════════════════════════════════════════
-// 식당리스트 자동 등록 — 저장할 때 중식·석식 칸의 '전화번호 있는 새 식당'을 식당리스트로 보냄
-//  · 보내는 것: 이름·전화·주소·메뉴·금액만. 나머지 메모(인원·예약·R 등)는 공개 페이지라 보내지 않음
-//  · 관리자(광현님)는 바로 등록, 승인된 가이드는 받은함(restaurant_inbox)으로 → 식당리스트를 관리자가 열 때 합쳐짐
-//  · 이미 있는 번호, 한 번 자동 등록했던 번호는 건너뜀(지운 식당이 되살아나지 않게)
-// ══════════════════════════════════════════════════════════════
-const RL_TEL = /(?<![\d-])(?:\+81[-\s]?|0)\d{1,4}[-‐‑–ー−. ]?\d{1,4}[-‐‑–ー−. ]?\d{3,4}(?![\d-])/g;
-const RL_BAD = /할\s*것|예약|확인|문의|변경|연락|완료|세키와리|만나|지급|지불|불가|도보|체크인|택시|현금|카드|\d\s*명|인원|명부|무료|추가|별도|주차|가이드|기사|손님|팀|시간|출발|도착|이동|공항|티센|티센터|이쯔모|제랜|제렌|제[팬펜]|하나투어|한스|인솔|투어|여행사|트래블|트레블|메일|팩스|fax|수수료|커미션|리베|백마진|할인|메뉴판|알레르기|채식|생일|@|대표|사장|담당|실장|부장|과장|매니저|님|노쇼|수배|병원|학교|학생|교수|단체|전체|협조|자리|좌석|테이블|テーブル|단독룸|조정|입장|부탁|주의|남기|먹어볼|있[음슴]|안해|정도|단가|예산|리필|배분|인수|인터|티오프|불포함|미정|호텔식|연락|連絡|到着|営業|駐車|無料|課$|->|=|#REF|[A-Z]{2,}[-\d]*\d{3,}|INFO|싸인|사인|현장|당일|\d\s*[시분]|\d\s*[*xX×+]\s*\d/i;
-const rlCut = s => { const m = RL_BAD.exec(s); return m ? s.slice(0, m.index) : s; };   // 예약·인원·사람 이름 같은 말이 나오면 그 앞까지만 씀
-const RL_ADDR = /〒|[都道府県]\S*[市区町村郡]|[市区町村郡]\S*\d+\s*[-−ー－丁番]/;
-const RL_MENU = /정식|定食|셋트|세트|セット|膳|御膳|샤브|しゃぶ|스키야키|すき焼|부페|뷔페|バイキング|ビュッフェ|야키|焼き|구이|우동|うどん|소바|そば|덮밥|도시락|벤또|벤토|弁当|코스|コース|카츠|돈까스|덴푸라|텐동|天ぷら|스시|초밥|寿司|카이세키|会席|대게|BBQ|바베큐|나베|鍋|라멘|스테이크|ステーキ|함바그|카레|한식|삼겹살|비빔밥|타베호다이|食べ放題|무제한/i;
-const RL_SHOP = /(?:店|屋|亭|館|食堂|レストラン|庵|センター|식당|정|관|점|테이|하우스|가든|그릴|키친|레스토랑|센터|회관)(?:\s*[(（].*)?$|[A-Za-z]{3,}/;
-const RL_CITY = /^(오사카|교토|나라|고베|도쿄|동경|요코하마|나리타|후쿠오카|하카타|벳푸|유후인|구마모토|아소|나가사키|가고시마|삿포로|오타루|하코다테|오키나와|나하|대마도|이즈하라|히타카츠|나고야|시내|현지|시내식당|현지식당)$/;
-const rlDigits = s => String(s || '').replace(/\+81[-\s]?0?/g, '0').replace(/\D/g, '');
-function rlTels(s){
-  return [...String(s || '').matchAll(RL_TEL)].map(m => ({ i: m.index, raw: m[0], d: rlDigits(m[0]) }))
-    .filter(t => !/^010/.test(t.d) && (t.d.length === 10 || (t.d.length === 11 && /^0[5789]0/.test(t.d))));
-}
-// 리베이트(R) 표시 제거. 'R 12%'처럼 숫자가 붙은 건 그 부분만, 애매하면 그 칸을 통째로 버림
-function rlNoR(s){
-  const t = s.replace(/(?:^|[\s(（])[RＲ]\s*[:：.]?\s*[￥¥]?\s*[\d,]+\s*(?:[%％엔円]|(?![\d]))/g, ' ').replace(/[\d.]+\s*[%％]/g, ' ');
-  return /(?:^|[^A-Za-z])[RＲ](?![A-Za-z'’])|리베|커미션|수수료|백마진/.test(t) ? '' : t;
-}
-function rlPrice(s){
-  if (/추가|할인|증량|노미|드링크|음료|주차|가이드|기사|텐죠|총액|합계/.test(s)) return 0;
-  const m = s.match(/[¥￥]\s*(\d{1,2},?\d{3}|\d{3})(?!\d)|(?<![\d,])(\d{1,2},?\d{3}|\d{3})\s*(?:엔|円|yen)/i) || s.match(/^\s*(\d{1,2},?\d{3})\s*$/);
-  if (!m) return 0;
-  const v = +(m[1] || m[2]).replace(/,/g, '');
-  return v >= 500 && v <= 20000 ? v : 0;
-}
-const rlCutPrice = s => s.replace(/[(（]?\s*[¥￥]\s*[\d,]+\s*[)）]?|[(（]?\s*[\d,]{3,}\s*(?:엔|円|yen)\s*[)）]?/ig, ' ').replace(/세금\s*(포함|별도)|税込|税別/g, ' ');
-const rlTrim = s => s.replace(/^최\s+|\s+(반|\d{1,2})$/g, ' ').replace(/(조식|중식|석식|점심|저녁|朝食|昼食|夕食|현지식|자유식|런치|디너)(?=$|[\s(:：\-])\s*/g, ' ').replace(/\d{1,2}\s*[:시]\s*\d{0,2}분?/g, ' ').replace(/(☎|TEL|Tel|tel|전화|電話)\s*[:.]?/g, ' ').replace(/[(（]\s*[)）]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–:：,·•▷▶★☆()（）]+|[\s\-–:：,·•(（]+$/g, '');
-function rlRegion(d, hint){   // 전화 지역번호로 지역 구분. 휴대폰·050은 일정표 지역명으로
-  if (/^0(50|70|80|90)\d{8}$/.test(d)) {
-    for (const [re, r] of [[/대마도|쓰시마|츠시마/,'대마도'],[/북해도|홋카이도|삿포로/,'홋카이도'],[/오키나와/,'오키나와'],[/[큐규]슈|구마모토|쿠마모토|후쿠오카|유후인|벳푸|나가사키|가고시마/,'규슈'],[/오사카|교토|나라|고베|와카야마|간사이/,'간사이'],[/도쿄|동경|요코하마|하코네|나리타/,'간토'],[/나고야|알펜|도야마|시즈오카|가나자와/,'중부'],[/마[츠쓰]야마|다카마[츠쓰]|도쿠시마|시코쿠/,'시코쿠'],[/히로시마|야마구치|오카야마|요나고|돗토리/,'주고쿠'],[/센다이|아오모리|도호쿠|아키타/,'도호쿠']]) if (re.test(hint)) return r;
-    return '기타';
-  }
-  if (/^0920/.test(d)) return '대마도';
-  if (/^098/.test(d)) return '오키나와';
-  if (/^01/.test(d)) return /^0120/.test(d) ? '기타' : /^01[789]/.test(d) ? '도호쿠' : '홋카이도';
-  if (/^09/.test(d)) return '규슈';
-  if (/^(076|0778|0776|025|05)/.test(d)) return '중부';
-  if (/^(06|07)/.test(d)) return '간사이';
-  if (/^(03|04)/.test(d)) return '간토';
-  if (/^08/.test(d)) return /^08[789]/.test(d) ? '시코쿠' : '주고쿠';
-  if (/^02[2-4]/.test(d)) return '도호쿠';
-  if (/^02[789]/.test(d)) return '간토';
-  if (/^02/.test(d)) return /^02[06]/.test(d) ? '중부' : '도호쿠';
-  return '기타';
-}
-function rlBlock(text, heads, hint){
-  const segs = text.replace(/https?:\/\/\S+/g, ' ').replace(/T\s*\/\s*G/gi, '가이드').split(/\n|[\/／|]/).map(s => s.trim()).filter(Boolean);
-  let at = -1, tel = null;
-  for (let i = 0; i < segs.length && !tel; i++) { if (/fax|팩스|기사|가이드/i.test(segs[i])) continue; const t = rlTels(segs[i])[0]; if (t) { at = i; tel = t; } }
-  if (!tel) return null;
-  const pieces = [];   // [글자, 전화 칸에서 떨어진 정도]
-  segs.forEach((s, i) => {
-    if (i !== at) { pieces.push([s, i < at ? at - i : (i - at) + .5]); return; }
-    const p = s.indexOf(tel.raw);
-    pieces.push([s.slice(0, p), 0], [s.slice(p + tel.raw.length), .3]);
-  });
-  let price = 0, addr = ''; const cand = [], menus = [];
-  pieces.forEach(([s0, dist]) => {
-    let s = rlNoR(s0); if (!s) return;
-    rlTels(s).forEach(t => { s = s.replace(t.raw, ' '); });
-    const ad = RL_ADDR.exec(s);
-    if (ad) { const st = s.search(/〒|\S*[都道府県]|\S+[市区町村郡]/); if (!addr) addr = s.slice(Math.max(st, 0)).replace(/\s*[가-힣(（].*$/, '').replace(/\s+\d+\s*\+\s*\d+.*$/, '').trim().slice(0, 90); s = s.slice(0, Math.max(st, 0)); }
-    price = price || rlPrice(s);
-    s = rlTrim(rlCut(rlTrim(rlCutPrice(s))));
-    if ((s.match(/[(（]/g) || []).length !== (s.match(/[)）]/g) || []).length) s = rlTrim(s.replace(/[(（)）]/g, ' '));   // 짝이 안 맞는 괄호
-    if (s.length < 2 || s.length > 45 || /^[A-Za-z]+[\d-]+$|^(매장|가게|식당|메뉴|단체명?|중|석|팩|으로|코스|카이세키|BBQ)$/.test(s) || !/[가-힣ぁ-んァ-ヶ一-龥A-Za-z]{2}/.test(s)) return;
-    cand.push([s, dist === 1 && at === 1 ? .1 : dist]);
-    if (RL_MENU.test(s) && !/店/.test(s)) menus.push(s);
-  });
-  heads.forEach(h => { const s = rlTrim(rlCut(rlTrim(rlCutPrice(rlNoR(String(h || '').replace(RL_TEL, ' ')))))); if (s.length > 1 && s.length < 31 && !RL_CITY.test(s)) cand.push([s, 1.2]); });
-  const score = ([s, d]) => (d === .1 ? 10 : RL_SHOP.test(s) ? (d <= 4 ? 0 : 60) : RL_MENU.test(s) ? 200 : d <= 1.2 ? 50 : d === Math.floor(d) && d <= 3 ? 100 : 900) + d;
-  const best = cand.filter(c => c[0].length < 31 && !RL_CITY.test(c[0])).sort((a, b) => score(a) - score(b))[0];
-  const name = best && score(best) < 200 ? best[0] : '';
-  return { name, tel: tel.raw.trim(), d: tel.d, addr, menu: [...new Set(menus.filter(m => m !== name))].slice(0, 2).join(', '), price: price ? price.toLocaleString('en-US') + '엔' : '', region: rlRegion(tel.d, hint) };
-}
-function rlCollect(data){
-  const out = {}, hint = [data.region, data.title, data.groupName].filter(Boolean).join(' ');
-  (data.days || []).forEach(day => (day.items || []).forEach(it => {
-    const head = [it.place, it.desc].filter(Boolean).join(' '), note = it.note != null ? it.note : (it.meal || '');
-    if (it.type === 'hotel' || /호텔식|기내식/.test(head)) return;
-    if (it.type !== 'meal' && !/중식|석식|점심|저녁|昼食|夕食/.test(head + ' ' + (it.meal || ''))) return;
-    // 한 칸에 식당이 여럿이면(' · '로 이어 붙은 경우) 전화번호 기준으로 나눔
-    const blocks = [];
-    String(note).split(/\s+·\s+|‖/).forEach(b => { if (rlTels(b).length || !blocks.length) blocks.push(b); else blocks[blocks.length - 1] += '\n' + b; });
-    if (!rlTels(note).length) blocks.splice(0, blocks.length, [it.desc, note].join('\n'));
-    if (it.note2) blocks[blocks.length - 1] += '\n' + it.note2;
-    blocks.forEach(b => { const r = rlBlock(b, blocks.length > 1 ? [] : [it.place, it.desc], hint); if (r && (!out[r.d] || !out[r.d].name)) out[r.d] = r; });
-  }));
-  return Object.values(out);
-}
-// 식당리스트에 이미 있는 전화번호 (기본 목록 + 공용으로 고치거나 등록한 것)
-let _rlKnown = null;
-async function rlKnown(){
-  if (!_rlKnown) {
-    const r = await fetch('restaurant.html?_cb=' + Date.now()); if (!r.ok) throw new Error('list');
-    const h = await r.text(), box = h.match(/id="tels">(\[[^<]*\])</), set = new Set();
-    if (box) JSON.parse(box[1]).forEach(x => set.add(x));   // 잠긴 식당리스트: 전화번호 지문(해시)만 들어 있음
-    else for (const m of h.matchAll(/"tel":\s*"([^"]*)"/g)) rlTels(m[1]).forEach(t => set.add(t.d));
-    if (set.size < 100) throw new Error('list');   // 목록을 못 읽었으면 중복 등록하지 않게 멈춤
-    const fp = async d => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rl:' + d)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
-    _rlKnown = async d => set.has(box ? await fp(d) : d);
-  }
-  return _rlKnown;
-}
-async function rlSend(data){
-  try {
-    const all = rlCollect(data); if (!all.length) return;
-    const known = await rlKnown(); await ipInit();
-    const user = await ipCurUser(), F = ipFb.f, ref = F.doc(ipFb.db, 'shared', 'state');
-    let S = {}; try { const snap = await F.getDoc(ref); if (snap.exists()) S = snap.data(); } catch (e) {}   // 볼 권한이 없으면 빈 목록으로(겹치는 것은 관리자가 받을 때 걸러짐)
-    const has = new Set(Object.keys(S.auto || {})); for (const r of all) if (await known(r.d)) has.add(r.d);
-    [S.added, S.edit].forEach(o => Object.values(o || {}).forEach(v => rlTels(v && v.tel).forEach(t => has.add(t.d))));
-    const fresh = all.filter(r => !has.has(r.d)), list = fresh.filter(r => r.name), bad = fresh.length - list.length;
-    if (!fresh.length) return;
-    const mine = localStorage.getItem('ilgabang-synced') === '1';   // 식당리스트에 관리자로 로그인했던 기기
-    if (!user) { if (mine) showToast('새 식당을 식당리스트에 못 올렸어요. 식당리스트 맨 아래에서 관리자 로그인 후 다시 저장해 주세요.', 'error'); return; }
-    if (list.length) {
-      const n = new Date(), z = v => String(v).padStart(2, '0'), day = `${n.getFullYear()}-${z(n.getMonth() + 1)}-${z(n.getDate())}`;
-      const rec = r => ({ name: r.name, region: r.region, area: '', near: '', tel: r.tel, addr: r.addr, menu: r.menu, price: r.price, note: '', d: day });
-      const added = {}, auto = {};
-      list.forEach((r, i) => { added['n' + (n.getTime() + i)] = rec(r); auto[r.d] = 1; });
-      const names = list.map(r => r.name).join(', ');
-      try {
-        await F.setDoc(ref, { added, auto }, { merge: true });
-        showToast(`식당리스트에 새 식당 ${list.length}곳을 등록했어요: ${names}`, 'success');
-      } catch (e) {   // 관리자가 아니면 받은함으로
-        let ok = 0; for (const r of list) { try { await F.setDoc(F.doc(ipFb.db, 'restaurant_inbox', r.d), Object.assign(rec(r), { t: Date.now(), uid: user.uid })); ok++; } catch (e2) {} }
-        if (ok) showToast(`새 식당 ${ok}곳을 식당리스트로 보냈어요: ${names}`, 'success');
-        else if (mine) showToast('새 식당을 식당리스트에 못 올렸어요. 관리자 계정으로 로그인했는지 확인해 주세요.', 'error');
-      }
-    }
-    if (bad && mine) showToast(`이름을 알아보지 못해 등록하지 않은 전화번호 ${bad}개: ${fresh.filter(r => !r.name).map(r => r.tel).join(', ')}`, 'info');
-  } catch (e) { console.warn('식당리스트 등록 건너뜀:', e); }   // 실패해도 일정표 저장에는 영향 없음. 다음에 저장할 때 다시 시도
 }
 </script>
 </body>
