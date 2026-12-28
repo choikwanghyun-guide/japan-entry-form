@@ -208,7 +208,7 @@
           <div class="file-size" id="fileSize"></div>
         </div>
       </div>
-      <button type="button" id="toSendingbagBtn" onclick="sendToSendingbag()" style="margin-top:10px; background:rgba(132,204,22,0.14); color:#4d7c0f; border:1px solid rgba(132,204,22,0.55); border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;">🧳 이 명단으로 샌딩백 조편성 만들기 <span style="font-weight:400; font-size:11.5px;">(이름·방·예약번호만 넘어가요)</span></button>
+      <button type="button" id="toSendingbagBtn" onclick="sendToSendingbag()" style="margin-top:10px; background:rgba(132,204,22,0.14); color:#4d7c0f; border:1px solid rgba(132,204,22,0.55); border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;">이 명단으로 샌딩백 조편성 만들기 <span style="font-weight:400; font-size:11.5px;">(이름·방·예약번호만 넘어가요)</span></button>
     </div>
     <div id="uploadAlert"></div>
 
@@ -311,7 +311,7 @@
         </div>
         <input type="text" id="hotelName" class="form-input" placeholder="예: ホテルユニバーサルポート">
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
-          <button type="button" class="quick-fill" onclick="googleHotel('name')">🔍 구글에서 일본어 이름 찾기</button>
+          <button type="button" class="quick-fill" onclick="googleHotel('name')">구글에서 일본어 이름 찾기</button>
         </div>
         <div class="hotel-fontrow" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px;">
           <label class="form-label" style="margin-bottom:0; visibility:hidden;" aria-hidden="true">호텔명</label>
@@ -344,7 +344,7 @@
         <label class="form-label">일본 내 연락처</label>
         <input type="text" id="telNo" class="form-input" placeholder="예: 06-6465-1000">
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
-          <button type="button" class="quick-fill" onclick="googleHotel('tel')">🔍 구글에서 호텔 전화번호 찾기</button>
+          <button type="button" class="quick-fill" onclick="googleHotel('tel')">구글에서 호텔 전화번호 찾기</button>
         </div>
       </div>
       <div class="form-group">
@@ -851,7 +851,7 @@ function parseTxtRoster(text) {
   passengers = [];
   const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
   if (lines.length < 2) {
-    showAlert('uploadAlert', 'warning', '⚠️ 명부 내용이 비어있어요.');
+    showAlert('uploadAlert', 'warning', '명부 내용이 비어있어요.');
     return;
   }
 
@@ -873,7 +873,7 @@ function parseTxtRoster(text) {
   const cStay  = idx['stayDays'];      // 체류일수
 
   if (cEnln === undefined && cEnNm === undefined) {
-    showAlert('uploadAlert', 'warning', '⚠️ TXT 명부 형식을 인식하지 못했어요. (영문 이름 컬럼 없음)');
+    showAlert('uploadAlert', 'warning', 'TXT 명부 형식을 인식하지 못했어요. (영문 이름 컬럼 없음)');
     return;
   }
 
@@ -923,15 +923,15 @@ function parseTxtRoster(text) {
   }
 
   if (passengers.length === 0) {
-    showAlert('uploadAlert', 'warning', '⚠️ 승객 정보를 찾을 수 없어요. TXT 파일 내용을 확인해주세요.');
+    showAlert('uploadAlert', 'warning', '승객 정보를 찾을 수 없어요. TXT 파일 내용을 확인해주세요.');
     return;
   }
 
   travelData = null;
   renderPreview();
-  let msg = `✅ ${passengers.length}명의 승객 정보를 인식했어요!`;
+  let msg = `${passengers.length}명의 승객 정보를 인식했어요!`;
   if (skipped.length > 0) {
-    msg += `\n\n⚠️ 주의: 다음 ${skipped.length}명은 여권번호 형식 또는 주민번호 형식이 일반적이지 않습니다 (외국 여권 가능성). 확인 후 인쇄해주세요.`;
+    msg += `\n\n주의: 다음 ${skipped.length}명은 여권번호 형식 또는 주민번호 형식이 일반적이지 않습니다 (외국 여권 가능성). 확인 후 인쇄해주세요.`;
     skipped.forEach(s => {
       msg += `\n  • ${s.korName || '(이름 없음)'}${s.no ? ` (${s.no}번)` : ''}: ${s.reason}`;
     });
@@ -1084,6 +1084,70 @@ function detectColumns(rowCells) {
   return { isHeader: true, colMap };
 }
 
+// ── 모두투어 '예약대장' 전용 해독 ──
+// 한 칸에 영문명+주민번호+한글명이, '비고사항' 칸에 여권번호/만료일이 슬래시로 묶여 오는 특수 양식.
+// 반환: 헤더행 인덱스(>=0) 또는 못 찾으면 -1
+function detectModetour(rows) {
+  const lim = Math.min(rows.length, 15);
+  for (let i = 0; i < lim; i++) {
+    const r = rows[i] || [];
+    let hasCode = false, hasBigo = false, hasName = false;
+    for (let c = 0; c < r.length; c++) {
+      const v = String(r[c] == null ? '' : r[c]);
+      if (/상품코드/.test(v)) hasCode = true;
+      if (/비고/.test(v) && /여권/.test(v)) hasBigo = true;
+      if (/^\s*이름\s*$/.test(v)) hasName = true;
+    }
+    if (hasCode && hasBigo && hasName) return i;
+  }
+  return -1;
+}
+// 모두투어 상단 제목줄에서 공통정보(입국일자·항공편) 추출
+function modetourCommon(rows) {
+  const out = {};
+  const lim = Math.min(rows.length, 8);
+  for (let i = 0; i < lim; i++) {
+    const line = (rows[i] || []).map(function (c) { return String(c == null ? '' : c); }).join(' ');
+    if (/예약대장|항공편/.test(line)) {
+      const d = line.match(/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+      if (d && !out.arrivalDate) out.arrivalDate = d[1] + '-' + ('0' + d[2]).slice(-2) + '-' + ('0' + d[3]).slice(-2);
+      const f = line.match(/항공편\s*([A-Z]{2}\s?\d{2,4})/i);
+      if (f && !out.flightNo) out.flightNo = f[1].replace(/\s/g, '').toUpperCase();
+    }
+  }
+  return out;
+}
+// 모두투어 '이름' 칸 해독: "HUH/HANGWON.MR\n640312-1  (허행원)" → {eng, ssn, kor}
+function parseModetourName(cell) {
+  const raw = String(cell == null ? '' : cell);
+  let kor = '', ssn = '', eng = '';
+  const km = raw.match(/[(（]\s*([가-힣][가-힣·\s]*?)\s*[)）]/);
+  if (km) kor = km[1].replace(/\s/g, '');
+  const sm = raw.match(/(\d{6})\s*[-–]\s*([1-4])/);  // 주민번호 앞6+성별1
+  if (sm) ssn = sm[1] + '-' + sm[2];
+  // 영문명: 첫 줄, 줄바꿈 없으면 주민번호 앞까지
+  let head = raw.split(/\n/)[0];
+  if (sm && !/\n/.test(raw)) { const p = raw.indexOf(sm[0]); if (p > 0) head = raw.slice(0, p); }
+  eng = head.replace(/[(（][^)）]*[)）]/g, '')               // 괄호(한글) 제거
+           .replace(/\.\s*(MR|MRS|MS|MISS|MSTR|CHD|INF)\b\.?/ig, '')  // 경칭 제거
+           .trim();
+  return { eng: eng, ssn: ssn, kor: kor };
+}
+// 모두투어 '비고사항' 칸 해독: "미사용/ M62146595/ 2028-08-10/ 2018-08-10/ ..." → {passport, expiry}
+function parseModetourBigo(cell) {
+  const parts = String(cell == null ? '' : cell).split('/').map(function (s) { return s.trim(); });
+  let passport = '';
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    // 한국 여권: 영문1~2자 + 영숫자(최근 번호는 M388T7561처럼 중간에 글자 섞임), 총 8~10자, 숫자 4개 이상
+    if (!passport && /^[A-Z]{1,2}[A-Z0-9]{6,8}$/i.test(p) && /\d{4,}/.test(p)) passport = p.toUpperCase();
+  }
+  const dates = parts.filter(function (p) { return /^\d{4}-\d{1,2}-\d{1,2}$/.test(p); });
+  let expiry = '';
+  if (dates.length) { dates.sort(); expiry = dates[dates.length - 1]; }  // 가장 늦은 날짜 = 만료일(발급일보다 뒤)
+  return { passport: passport, expiry: expiry };
+}
+
 // ── 승객 파싱 ──
 function parsePassengers(wb) {
   passengers = [];
@@ -1121,6 +1185,60 @@ function parsePassengers(wb) {
         rows.push(row);
       }
       console.log(`[parsePassengers] 직접 스캔 후 행 수: ${rows.length}`);
+    }
+
+    // ── 모두투어 '예약대장' 양식 먼저 시도 (기존 양식과 구조가 전혀 달라 전용 해독) ──
+    const _mtHeader = detectModetour(rows);
+    if (_mtHeader >= 0) {
+      const hdr = rows[_mtHeader].map(function (c) { return String(c == null ? '' : c); });
+      let nameCol = -1, bigoCol = -1, noCol = -1;
+      for (let c = 0; c < hdr.length; c++) {
+        if (nameCol < 0 && /^\s*이름\s*$/.test(hdr[c])) nameCol = c;
+        if (bigoCol < 0 && /비고/.test(hdr[c]) && /여권/.test(hdr[c])) bigoCol = c;
+        if (noCol < 0 && /^\s*번호\s*$/.test(hdr[c])) noCol = c;
+      }
+      if (nameCol >= 0) {
+        for (let i = _mtHeader + 1; i < rows.length; i++) {
+          const row = rows[i] || [];
+          const nameCell = String(row[nameCol] == null ? '' : row[nameCol]).trim();
+          if (!nameCell) continue;
+          if (/^(합계|소계|total)/i.test(nameCell)) continue;
+          const nm = parseModetourName(nameCell);
+          const bg = bigoCol >= 0 ? parseModetourBigo(row[bigoCol]) : { passport: '', expiry: '' };
+          const parsedN = parseFullName(nm.eng, nm.kor);
+          const birth = parseBirth(nm.ssn);
+          const noVal = noCol >= 0 ? String(row[noCol] || '').trim() : '';
+          if (!bg.passport || !/[A-Z]/i.test(bg.passport)) skipped.push({ no: noVal, korName: nm.kor, reason: '여권번호 비어 있음' });
+          if (!nm.ssn) skipped.push({ no: noVal, korName: nm.kor, reason: '주민번호(생년월일) 비어 있음' });
+          if (!parsedN.last && !parsedN.first) skipped.push({ no: noVal, korName: nm.kor, reason: '영문 이름 비어 있음' });
+          if (parsedN.last || parsedN.first || bg.passport || nm.kor) {
+            passengers.push({
+              no: passengers.length + 1,
+              korName: nm.kor,
+              lastName: (parsedN.last || '').toUpperCase(),
+              firstName: (parsedN.first || '').toUpperCase(),
+              birthYear: birth.year, birthMonth: birth.month, birthDay: birth.day,
+              gender: inferGenderFromBirthRaw(nm.ssn),
+              passport: (bg.passport || '').toUpperCase(),
+              birthRaw: nm.ssn,
+              expiryRaw: bg.expiry,
+              expiryWarning: isExpiryWarning(bg.expiry),
+              occupation: getOccupation(birth.year, birth.month, birth.day),
+              ok: birth.year && birth.month && birth.day && bg.passport
+            });
+            found = true;
+          }
+        }
+        // 공통정보 자동 채움 (빈 칸만, 손님이 입력한 값은 보존)
+        const _mc = modetourCommon(rows);
+        try {
+          if (_mc.arrivalDate) { const el = document.getElementById('arrivalDate'); if (el && !el.value) el.value = _mc.arrivalDate; }
+          if (_mc.flightNo) { const el = document.getElementById('flightNo'); if (el && !el.value) el.value = _mc.flightNo; }
+        } catch (e) {}
+        __hdr = { sheet: sheetName, header: hdr, colMap: { modetour: true } };
+        if (found) break;
+        continue;
+      }
     }
 
     let headerRow = -1;
@@ -1350,7 +1468,7 @@ function parsePassengers(wb) {
   }
 
   headerHelpMsg = '';
-  if (__hdr && __hdr.colMap && passengers.length > 0) {
+  if (__hdr && __hdr.colMap && !__hdr.colMap.modetour && passengers.length > 0) {
     var _cm = __hdr.colMap, _miss = [];
     if (_cm.fullName === undefined && _cm.lastName === undefined)
       _miss.push("\u2022 \uc601\ubb38 \uc774\ub984\uc744 \ubabb \ucc3e\uc558\uc5b4\uc694 \u2192 \ud5e4\ub354\ub97c '\uc601\ubb38\uba85'(\uc608: HONG/GILDONG), \ub610\ub294 '\uc601\ubb38\uc131'+'\uc601\ubb38\uc774\ub984' \ub450 \uce78\uc73c\ub85c \ub9cc\ub4e4\uc5b4 \uc8fc\uc138\uc694.");
@@ -1362,7 +1480,7 @@ function parsePassengers(wb) {
   }
   renderPreview();
   if (_ymdAmbiguousUnresolved) {
-    showAlert('uploadAlert', 'warning', '⚠️ 생년월일 순서(월·일)를 판단할 수 없어 일부 생년월일을 등록하지 못했어요.\n\n이 명단은 날짜가 05/03/1980처럼 연도가 뒤에 있고, 모든 사람의 월·일이 12 이하라 어느 쪽이 월인지 일인지 알 수 없어요.\n\n👉 해결: 생년월일을 1980-05-03 (연도-월-일) 형식으로 바꿔서 다시 올려주세요.');
+    showAlert('uploadAlert', 'warning', '생년월일 순서(월·일)를 판단할 수 없어 일부 생년월일을 등록하지 못했어요.\n\n이 명단은 날짜가 05/03/1980처럼 연도가 뒤에 있고, 모든 사람의 월·일이 12 이하라 어느 쪽이 월인지 일인지 알 수 없어요.\n\n해결: 생년월일을 1980-05-03 (연도-월-일) 형식으로 바꿔서 다시 올려주세요.');
   }
   try { if (typeof window !== 'undefined' && typeof window.__autoReport === 'function') window.__autoReport({ info: __hdr, count: passengers.length }); } catch(e) {}
 
@@ -1736,7 +1854,7 @@ function renderPassengers() {
 
   if (passengers.length === 0) {
     document.getElementById('resultCard').style.display = 'none';
-    showAlert('uploadAlert', 'warning', '⚠️ 승객 정보를 찾을 수 없어요.\n\n📝 파일이 손상됐을 수 있어요. 다음을 시도해보세요:\n1) 엑셀에서 파일을 열고 → "다른 이름으로 저장" → .xlsx로 새로 저장\n2) 새로 저장한 파일을 업로드');
+    showAlert('uploadAlert', 'warning', '승객 정보를 찾을 수 없어요.\n\n파일이 손상됐을 수 있어요. 다음을 시도해보세요:\n1) 엑셀에서 파일을 열고 → "다른 이름으로 저장" → .xlsx로 새로 저장\n2) 새로 저장한 파일을 업로드');
     return;
   }
 
@@ -1753,7 +1871,7 @@ function renderPassengers() {
     const rowStyle = p.expiryWarning ? 'color:#f74f4f;font-weight:500;' : '';
 
     if (!okBirth)        warns.push(`${p.no}번 ${p.korName || p.lastName}: 생년월일 확인 필요 (원본: ${p.birthRaw})`);
-    if (p.expiryWarning) warns.push(`${p.no}번 ${p.korName || p.lastName}: ⚠️ 여권 만료 6개월 이내!`);
+    if (p.expiryWarning) warns.push(`${p.no}번 ${p.korName || p.lastName}: 여권 만료 6개월 이내!`);
 
     tr.innerHTML = `
       <td style="${rowStyle}">${p.no}</td>
@@ -1771,12 +1889,12 @@ function renderPassengers() {
   });
 
   if (warns.length > 0) {
-    showAlert('analysisAlert', 'warning', '⚠️ 일부 항목을 확인해주세요:\n' + warns.map(w => '• ' + w).join('\n'));
+    showAlert('analysisAlert', 'warning', '일부 항목을 확인해주세요:\n' + warns.map(w => '• ' + w).join('\n'));
   } else {
-    showAlert('analysisAlert', 'success', `✅ ${passengers.length}명의 승객 정보가 모두 정상적으로 분석됐어요!`);
+    showAlert('analysisAlert', 'success', `${passengers.length}명의 승객 정보가 모두 정상적으로 분석됐어요!`);
   }
 
-  showAlert('uploadAlert', 'success', `✅ ${passengers.length}명의 승객 정보를 인식했어요!`);
+  showAlert('uploadAlert', 'success', `${passengers.length}명의 승객 정보를 인식했어요!`);
 
 }
 
@@ -1985,7 +2103,7 @@ function loadItineraryCommon(input) {
     }
     if (!data || typeof data !== 'object' || !Array.isArray(data.days) ||
         (data._fileType && data._fileType !== 'guide-itinerary')) {
-      showAlert('itineraryAlert', 'error', '일정표 변환기에서 저장한 파일이 아니에요.\n👉 변환기에서 확정서를 변환한 뒤 "파일로 저장"으로 만든 파일을 올려주세요.');
+      showAlert('itineraryAlert', 'error', '일정표 변환기에서 저장한 파일이 아니에요.\n변환기에서 확정서를 변환한 뒤 "파일로 저장"으로 만든 파일을 올려주세요.');
       input.value = ''; return;
     }
     const filled = [], skipped = [];
@@ -2023,8 +2141,8 @@ function loadItineraryCommon(input) {
     if (!document.getElementById('telNo').value.trim()) skipped.push('일본 내 연락처');
 
     if (filled.length) {
-      let msg = '✅ 일정표에서 공통정보를 채웠어요:\n• ' + filled.join('\n• ');
-      if (skipped.length) msg += '\n\n📝 아래 항목은 일정표에 없어서 직접 입력해주세요:\n• ' + skipped.join('\n• ');
+      let msg = '일정표에서 공통정보를 채웠어요:\n• ' + filled.join('\n• ');
+      if (skipped.length) msg += '\n\n아래 항목은 일정표에 없어서 직접 입력해주세요:\n• ' + skipped.join('\n• ');
       showAlert('itineraryAlert', 'success', msg);
     } else {
       showAlert('itineraryAlert', 'warning', '일정표에서 채울 수 있는 공통정보를 찾지 못했어요. 파일 내용을 확인해주세요.');
@@ -2105,14 +2223,14 @@ function renderPreview() {
   const tbody = document.getElementById('passengersBody');
   tbody.innerHTML = '';
   if (passengers.length === 0) {
-    showAlert('uploadAlert', 'warning', '⚠️ 승객 정보를 찾을 수 없어요.\n\n📝 파일이 손상됐을 수 있어요. 엑셀에서 "다른 이름으로 저장"으로 새 파일 만든 후 업로드해주세요.');
+    showAlert('uploadAlert', 'warning', '승객 정보를 찾을 수 없어요.\n\n파일이 손상됐을 수 있어요. 엑셀에서 "다른 이름으로 저장"으로 새 파일 만든 후 업로드해주세요.');
     return;
   }
   document.getElementById('previewCard').style.display = 'block';
   document.getElementById('passengerCount').textContent = passengers.length + '명';
-  let _msg = `✅ ${passengers.length}명의 승객 정보를 인식했어요!`;
+  let _msg = `${passengers.length}명의 승객 정보를 인식했어요!`;
   if (skippedPassengers && skippedPassengers.length > 0) {
-    _msg += `\n\n⚠️ 주의: 다음 ${skippedPassengers.length}명은 여권번호 형식 또는 주민번호 형식이 일반적이지 않습니다 (외국 여권 가능성). 확인 후 인쇄해주세요.`;
+    _msg += `\n\n주의: 다음 ${skippedPassengers.length}명은 여권번호 형식 또는 주민번호 형식이 일반적이지 않습니다 (외국 여권 가능성). 확인 후 인쇄해주세요.`;
     skippedPassengers.forEach(s => {
       _msg += `\n  • ${s.korName || '(이름 없음)'}${s.no ? ` (${s.no}번)` : ''}: ${s.reason}`;
     });
@@ -2911,7 +3029,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1219_2136</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1228_1646</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
@@ -3128,11 +3246,11 @@ async function fixTripHotel(data) {
     var en = cands.find(function (x) { return /[A-Za-z]{3,}/.test(x) && !/[가-힣]/.test(x); });
     var best = jp || en || seg;
     nameEl.value = best;
-    msg = '🏨 첫날 호텔을 호텔 보관함에서 찾았어요: <b>' + escHtml(best) + '</b>'
-        + (jp ? '' : '<br>일본어 이름은 보관함에 없어서 영문으로 넣었어요. 일본어로 바꾸려면 호텔명 아래 🔍 버튼을 눌러 찾아 주세요.');
+    msg = '첫날 호텔을 호텔 보관함에서 찾았어요: <b>' + escHtml(best) + '</b>'
+        + (jp ? '' : '<br>일본어 이름은 보관함에 없어서 영문으로 넣었어요. 일본어로 바꾸려면 호텔명 아래 검색 버튼을 눌러 찾아 주세요.');
   } else {
     nameEl.value = seg;
-    msg = '🏨 첫날 호텔 <b>' + escHtml(seg) + '</b>은(는) 호텔 보관함에 없어요. 호텔명·연락처 아래 🔍 버튼으로 구글에서 일본어 이름과 전화번호를 찾아 넣어 주세요.';
+    msg = '첫날 호텔 <b>' + escHtml(seg) + '</b>은(는) 호텔 보관함에 없어요. 호텔명·연락처 아래 검색 버튼으로 구글에서 일본어 이름과 전화번호를 찾아 넣어 주세요.';
   }
   // 일본 내 연락처(호텔 전화) ← 1일차 호텔에 전화가 없으면 2일차 → 3일차 호텔 전화번호(보관함 기준)로 대체
   var tel = telFromHit(hit), telDay = tel ? 1 : 0;
@@ -3146,10 +3264,10 @@ async function fixTripHotel(data) {
   if (tel) {
     telEl.value = tel;
     msg += (telDay >= 2)
-      ? '<br>📞 첫날 호텔 전화번호가 없어서 <b>' + telDay + '일차 호텔</b> 전화번호(<b>' + escHtml(tel) + '</b>)를 일본 내 연락처로 넣었어요. 확인해 주세요.'
+      ? '<br>첫날 호텔 전화번호가 없어서 <b>' + telDay + '일차 호텔</b> 전화번호(<b>' + escHtml(tel) + '</b>)를 일본 내 연락처로 넣었어요. 확인해 주세요.'
       : ' · 전화 <b>' + escHtml(tel) + '</b>';
   } else {
-    msg += '<br>📞 호텔 전화번호를 보관함에서 찾지 못했어요. 연락처 아래 🔍 버튼으로 찾아 넣어 주세요.';
+    msg += '<br>호텔 전화번호를 보관함에서 찾지 못했어요. 연락처 아래 검색 버튼으로 찾아 넣어 주세요.';
   }
   var box = document.getElementById('itineraryAlert');
   if (box) {
@@ -3159,7 +3277,7 @@ async function fixTripHotel(data) {
   }
 }
 function escHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-// 호텔명·연락처 칸 아래 🔍 버튼: 구글 검색을 새 탭으로 열기 (자동 입력은 안 함)
+// 호텔명·연락처 칸 아래 검색 버튼: 구글 검색을 새 탭으로 열기 (자동 입력은 안 함)
 function googleHotel(kind) {
   var n = document.getElementById('hotelName').value.trim();
   if (!n) { alert('호텔명 칸에 호텔 이름을 먼저 넣어 주세요.'); return; }
