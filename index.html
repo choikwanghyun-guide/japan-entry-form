@@ -1067,6 +1067,18 @@ function detectColumns(rowCells) {
         if (colMap.birth === undefined && colMap.ssn !== undefined) {
           colMap.birth = colMap.ssn;
         }
+        // 여권번호 '전용 칸'이 아예 없는 양식 대비(예: '여권사본'만 있거나 번호가 '비고'에 섞인 경우):
+        // 값 기반 예비 탐지에 쓸 후보 칸(여권 관련·비고)만 모아둔다.
+        // 여권번호 칸이 제대로 잡힌 기존 양식들은 colMap.passport가 있으므로 이 블록 자체가 동작하지 않음(동작 변화 0).
+        if (colMap.passport === undefined) {
+          const _scanCols = [];
+          row.forEach(function (cell, idx) {
+            const h = String(cell == null ? '' : cell).replace(/[*※]/g, '').replace(/[(（][^)）]*[)）]/g, '').replace(/\s/g, '');
+            if (/여권/.test(h) && !/만료|만기|유효/.test(h)) _scanCols.push(idx);          // '여권사본' 등
+            else if (/^비고/.test(h) || /note|remark|참고/i.test(h)) _scanCols.push(idx);    // '비고' 류
+          });
+          if (_scanCols.length) colMap.passportScan = _scanCols;
+        }
 
         if (colMap.lastName !== undefined && colMap.firstName === undefined) {
           const headerCell = row[colMap.lastName];
@@ -1357,6 +1369,19 @@ function parsePassengers(wb) {
       if (colMap.passport  !== undefined) passport  = String(row[colMap.passport]  || '').trim();
       if (colMap.expiry    !== undefined) expiryRaw = String(row[colMap.expiry]    || '').trim();
       if (colMap.gender    !== undefined) gender    = String(row[colMap.gender]    || '').trim();
+
+      // ★ 여권번호 전용 칸이 없는 양식 복구: 후보 칸('여권사본'·'비고')에서 여권번호 '모양'의 값만 추출
+      //   (여권번호 칸이 있는 기존 양식은 colMap.passportScan 자체가 없어 이 블록이 돌지 않음 → 동작 변화 0)
+      //   (사진/파일명 등 여권번호 모양이 아니면 그냥 빈칸 유지 → 엉뚱한 값 들어갈 일 없음)
+      if (!passport && colMap.passportScan) {
+        for (let _s = 0; _s < colMap.passportScan.length && !passport; _s++) {
+          const _parts = String(row[colMap.passportScan[_s]] == null ? '' : row[colMap.passportScan[_s]]).split(/[\/,\s|.]+/);
+          for (let _p = 0; _p < _parts.length; _p++) {
+            const _cand = _parts[_p].trim();
+            if (/^[A-Z]{1,2}[A-Z0-9]{6,8}$/i.test(_cand) && /\d{4,}/.test(_cand)) { passport = _cand; break; }
+          }
+        }
+      }
 
       // ★ #VALUE! 오류 셀 복구: birthRaw가 비었으면 sheet 객체에서 직접 v값 읽기
       // (날짜 서식이 걸린 8자리 생년월일 숫자가 오류로 처리된 경우)
@@ -2960,6 +2985,9 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
       var _hasBirthRaw = _pl.some(function(p){ return p && p.birthRaw && String(p.birthRaw).trim(); });
       var _hasBirthVal = _pl.some(function(p){ return p && p.birthYear; });
       var _birthValFail = _birthColOK && _hasBirthRaw && !_hasBirthVal;
+      // 여권번호 전용 칸은 없지만 값으로 복구된 경우('여권사본'·'비고'에서 추출) → 실제로는 인식 성공이므로 오보 방지
+      var _hasPassportVal = _pl.some(function(p){ return p && p.passport && /[A-Z]/i.test(p.passport); });
+      if(_hasPassportVal){ if(hasName && __birthOK) keyOK = true; mapStr = mapStr.replace('여권번호=X','여권번호=O(값복구)'); }
       if(_birthValFail){ mapStr += ' / 생년월일 값파싱실패(형식 미지원)'; }
       var _nameSplitFail = _pl.some(function(p){ return p && p.lastName && String(p.lastName).indexOf('/')>=0; });
       if(_nameSplitFail){ mapStr += ' / 영문성명 분리실패(성칸에 성+이름)'; }
@@ -3029,7 +3057,7 @@ else document.addEventListener('DOMContentLoaded', () => { cleanInvalidOffsets()
 </script>
 
 <div style="text-align:center; padding:20px; margin-top:12px; color:var(--text3); font-size:12px; font-family:'Noto Sans KR', sans-serif; letter-spacing:0.5px;" class="no-print">
-  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1228_1834</span>
+  Created by Choi KwangHyun &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <span id="revStamp" style="color:var(--accent); font-family:monospace;">rev_2026_1229_0330</span>
 </div>
 
 <!-- ===== GA4 이벤트 추적 (기존 로직 비침투 방식) ===== -->
