@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>샌딩백 조편성</title>
-<!-- rev_2026_1212_1518 (KST) PDF 루밍: 영어 머리글(NAME·ROOM), 좌우로 나란한 표, 방 글자 없이 칸 선만 있는 양식 읽기 -->
+<title>샌딩백 및 네임택 라벨 만들기</title>
+<!-- rev_2026_1228_1652 (KST) 화면 정리: 안내 글·아이콘 삭제, 버튼·상태 글자 간결하게 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
@@ -32,7 +32,7 @@
   .lane { border:1px solid var(--line); border-radius:10px; padding:8px; margin-bottom:10px; background:#fbfbfa; }
   .lane.pool { border-style:dashed; background:#fff8e6; }
   .lane-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
-  .lane-head .handle { cursor:grab; color:var(--muted); font-size:18px; padding:0 4px; user-select:none; }
+  .lane-head .handle { cursor:grab; user-select:none; }
   .lane-head b { font-size:17px; }
   .lane-head .info { color:var(--muted); font-size:13px; flex:1; }
   .lane-head button { padding:4px 9px; font-size:13px; }
@@ -103,74 +103,61 @@
 </head>
 <body>
 <main>
-  <h1>🧳 샌딩백 조편성</h1>
+  <h1>샌딩백 및 네임택 라벨 만들기</h1>
 
   <!-- 1. 루밍리스트 엑셀 첨부 -->
   <section class="box">
-    <h2>① 루밍리스트 엑셀 올리기</h2>
+    <h2>루밍리스트</h2>
     <div class="file-row">
       <input type="file" id="roomFile" accept=".xlsx,.xls,.pdf">
       <label hidden><span id="sheetWord">시트</span> <select id="roomSheet"></select></label>
       <label hidden>방 칸 <select id="roomColSel"></select></label>
     </div>
-    <p class="hint">엑셀 또는 PDF. '성명(한글명·이름)'·'ROOM(룸번호·방번호·RM)' 칸(있으면 '예약번호' 칸도)을 찾아 <b>방마다 라벨 카드</b>를 만들어요. 한글이름만 씁니다(DR 등 한글 없는 줄은 빠짐).
-      파일은 어디에도 올라가지 않고 이 화면 안에서만 읽어요.</p>
     <div id="roomMsg"></div>
     <details style="margin-top:12px">
-      <summary>엑셀 없이 직접 붙여넣기</summary>
-      <textarea id="paste" style="margin-top:8px" placeholder="한 줄 = 라벨 1장&#10;김영수 이태진&#10;1조 김진국,이도한&#10;조경희님외2인"></textarea>
-      <p class="hint">한 줄에 라벨 1장. 줄 앞에 "1조"처럼 적으면 같은 조로 모여요(안 적으면 줄마다 새 조).</p>
+      <summary>직접 입력</summary>
+      <textarea id="paste" style="margin-top:8px" placeholder="김영수 이태진&#10;1조 김진국,이도한&#10;조경희님외2인"></textarea>
       <div class="btns">
-        <button id="btnApply">보드에 넣기</button>
-        <button id="btnSample">예시 넣어보기</button>
+        <button id="btnApply">적용</button>
+        <button id="btnSample">예시</button>
       </div>
     </details>
   </section>
 
   <!-- 2. 조 편성 보드 -->
   <section class="box">
-    <h2>② 조 편성 (끌어서 옮기기)</h2>
+    <h2>조 편성</h2>
     <div class="btns" style="margin-top:0">
-      <button id="byResv">예약번호·묶음마다 1조</button>
-      <button id="byRoom">방마다 1조</button>
-      <button id="toPool">전부 대기로</button>
+      <button id="byResv">예약번호별</button>
+      <button id="byRoom">방별</button>
+      <button id="toPool">전체 대기</button>
     </div>
-    <p class="hint">· <b>카드(라벨 1장)</b>를 끌어서 원하는 조에 넣으세요. 같은 조 카드는 모두 같은 "N조"로 찍혀요.<br>
-      · <b>이름</b>을 다른 카드 안에 놓으면 한 라벨로 합쳐져요(3~4명도 가능). <b>카드 바깥 빈 곳</b>에 놓으면 혼자 라벨로 빠져요.<br>
-      · 이름을 두 번 누르면 수정·삭제.<br>
-      · ⠿ 를 잡고 끌면 조 순서가 바뀌어요. 폰에선 살짝 길게 눌렀다 끌어주세요.</p>
     <div class="lane pool" style="margin-top:10px">
       <div class="lane-head"><b>대기</b><span class="info" id="poolInfo"></span></div>
       <div class="cards" id="pool"></div>
     </div>
     <div id="board"></div>
     <div class="btns"><button id="btnAddLane">+ 조 추가</button><button id="btnClear">전체 지우기</button></div>
-    <p class="hint">대기에 있는 카드는 라벨로 안 나가요.</p>
   </section>
 
   <!-- 3. 미리보기 + 다운로드 -->
   <section class="box">
-    <h2>③ 미리보기 (A열 → B열 순서)</h2>
-    <div class="mode-tabs"><button id="modeBag" class="on">🧳 샌딩백 라벨 (조별)</button><button id="modeTag">🏷 네임택 (한 명씩)</button></div>
+    <h2>미리보기</h2>
+    <div class="mode-tabs"><button id="modeBag" class="on">샌딩백</button><button id="modeTag">네임택</button></div>
     <div class="font-row">
       글자 크기 <button id="fsDown">−</button><input type="number" id="fontSize" min="15" max="80" value="35"><button id="fsUp">+</button> pt
       <label style="margin-left:8px"><input type="checkbox" id="fontBold" checked> 굵게</label>
     </div>
-    <p class="hint" style="margin:0 0 8px">· 글씨체: 빙그레체. 미리보기 글자 크기는 실제 엑셀과 같은 비율이에요. 빨간 테두리 = 칸을 넘침.<br>
-      · <b>칸을 눌러 글자를 바로 고칠 수 있어요.</b> (샌딩백은 조 줄까지: "1조 정은숙" 처럼) Enter로 줄바꿈. 다 지우면 자동 글자로 돌아가요.<br>
-      · 네임택은 보드의 사람을 조 순서대로 한 명씩 넣어요. 엑셀 내려받기는 '샌딩백'·'네임택' 시트를 한 파일에 같이 채워요.<br>
-      · <b>빈 칸</b>을 누르면 새로 입력할 수 있어요(보드 맨 끝에 새 조로 추가돼요).<br>
-      · 칸 오른쪽 위 <b>− 35 +</b> 로 <b>그 칸만</b> 글자 크기를 바꿀 수 있어요(3명 라벨이 넘칠 때). 파란 숫자 = 따로 정한 크기.</p>
     <div id="preview"></div>
     <div id="msg" class="msg"></div>
     <div class="dl">
       <label>날짜 <input type="date" id="date"></label>
       <button class="primary" id="btnDownload">엑셀 내려받기</button>
-      <button class="primary" id="btnPrint">🖨 바로 인쇄 (보고 있는 것)</button>
+      <button class="primary" id="btnPrint">인쇄</button>
     </div>
-    <p class="hint">바로 인쇄: 인쇄 창에서 <b>용지 A4 · 배율 100%(기본) · 머리글/바닥글 끄기</b>로 해주세요. 처음엔 한 장 시험 인쇄로 라벨 칸 위치를 확인하세요.</p>
+    <p class="hint">인쇄설정 : 용지 A4 · 배율 100%(기본) · 머리글/바닥글 끄기</p>
     <details style="margin-top:10px">
-      <summary>인쇄 칸 맞추기 (라벨지에 맞게, mm)</summary>
+      <summary>인쇄 위치 조정 (mm)</summary>
       <div class="pset">
         <label>위 여백 <input type="number" step="0.01" id="pTop"></label>
         <label>왼쪽 여백 <input type="number" step="0.01" id="pLeft"></label>
@@ -179,13 +166,11 @@
         <label>줄 사이 간격 <input type="number" step="0.01" id="pGy"></label>
         <label>열 사이 간격 <input type="number" step="0.01" id="pGx"></label>
       </div>
-      <p class="hint">· 아래 줄로 갈수록 글자가 <b>위로</b> 올라가면 → <b>칸 높이</b>를 키우세요 (흔한 14칸 라벨지는 38.1). 내려가면 줄이세요.<br>
-        · 전체가 위/아래로 같이 밀리면 → <b>위 여백</b>, 좌우로 밀리면 → <b>왼쪽 여백</b>. 값은 이 기기에 기억돼요. (바로 인쇄에만 적용, 엑셀 파일은 그대로)</p>
-      <label style="display:block;margin-top:8px;font-size:14px"><input type="checkbox" id="pBorder"> 칸 테두리도 인쇄 (라벨지와 위치 비교용)</label>
-      <div class="btns"><button id="pReset">엑셀 양식 값으로 되돌리기</button></div>
+      <label style="display:block;margin-top:8px;font-size:14px"><input type="checkbox" id="pBorder"> 칸 테두리 인쇄</label>
+      <div class="btns"><button id="pReset">기본값</button></div>
     </details>
   </section>
-  <footer>rev_2026_1218_0003</footer>
+  <footer>rev_2026_1228_1652</footer>
 </main>
 <!-- 인쇄할 때만 보이는 영역 (화면에선 숨김) -->
 <div id="printArea"></div>
@@ -208,7 +193,7 @@ function makeChip(name, meta) {
   s.className = 'chip'; s.textContent = name;
   s.dataset.meta = meta || '';   // 원래 방 정보 (혼자 빠질 때 카드에 다시 표시)
   s.ondblclick = () => {
-    const v = prompt('이름 수정 (비우면 삭제)', s.textContent);
+    const v = prompt('이름 수정', s.textContent);
     if (v === null) return;
     const card = s.closest('.lcard');
     if (v.trim()) s.textContent = v.trim(); else s.remove();
@@ -222,7 +207,7 @@ function makeChip(name, meta) {
 function makeCard(names, meta) {
   const c = document.createElement('div');
   c.className = 'lcard';
-  c.innerHTML = '<div class="chips"></div><div class="meta"></div><button class="x" title="라벨 삭제">✕</button>';
+  c.innerHTML = '<div class="chips"></div><div class="meta"></div><button class="x" title="삭제">×</button>';
   const chips = c.querySelector('.chips');
   names.forEach(n => chips.appendChild(makeChip(n, meta)));
   c.querySelector('.meta').textContent = meta || '';
@@ -250,10 +235,10 @@ function makeCardList(el) {
 function makeLane() {
   const l = document.createElement('div');
   l.className = 'lane';
-  l.innerHTML = `<div class="lane-head"><span class="handle" title="끌어서 조 순서 바꾸기">⠿</span><b class="title"></b>
+  l.innerHTML = `<div class="lane-head"><b class="title handle"></b>
     <span class="info"></span>
-    <select class="per" title="이 조 사람들을 라벨 한 장에 몇 명씩 넣을지"><option value="">라벨당 인원</option><option value="1">1명씩</option><option value="2">2명씩</option><option value="3">3명씩</option><option value="4">4명씩</option></select>
-    <button class="add">+ 빈 라벨</button><button class="del" title="조 삭제">✕</button></div>
+    <select class="per"><option value="">라벨당 인원</option><option value="1">1명씩</option><option value="2">2명씩</option><option value="3">3명씩</option><option value="4">4명씩</option></select>
+    <button class="add">+ 라벨</button><button class="del">삭제</button></div>
     <div class="cards"></div>`;
   const cards = l.querySelector('.cards');
   makeCardList(cards);
@@ -376,9 +361,9 @@ function render() {
     const full = cards.filter(c => c.querySelector('.chip'));
     const people = l.querySelectorAll('.chip').length;
     l.querySelector('.title').textContent = full.length ? (++n) + '조' : '(빈 조)';
-    l.querySelector('.info').textContent = `라벨 ${full.length}장 · ${people}명`;
+    l.querySelector('.info').textContent = `${full.length}장 · ${people}명`;
   });
-  $('poolInfo').textContent = `카드 ${pool.querySelectorAll('.lcard').length}장 (라벨로 안 나감)`;
+  $('poolInfo').textContent = `${pool.querySelectorAll('.lcard').length}장`;
 
   const labels = itemsFor(mode), K = KEY[mode];
   const pages = Math.max(1, Math.ceil(labels.length / PER_PAGE));
@@ -398,7 +383,7 @@ function render() {
         if (L.fs) { d.style.setProperty('--fs', L.fs); d.classList.add('own-fs'); }
         const ctl = document.createElement('div');
         ctl.className = 'fsctl';
-        ctl.innerHTML = `<button title="이 칸 글자 작게">−</button><span title="이 칸 글자 크기(pt)">${size}</span><button title="이 칸 글자 크게">+</button>`;
+        ctl.innerHTML = `<button>−</button><span>${size}</span><button>+</button>`;
         const setFs = v => {
           v = Math.min(80, Math.max(10, v));
           if (v === fontOpt().size) delete L.holder.dataset[K.fs]; else L.holder.dataset[K.fs] = v;
@@ -432,7 +417,7 @@ function render() {
     pv.appendChild(grid);
   }
   pv.querySelectorAll('.lbl').forEach(markOverflow);
-  $('msg').textContent = labels.length > PER_PAGE ? `${mode === 'bag' ? '라벨' : '네임택'} ${labels.length}장 → ${pages}페이지로 나눠 들어가요.` : '';
+  $('msg').textContent = labels.length > PER_PAGE ? `${labels.length}장 · ${pages}페이지` : '';
   $('btnDownload').disabled = $('btnPrint').disabled = !labels.length;
 }
 function markOverflow(d) { d.classList.toggle('over', d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1); }
@@ -485,7 +470,7 @@ const isSingle = room => /sgl|single|싱글|1인/i.test(room);
 
 // 엑셀 시트 → 방 카드. pick = 방 칸이 여러 개일 때 몇 번째 칸(0부터)
 function parseRoomSheet(ws, pick = 0) {
-  if (!ws || !ws['!ref']) return { error: '빈 시트예요.' };
+  if (!ws || !ws['!ref']) return { error: '빈 시트' };
   const R = XLSX.utils.decode_range(ws['!ref']);
   const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false, blankrows: true });
   const at = (r, c) => rows[r - R.s.r]?.[c - R.s.c];          // 실제 행/열 번호로 읽기
@@ -502,7 +487,7 @@ function parseRoomSheet(ws, pick = 0) {
     }
     if (n >= 0 && ms.length) { hr = r; nameC = n; roomCols = ms; resvC = v; }
   }
-  if (hr < 0) return { error: "이 시트에서 '성명'과 'ROOM(객실)' 머리글을 못 찾았어요. 다른 시트를 골라보세요." };
+  if (hr < 0) return { error: '성명·ROOM 칸 없음' };
   const roomC = roomCols[Math.min(pick, roomCols.length - 1)];
   const roomHead = String(at(hr, roomC) ?? '').trim();
 
@@ -569,7 +554,7 @@ function parsePdfItems(items) {
   // 이름 머리글: 한글(성명·한글명…)이 먼저, 없으면 영어 NAME. 표가 좌우로 나란하면 여러 개
   const korHead = items.filter(it => NAME_RE.test(norm(it.s)));
   const heads = korHead.length ? korHead.slice(0, 1) : items.filter(it => /^name$/i.test(norm(it.s)));
-  if (!heads.length) return { error: "이 페이지에서 '한글명(성명)·NAME' 머리글을 못 찾았어요." };
+  if (!heads.length) return { error: '이름 칸(성명·NAME) 없음' };
   if (korHead.length) heads.push(...korHead.slice(1).filter(h => Math.abs(cy(h) - cy(heads[0])) < 12));
   heads.sort((p, q) => cx(p) - cx(q));
 
@@ -588,7 +573,7 @@ function parsePdfItems(items) {
     people += r.people; anyRoom = anyRoom || r.hasRoom;
     out.push(...r.rooms);
   });
-  if (!people) return { error: '이 페이지에서 한글이름을 찾지 못했어요.' };
+  if (!people) return { error: '한글 이름 없음' };
   let n = 0;
   out.forEach(g => { if (g.byLine && !g.room) g.room = '방' + (++n); });   // 글자 없는 방은 순서대로 번호
   const res = { rooms: out, skipped: [], people, hasResv: false, roomCols: [], roomPick: 0 };
@@ -739,8 +724,8 @@ function autoGroup(mode) {
 }
 function hasBoard() { return board.querySelector('.chip') || pool.querySelector('.chip'); }
 function regroup(mode) {
-  if (!rooms.length) { alert('먼저 엑셀을 올리거나 명단을 붙여넣어 주세요.'); return; }
-  if (hasBoard() && !confirm('지금 보드를 지우고 다시 묶을까요?')) return;
+  if (!rooms.length) { alert('명단 없음'); return; }
+  if (hasBoard() && !confirm('현재 조 편성을 지우고 다시 묶기')) return;
   autoGroup(mode);
 }
 
@@ -808,7 +793,7 @@ async function readBorders(buf, sheetIdx) {
 }
 
 async function parseFallback(ws, sheetIdx) {
-  if (!ws || !ws['!ref']) return { error: '빈 시트예요.' };
+  if (!ws || !ws['!ref']) return { error: '빈 시트' };
   const R = XLSX.utils.decode_range(ws['!ref']);
   const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false, blankrows: true });
   const at = (r, c) => rows[r - R.s.r]?.[c - R.s.c];
@@ -827,7 +812,7 @@ async function parseFallback(ws, sheetIdx) {
       for (let r = R.s.r; r <= R.e.r; r++) if (/^[가-힣]{2,4}$/.test(norm(at(r, c))) && korOf(at(r, c))) n++;
       if (n > best) { best = n; nameC = c; }
     }
-    if (nameC < 0) return { error: '이 시트에서 한글이름 칸을 찾지 못했어요.' };
+    if (nameC < 0) return { error: '한글 이름 없음' };
     for (let r = R.s.r; r <= R.e.r; r++) if (/^[가-힣]{2,4}$/.test(norm(at(r, nameC))) && korOf(at(r, nameC))) { start = r; break; }
   }
 
@@ -844,7 +829,7 @@ async function parseFallback(ws, sheetIdx) {
     const kor = korOf(raw);
     if (kor) ppl.push({ r, kor, resv: resvC < 0 ? '' : String(at(r, resvC) ?? '').trim() }); else skipped.push(raw);
   }
-  if (!ppl.length) return { error: '이 시트에서 한글이름을 찾지 못했어요.' };
+  if (!ppl.length) return { error: '한글 이름 없음' };
 
   // 묶음 → 조. 라벨은 3명까지 1장, 4명 이상은 2명씩 (홀수면 마지막 3명)
   const chunk = list => {
@@ -922,7 +907,6 @@ async function loadRoomSheet() {
   if (!roomWb && !pdfPages) return;
   const i = +$('roomSheet').value || 0;
   const pick = +$('roomColSel').value || 0;
-  const name = pdfPages ? `${i + 1}페이지` : `"${roomWb.SheetNames[i]}" 시트`;
   let res = pdfPages ? parsePdfItems(pdfPages[i]) : parseRoomSheet(roomWb.Sheets[roomWb.SheetNames[i]], pick);
   if (res.error && !pdfPages) res = await parseFallback(roomWb.Sheets[roomWb.SheetNames[i]], i);   // 규칙에 없으면 굵은 선 → 이름
   // 방 칸이 여러 개(RM 1·2·3 = 밤마다 다른 배정)면 고르는 상자 보이기
@@ -932,17 +916,12 @@ async function loadRoomSheet() {
     cs.value = res.roomPick; cs.parentElement.hidden = false;
   } else cs.parentElement.hidden = true;
   if (res.error) { setRoomMsg(res.error); return; }
-  if (!res.rooms.length) { setRoomMsg('한글이름을 찾지 못했어요.'); return; }
+  if (!res.rooms.length) { setRoomMsg('한글 이름 없음'); return; }
   rooms = res.rooms;
   autoGroup(res.hasResv ? 'resv' : 'room');
-  let t = `${name}: ${res.people}명 → 라벨 카드 ${rooms.length}장. ` +
-          (res.how === 'group' ? "엑셀의 '조' 칸대로 묶었어요(4명 이상은 2명씩 라벨)."
-           : res.how === 'border' ? '방 칸이 없어서 표의 굵은 선 기준으로 묶었어요(4명 이상은 2명씩 라벨).'
-           : res.how === 'resv' ? '방 칸이 없어서 예약번호(코드)마다 1조로 묶었어요(4명 이상은 2명씩 라벨).'
-           : res.how === 'name' ? '방 칸도 굵은 선도 없어서 이름마다 1장씩 만들었어요.'
-           : res.hasResv ? '예약번호마다 1조로 묶어놨어요.' : '방마다 1조로 묶어놨어요.') + ' 끌어서 바꾸세요.';
-  if (res.roomCols.length > 1) t += `\n방 칸이 ${res.roomCols.length}개예요(밤마다 다른 배정). 지금은 "${res.roomCols[res.roomPick]}" 기준.`;
-  if (res.skipped.length) t += `\n빠진 줄(한글이름 없음): ${res.skipped.join(', ')}`;
+  const by = { group: '조 칸', border: '굵은 선', resv: '예약번호별', name: '이름별' }[res.how] || (res.hasResv ? '예약번호별' : '방별');
+  let t = `${res.people}명 · ${rooms.length}장 · ${by}`;
+  if (res.skipped.length) t += `\n제외 : ${res.skipped.join(', ')}`;
   setRoomMsg(t, true);
 }
 
@@ -954,7 +933,7 @@ $('roomFile').onchange = async e => {
     const buf = await f.arrayBuffer();
     if (isPdf) pdfPages = await readPdfPages(buf);
     else { roomWb = XLSX.read(buf, { type: 'array' }); roomBuf = buf; }
-  } catch (err) { setRoomMsg(isPdf ? 'PDF를 읽지 못했어요. (글자를 고를 수 있는 PDF여야 해요. 사진·스캔본은 안 돼요)' : '엑셀 파일을 읽지 못했어요.'); return; }
+  } catch (err) { setRoomMsg(isPdf ? 'PDF 읽기 실패 (스캔본 불가)' : '엑셀 읽기 실패'); return; }
   const list = isPdf ? pdfPages.map((_, k) => `${k + 1}페이지`) : roomWb.SheetNames;
   $('sheetWord').textContent = isPdf ? '페이지' : '시트';
   const sel = $('roomSheet');
@@ -973,7 +952,7 @@ $('roomColSel').onchange = loadRoomSheet;
   let hd = null;
   try { hd = JSON.parse(localStorage.getItem('sendingbagHandoff_v1') || 'null'); } catch (e) {}
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
-  if (!hd || !Array.isArray(hd.sheets) || !hd.sheets.length) { setRoomMsg('넘겨받은 명단이 없어요. 엑셀을 직접 올려 주세요.'); return; }
+  if (!hd || !Array.isArray(hd.sheets) || !hd.sheets.length) { setRoomMsg('넘겨받은 명단 없음'); return; }
   const wb = { SheetNames: [], Sheets: {} };
   hd.sheets.forEach((s, k) => {
     const ws = XLSX.utils.aoa_to_sheet(s.rows || []);
@@ -1011,7 +990,7 @@ function parseLine(line) {
 $('btnApply').onclick = () => {
   const rows = $('paste').value.split(/\r?\n/).map(parseLine).filter(Boolean);
   if (!rows.length) return;
-  if (hasBoard() && !confirm('지금 보드를 지우고 붙여넣은 명단으로 바꿀까요?')) return;
+  if (hasBoard() && !confirm('현재 조 편성을 지우고 새 명단 적용')) return;
   rooms = rows.map(r => ({ room: r.room, resv: '', names: r.names }));
   board.innerHTML = ''; pool.innerHTML = '';
   const lanes = new Map();
@@ -1033,7 +1012,7 @@ $('byRoom').onclick = () => regroup('room');
 $('toPool').onclick = () => regroup('pool');
 $('btnAddLane').onclick = () => { makeLane(); render(); };
 $('btnClear').onclick = () => {
-  if (!confirm('보드를 모두 지울까요?')) return;
+  if (!confirm('조 편성 전체 지우기')) return;
   board.innerHTML = ''; pool.innerHTML = ''; rooms = []; render();
 };
 
