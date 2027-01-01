@@ -1513,7 +1513,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_0805</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_0824</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2226,11 +2226,10 @@ function buildShareDayText(day, di) {
   let s = `\n━━ ${day.dayNo || (di + 1)}일차${dateStr ? ' · ' + dateStr : ''} ━━\n`;
   (day.items || []).forEach(it => {
     const t = _shareTime(it);
-    const name = String(it.place || it.desc || '').replace(/^[•]\s*/, '').trim();
-    const desc = String(it.desc || '').replace(/^[•]\s*/, '').trim();
-    const sub = String(it.note != null ? it.note : (it.meal || '')).trim();
-    const detail = (desc && desc !== name) ? desc : sub;
-    if (!name && !t) return;
+    // 화면 표와 동일하게: "장소" 칸 = desc, "내용" 칸 = note(또는 meal), "비고" = note2
+    const name = String(it.desc || it.place || '').replace(/^[•]\s*/, '').trim();
+    const detail = [it.note != null ? it.note : (it.meal || ''), it.note2 || ''].filter(Boolean).join(' · ').trim();
+    if (!name && !t && !detail) return;
     s += (t ? '⏰ ' + t + '  ' : '• ') + name + '\n';
     if (detail) s += '   ' + detail + '\n';
   });
@@ -2249,11 +2248,10 @@ function buildShareDayCardHtml(day, di) {
   let items = '';
   (day.items || []).forEach(it => {
     const t = _shareTime(it);
-    const name = String(it.place || it.desc || '').replace(/^[•]\s*/, '').trim();
-    const desc = String(it.desc || '').replace(/^[•]\s*/, '').trim();
-    const sub = String(it.note != null ? it.note : (it.meal || '')).trim();
-    const detail = (desc && desc !== name) ? desc : sub;
-    if (!name && !t) return;
+    // 화면 표와 동일하게: "장소" 칸 = desc, "내용" 칸 = note(또는 meal), "비고" = note2
+    const name = String(it.desc || it.place || '').replace(/^[•]\s*/, '').trim();
+    const detail = [it.note != null ? it.note : (it.meal || ''), it.note2 || ''].filter(Boolean).join(' · ').trim();
+    if (!name && !t && !detail) return;
     items += `<div style="display:flex;gap:8px;padding:7px 2px;border-top:1px solid #eee">
       <div style="flex:0 0 80px;color:${c};font-weight:700;font-size:13px;text-align:right;white-space:nowrap">${escapeHtmlItin(t)}</div>
       <div style="flex:1;font-size:14px;line-height:1.5;color:#222">${escapeHtmlItin(name)}${detail ? `<div style="font-size:12px;color:#777;margin-top:2px">${escapeHtmlItin(detail)}</div>` : ''}</div>
@@ -2886,7 +2884,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_0805)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_0824)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -3088,7 +3086,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_0805) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_0824) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
