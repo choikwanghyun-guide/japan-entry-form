@@ -1519,7 +1519,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_0926</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_0928</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2893,7 +2893,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_0926)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_0928)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -3095,7 +3095,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_0926) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_0928) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
@@ -5172,7 +5172,7 @@ function renderPreview() {
         <button class="day-move-btn" onclick="moveDay(${di},-1)" ${di===0?'disabled':''} title="이 날을 하루 앞으로 이동">▲</button>
         <button class="day-move-btn" onclick="moveDay(${di},1)" ${di===parsedData.days.length-1?'disabled':''} title="이 날을 하루 뒤로 이동">▼</button>
         <button class="day-copy-btn" onclick="duplicateDay(${di})" title="이 날 일정을 통째로 복사해 맨 뒤에 추가">이 날 복사</button>
-        <button class="day-food-btn" onclick="recommendFood(${di})" title="이 날 관광지 근처 식당 추천(일가방 식당 수첩)">🍴 근처 식당</button>
+        <button class="day-food-btn" onclick="recommendFood(${di})" title="이 날 관광지 근처 식당 추천(일가방 식당 수첩)">근처 식당</button>
         <button class="day-kakao-btn" onclick="openShareModal(${di})" title="이 날만 카카오톡으로 공유(글자/이미지)"><svg viewBox="0 0 48 48" width="14" height="14" style="vertical-align:-2px;margin-right:3px;flex:none"><rect width="48" height="48" rx="13" fill="#FEE500"/><ellipse cx="24" cy="21" rx="15" ry="11.5" fill="#381E1E"/><path d="M15 28 L12 37 L22 30 Z" fill="#381E1E"/></svg>카톡</button>
       </div>
       <table class="sched-table">
