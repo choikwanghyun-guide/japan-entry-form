@@ -1526,7 +1526,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_1235</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_1334</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2933,7 +2933,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_1235)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_1334)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -3135,7 +3135,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_1235) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_1334) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
@@ -4938,6 +4938,7 @@ const PLACE_ALIASES = [
  {canon:'겐로쿠엔', city:'가나자와', names:['겐로쿠엔','겐로쿠원','兼六園']},
  {canon:'오사카성', city:'오사카', names:['오사카성','오사카죠','大阪城']},
  {canon:'도톤보리', city:'오사카', names:['도톤보리','道頓堀']},
+ {canon:'난바', city:'오사카', names:['난바','なんば','難波','ocat','난바파크스','난바시티','닛폰바시','니혼바시']},
  {canon:'신사이바시', city:'오사카', names:['신사이바시','심사이바시','心斎橋']},
  {canon:'해유관', city:'오사카', names:['해유관','가이유칸','海遊館','덴포잔']},
  {canon:'USJ', city:'오사카', names:['usj','유니버설','유니버셜','유니버설스튜디오','유니버설스튜디오재팬','유니버셜스튜디오']},
@@ -5008,6 +5009,60 @@ function _restCity(r){
   for (const city in CITY_KEYS){ if (CITY_KEYS[city].some(k => hay.includes(String(k).toLowerCase()))) return city; }
   const g = _canonOf(r.near); return g ? g.city : '';
 }
+// ── 권역(동네) 판정: 좌표가 없어 '근처 동선'을 동네 단위로 근사 ──
+// 같은 도시 안에서도 붙어있는 관광지끼리 같은 권역으로 묶음. canon(대표관광지) → 권역키.
+const CANON_ZONE = {
+  '도톤보리':'오사카·미나미','신사이바시':'오사카·미나미','구로몬시장':'오사카·미나미','난바':'오사카·미나미',
+  '해유관':'오사카·베이','USJ':'오사카·베이',
+  '우메다':'오사카·기타','오사카성':'오사카·성','신세카이':'오사카·신세카이',
+  '청수사':'교토·히가시야마','기온':'교토·히가시야마','야사카신사':'교토·히가시야마',
+  '아라시야마':'교토·아라시야마','후시미이나리':'교토·남부',
+  '고베난킨마치':'고베·중심','고베하버랜드':'고베·중심',
+  '하카타역':'후쿠오카·하카타','캐널시티':'후쿠오카·하카타','텐진':'후쿠오카·텐진','후쿠오카타워':'후쿠오카·모모치',
+  '신주쿠':'도쿄·신주쿠','아사쿠사':'도쿄·아사쿠사',
+  '스스키노':'삿포로·중심','오도리공원':'삿포로·중심',
+  '동대사':'나라·공원','가스가타이샤':'나라·공원','나라공원':'나라·공원',
+};
+// near가 비어도 주소(구·동네 글자)로 권역 추정. 구 이름이 도시마다 겹쳐서 반드시 '그 도시'일 때만 적용.
+const CITY_ADDR_ZONE = {
+ '오사카':[
+   [/難波|なんば|namba|道頓堀|dotonbori|心斎橋|shinsaibashi|中央区|chuo|chūō|浪速区|naniwa|日本橋|nipponbashi/i,'오사카·미나미'],
+   [/港区|海遊館|天保山|tempozan|tenpozan/i,'오사카·베이'],
+   [/此花区|konohana|ユニバ|universal/i,'오사카·베이'],
+   [/北区|kita-?ku|梅田|umeda/i,'오사카·기타'],
+   [/天王寺|tennoji|tennōji|新世界|阿倍野|abeno/i,'오사카·신세카이'],
+ ],
+ '교토':[
+   [/東山|higashiyama|清水|kiyomizu|祇園|gion/i,'교토·히가시야마'],
+   [/嵐山|arashiyama|右京区/i,'교토·아라시야마'],
+   [/伏見|fushimi/i,'교토·남부'],
+ ],
+ '후쿠오카':[
+   [/博多|hakata/i,'후쿠오카·하카타'],
+   [/天神|tenjin|中央区/i,'후쿠오카·텐진'],
+ ],
+ '도쿄':[
+   [/新宿|shinjuku/i,'도쿄·신주쿠'],
+   [/浅草|asakusa|台東区|taito/i,'도쿄·아사쿠사'],
+ ],
+};
+function _zoneOfPlace(p){ const g=_canonOf(p); return g ? (CANON_ZONE[g.canon]||'') : ''; }
+// 주소 글자만으로 도시 판정 (area=행사명 오염 방지 / 中央区·北区가 도시마다 겹치는 문제 방지)
+function _cityOfAddr(addr){
+  const hay = String(addr||'').toLowerCase();
+  for (const city in CITY_KEYS){ if (CITY_KEYS[city].some(k => hay.includes(String(k).toLowerCase()))) return city; }
+  return '';
+}
+function _restZone(r){
+  const g=_canonOf(r.near);
+  if (g && CANON_ZONE[g.canon]) return CANON_ZONE[g.canon];
+  const rules = CITY_ADDR_ZONE[_cityOfAddr(r.addr)];   // 주소로 도시를 확정한 뒤에만 그 도시 구(区) 규칙 적용
+  if (rules){
+    const hay = String(r.addr||'');
+    for (const [re,z] of rules){ if (re.test(hay)) return z; }
+  }
+  return '';
+}
 function _dayPlaces(day){
   const out = [];
   (day.items||[]).forEach(it => {
@@ -5022,22 +5077,34 @@ function recommendFood(di){
     if (!rests.length){ alert('식당 데이터를 불러오지 못했어요. 인터넷 연결을 확인해주세요.'); return; }
     const day = parsedData.days[di];
     const places = _dayPlaces(day);
+    // 이 날 관광지 → 대표명·권역·도시 집합 (동선 판정 기준)
+    const dayCanon = new Set(), dayZone = new Set(), dayCity = new Set();
+    places.forEach(p => {
+      const g = _canonOf(p); if (g){ dayCanon.add(g.canon); if (g.city) dayCity.add(g.city); }
+      const z = _zoneOfPlace(p); if (z) dayZone.add(z);
+    });
     const scored = [];
     rests.forEach(r => {
-      const gR = _canonOf(r.near), cityR = _restCity(r);
+      const gR = _canonOf(r.near), cityR = _restCity(r), zoneR = _restZone(r);
       let best = 0, reason = '';
-      places.forEach(p => {
-        const gP = _canonOf(p); let sc=0, rs='';
-        if (gP && gR && gP.canon===gR.canon){ sc=100; rs=gP.canon+' 근처'; }
-        else {
-          const np=_norm(p), nn=_norm(r.near);
-          if (np && nn && (np.includes(nn)||nn.includes(np)) && Math.min(np.length,nn.length)>=2){ sc=85; rs=(r.near||p)+' 근처'; }
-          else if (gP && cityR && gP.city===cityR){ sc=55; rs=gP.city+' 지역'; }
+      // 1) 바로 그 관광지 근처
+      if (gR && dayCanon.has(gR.canon)){ best=100; reason=gR.canon+' 근처'; }
+      // 2) near 글자가 그 날 관광지명과 겹침
+      if (best<85){
+        const nn=_norm(r.near);
+        if (nn.length>=2){
+          for (const p of places){ const np=_norm(p);
+            if (np.length>=2 && (np.includes(nn)||nn.includes(np))){ best=85; reason=(r.near||p)+' 근처'; break; }
+          }
         }
-        if (sc>best){ best=sc; reason=rs; }
-      });
+      }
+      // 3) 같은 권역(동선상 붙어있는 동네)
+      if (best<75 && zoneR && dayZone.has(zoneR)){ best=75; reason=zoneR.split('·').pop()+' 권역'; }
+      // 4) 같은 도시 (그 외)
+      if (best<50 && cityR && dayCity.has(cityR)){ best=50; reason=cityR+' 지역'; }
       if (best>0) scored.push({r, sc:best, reason});
     });
+    // 근처 > 권역 > 도시 순, 동점이면 등록 최신순
     scored.sort((a,b)=> b.sc-a.sc || (b.r.n||0)-(a.r.n||0));
     window._foodList = scored.slice(0, 50);
     window._foodDay = di;
