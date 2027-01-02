@@ -957,6 +957,15 @@
     font-size: 13px; font-style: italic;
   }
 
+  /* 저장된 일정표 "더보기" 버튼 (5개씩 펼치기) */
+  .archive-more-btn {
+    width: 100%; margin-top: 10px; background: transparent;
+    border: 1px solid var(--border); color: var(--text2);
+    cursor: pointer; font-size: 13px; font-family: inherit; font-weight: 600;
+    padding: 11px; border-radius: 6px; transition: all 0.15s;
+  }
+  .archive-more-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.08); }
+
   /* 목록 정렬 버튼 (저장일순 / 가나다순) */
   .archive-sort-wrap { margin-top: 8px; display: flex; align-items: center; gap: 6px; }
   .archive-sort-label { color: var(--text3); font-size: 12px; margin-right: 2px; }
@@ -1386,7 +1395,7 @@
       <input type="text" id="infoMemo" placeholder="예: 특이사항·요청사항">
     </div>
     <div class="info-field full">
-      <label>세키와리 (席割り) <span style="color:var(--text3);font-weight:400;font-size:10px;">— 테이블 좌석 배치 (예: 2*1, 4*2, 3*1)</span></label>
+      <label>세키와리 (席割り)</label>
       <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;" id="sekiwariContainer">
         <div class="sekiwari-tag-area" id="sekiwariTags" style="
           flex:1; min-height:38px; min-width:120px;
@@ -1456,14 +1465,8 @@
     <button class="action-btn act-card" onclick="printCardItinerary()">
       <span class="act-label">카드형</span>
     </button>
-    <button class="action-btn act-image" onclick="captureItinerary()">
-      <span class="act-label">이미지</span>
-    </button>
     <button class="action-btn act-ment" onclick="copyGuideScriptPrompt(this)" title="관광지별 10분 가이드 멘트 명령어를 복사해요 (AI에 붙여넣기)">
       <span class="act-label">관광지 멘트</span>
-    </button>
-    <button class="action-btn act-kakao" onclick="openShareModal()" title="날짜별로 카카오톡에 공유 (글자/이미지)">
-      <span class="act-label">카톡 공유</span>
     </button>
   </div>
   <!-- 파일 저장/불러오기 (보조) -->
@@ -1519,7 +1522,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_0929</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_1218</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2269,22 +2272,19 @@ function buildShareDayCardHtml(day, di) {
     <div style="padding:4px 12px 10px">${items}</div>
   </div>`;
 }
-async function renderShareImage(sel) {
+// 하루(di) → 단일 이미지 Blob (휴대폰에서 잘 보이게 1단 구성, 여행 제목 포함해 한 장으로 자립)
+async function renderShareImageDay(di) {
   if (typeof ipPreloadAll === 'function') await ipPreloadAll();  // 첨부 사진 캐시 먼저 불러오기
-  const days = (sel === 'all') ? parsedData.days.map((d, i) => [d, i]) : [[parsedData.days[sel], sel]];
   const wrap = document.createElement('div');
   wrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:560px;background:#fff;padding:18px;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;';
   wrap.innerHTML = `<div style="text-align:center;font-size:20px;font-weight:800;color:#2e86de;margin-bottom:12px">${escapeHtmlItin(shareTripTitle())} 일정표</div>`
-    + days.map(([d, i]) => buildShareDayCardHtml(d, i)).join('');
+    + buildShareDayCardHtml(parsedData.days[di], di);
   document.body.appendChild(wrap);
   try {
     if (typeof ipEnsureDomLoaded === 'function') await ipEnsureDomLoaded();
     const canvas = await html2canvas(wrap, { backgroundColor: '#fff', scale: 2, useCORS: true, logging: false });
     return await new Promise(res => canvas.toBlob(res, 'image/png'));
   } finally { document.body.removeChild(wrap); }
-}
-function _shareLabel(sel) {
-  return (sel === 'all') ? '전체' : ((parsedData.days[sel].dayNo || (sel + 1)) + '일차');
 }
 // 휴대폰인지 판별 (휴대폰=공유시트에 카톡 나타남 / PC=카톡 미등록이라 복사 방식이 빠름)
 function _isMobileShare() {
@@ -2310,35 +2310,52 @@ async function doShareText() {
     fallbackCopyPrompt(text, () => { closeShareModal(); showToast('일정을 복사했어요! 카카오톡에 붙여넣기(Ctrl+V) 하세요.', 'success'); });
   }
 }
+// 한 날짜 → 파일로 저장(다운로드)
+function _downloadBlob(blob, fname) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = fname;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 async function doShareImage() {
   if (typeof html2canvas === 'undefined') { showToast('이미지 기능을 불러오는 중이에요. 잠시 후 다시 시도해주세요.', 'error'); return; }
-  showToast('이미지를 만드는 중...', 'info');
+  // "전체"면 날짜별로 한 장씩(5일치 한 장에 몰지 않음), 특정일이면 그 날 한 장
+  const idxs = (_shareSel === 'all') ? parsedData.days.map((d, i) => i) : [_shareSel];
+  showToast(idxs.length > 1 ? `이미지 ${idxs.length}장을 만드는 중...` : '이미지를 만드는 중...', 'info');
   try {
-    const blob = await renderShareImage(_shareSel);
-    const fname = (shareTripTitle() + '_' + _shareLabel(_shareSel)).replace(/[\\/:*?"<>|]/g, '_') + '.png';
-    // 휴대폰: 공유시트 → 카카오톡 선택
+    // 날짜별로 개별 이미지 생성
+    const imgs = [];
+    for (const di of idxs) {
+      const blob = await renderShareImageDay(di);
+      const label = (parsedData.days[di].dayNo || (di + 1)) + '일차';
+      const fname = (shareTripTitle() + '_' + label).replace(/[\\/:*?"<>|]/g, '_') + '.png';
+      imgs.push({ blob, fname });
+    }
+    // 휴대폰: 여러 장을 한 번에 공유시트로 → 카카오톡에서 여러 장 전송
     if (_isMobileShare() && navigator.canShare) {
-      const file = new File([blob], fname, { type: 'image/png' });
-      if (navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: shareTripTitle() }); closeShareModal(); return; }
+      const files = imgs.map(im => new File([im.blob], im.fname, { type: 'image/png' }));
+      if (navigator.canShare({ files })) {
+        try { await navigator.share({ files, title: shareTripTitle() }); closeShareModal(); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }
       }
     }
-    // PC: 이미지를 클립보드에 복사 → 카톡 대화창에 Ctrl+V 로 바로 붙여넣기
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      closeShareModal();
-      showToast('이미지를 복사했어요! 카카오톡 대화창에 붙여넣기(Ctrl+V) 하세요.', 'success');
-      return;
-    } catch (e) {
-      // 클립보드 이미지 복사 불가 → 파일로 저장
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = fname;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      closeShareModal();
-      showToast('이미지를 저장했어요. 카톡에서 사진으로 첨부하세요.', 'success');
+    // PC 한 장: 클립보드 복사 → 카톡에 Ctrl+V 로 바로 붙여넣기
+    if (imgs.length === 1) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': imgs[0].blob })]);
+        closeShareModal();
+        showToast('이미지를 복사했어요! 카카오톡 대화창에 붙여넣기(Ctrl+V) 하세요.', 'success');
+        return;
+      } catch (e) { _downloadBlob(imgs[0].blob, imgs[0].fname); closeShareModal();
+        showToast('이미지를 저장했어요. 카톡에서 사진으로 첨부하세요.', 'success'); return; }
     }
+    // PC 여러 장: 클립보드는 한 장만 담기므로 날짜별 파일로 각각 저장(다운로드)
+    for (const im of imgs) {
+      _downloadBlob(im.blob, im.fname);
+      await new Promise(r => setTimeout(r, 350));  // 연속 다운로드 차단 방지
+    }
+    closeShareModal();
+    showToast(`날짜별 이미지 ${imgs.length}장을 저장했어요. 카톡에서 사진으로 첨부하세요.`, 'success');
   } catch (err) {
     console.error('이미지 공유 오류:', err);
     showToast('이미지 만들기 실패: ' + err.message, 'error');
@@ -2511,17 +2528,26 @@ function filterArchive() {
   searchQuery = input.value.trim().toLowerCase();
   document.getElementById('searchClearBtn').classList.toggle('show', searchQuery.length > 0);
   if (searchQuery && archiveCollapsed) toggleArchiveCollapse();
+  archiveVisibleCount = ARCHIVE_PAGE;  // 검색하면 다시 5개부터
   renderArchive();
 }
 function clearSearch() {
   document.getElementById('archiveSearchInput').value = '';
   searchQuery = '';
   document.getElementById('searchClearBtn').classList.remove('show');
+  archiveVisibleCount = ARCHIVE_PAGE;  // 검색 지우면 다시 5개부터
   renderArchive();
 }
 
 // 목록 정렬 모드: 'date'(저장일 최신순) | 'name'(가나다순: 숫자→한글→영어)
 let archiveSortMode = 'date';
+// 저장된 일정표 목록: 처음 5개만 펼치고 "더보기"로 5개씩 더 보여주기
+const ARCHIVE_PAGE = 5;
+let archiveVisibleCount = ARCHIVE_PAGE;
+function showMoreArchive() {
+  archiveVisibleCount += ARCHIVE_PAGE;
+  renderArchive();
+}
 // 가나다순 정렬용: 제목 첫 글자로 그룹 순위 매기기 (숫자 0 → 한글 1 → 영어 2 → 기타 3)
 function archiveNameRank(title) {
   const c = String(title || '').trim().charAt(0);
@@ -2535,6 +2561,7 @@ function setArchiveSort(mode) {
   document.querySelectorAll('.archive-sort-btn').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-sort') === archiveSortMode);
   });
+  archiveVisibleCount = ARCHIVE_PAGE;  // 정렬 바꾸면 다시 5개부터
   renderArchive();
 }
 
@@ -2582,7 +2609,13 @@ function renderArchive() {
     return (b.savedAt || 0) - (a.savedAt || 0);
   });
 
-  contentEl.innerHTML = '<div class="archive-list-rows">' + filtered.map(item => {
+  // 처음 5개만 펼치고, 나머지는 "더보기(5개씩)"로 단계적으로 보여주기
+  const totalCount = filtered.length;
+  if (archiveVisibleCount > totalCount) archiveVisibleCount = Math.max(ARCHIVE_PAGE, totalCount);
+  const shown = filtered.slice(0, archiveVisibleCount);
+  const remaining = totalCount - shown.length;
+
+  contentEl.innerHTML = '<div class="archive-list-rows">' + shown.map(item => {
     const d = new Date(item.savedAt || Date.now());
     const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const dayCount = (item.data && Array.isArray(item.data.days)) ? item.data.days.length : 0;
@@ -2600,7 +2633,10 @@ function renderArchive() {
         <button class="archive-row-copy" onclick="event.stopPropagation(); duplicateItinerary('${item.id}')" title="복사본 만들기">복사</button>
         <button class="archive-row-delete" onclick="event.stopPropagation(); deleteFromArchive('${item.id}')" title="삭제">삭제</button>
       </div>`;
-  }).join('') + '</div>';
+  }).join('') + '</div>'
+    + (remaining > 0
+        ? `<button type="button" class="archive-more-btn" onclick="showMoreArchive()">더보기 (5개씩 · 남은 ${remaining}개)</button>`
+        : '');
 }
 
 function escapeHtmlItin(str) {
@@ -2893,7 +2929,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_0929)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_1218)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -3095,7 +3131,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_0929) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_1218) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
@@ -5173,7 +5209,7 @@ function renderPreview() {
         <button class="day-move-btn" onclick="moveDay(${di},1)" ${di===parsedData.days.length-1?'disabled':''} title="이 날을 하루 뒤로 이동">▼</button>
         <button class="day-copy-btn" onclick="duplicateDay(${di})" title="이 날 일정을 통째로 복사해 맨 뒤에 추가">이 날 복사</button>
         <button class="day-food-btn" onclick="recommendFood(${di})" title="이 날 관광지 근처 식당 추천(일가방 식당 수첩)">근처 식당</button>
-        <button class="day-kakao-btn" onclick="openShareModal(${di})" title="이 날만 카카오톡으로 공유(글자/이미지)"><svg viewBox="0 0 48 48" width="15" height="15" style="vertical-align:-3px;margin-right:3px;flex:none"><rect width="48" height="48" rx="14" fill="#FEE500"/><ellipse cx="24" cy="22" rx="17" ry="12.5" fill="#000"/><path d="M14 30 L10 40 L22 32 Z" fill="#000"/><text x="24" y="26" font-size="10.5" font-weight="900" text-anchor="middle" fill="#FEE500" font-family="Arial,Helvetica,sans-serif" letter-spacing="-0.5">TALK</text></svg>카톡</button>
+        <button class="day-kakao-btn" onclick="openShareModal(${di})" title="이 날만 카카오톡으로 공유(글자/이미지)"><svg viewBox="0 0 48 48" width="17" height="17" style="vertical-align:-4px;flex:none"><rect width="48" height="48" rx="14" fill="#FEE500"/><ellipse cx="24" cy="22" rx="17" ry="12.5" fill="#000"/><path d="M14 30 L10 40 L22 32 Z" fill="#000"/><text x="24" y="26" font-size="10.5" font-weight="900" text-anchor="middle" fill="#FEE500" font-family="Arial,Helvetica,sans-serif" letter-spacing="-0.5">TALK</text></svg></button>
       </div>
       <table class="sched-table">
         <thead>
