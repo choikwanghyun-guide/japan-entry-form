@@ -1526,7 +1526,7 @@
   <div id="weatherResult" class="weather-result"></div>
 </div>
 
-<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_1334</span></div>
+<div class="footer">Created by Choi KwangHyun · © 2026 · <span style="color:var(--accent);font-family:monospace;">rev_2027_0102_1352</span></div>
 
 <script>
 // ── 전역 상태 ──
@@ -2933,7 +2933,7 @@ function parseExcelConfirm(file) {
       const picked = pickEtravelSheet(wb, file.name);
       if (picked) rows = picked;
     } else if (format !== 'unknown' && wb.SheetNames.length > 1) {
-      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_1334)
+      // 다른 양식도 같은 양식 시트가 여러 개면(옛 견적서 + 새 확정서 등) 알맞은 시트를 고름 (rev_2027_0102_1352)
       const picked = pickLatestSheet(wb, file.name, format);
       if (picked) rows = picked;
     }
@@ -3135,7 +3135,7 @@ function parseTourPhone(rows) {
 // 상단: 단체명/인원/출발일 라벨 · 일정 헤더: 월 일 | 지 역 | 교 통 편 | 시 간 | 세 부 일 정 | 식 사
 // 이트레블 전용: 여러 확정서 시트 중 사용할 시트 선택
 // 우선순위 ① 파일명에 든 YYMMDD와 출발일이 일치하는 시트 ② 출발일이 가장 최신인 시트
-// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_1334) ──
+// ── 같은 양식 시트가 여러 개일 때 고르기 (rev_2027_0102_1352) ──
 // 예: 첫 시트는 작년 견적서(2026-04-20), 두 번째 시트가 진짜 확정서(2027-04-22)
 // ① 파일 이름의 날짜와 출발일이 같은 시트 → ② 없으면 출발일이 가장 늦은(최신) 시트
 function sheetStartDate(rows) {
@@ -5023,6 +5023,46 @@ const CANON_ZONE = {
   '스스키노':'삿포로·중심','오도리공원':'삿포로·중심',
   '동대사':'나라·공원','가스가타이샤':'나라·공원','나라공원':'나라·공원',
 };
+// 관광지·숙소 대표 좌표 [위도,경도] — 동선(A→B 길목) 계산용. 근사값이라 번지 단위 정밀도는 아님.
+const CANON_COORD = {
+  '동대사':[34.6889,135.8398],'가스가타이샤':[34.6815,135.8483],'나라공원':[34.685,135.843],'호류지':[34.6147,135.7341],
+  '청수사':[34.9949,135.7850],'후시미이나리':[34.9671,135.7727],'아라시야마':[35.0094,135.6737],'기온':[35.0037,135.7754],'야사카신사':[35.0036,135.7785],
+  '겐로쿠엔':[36.5620,136.6626],
+  '오사카성':[34.6873,135.5259],'도톤보리':[34.6687,135.5013],'난바':[34.6659,135.5016],'신사이바시':[34.6723,135.5007],
+  '해유관':[34.6545,135.4289],'USJ':[34.6654,135.4323],'신세카이':[34.6524,135.5063],'구로몬시장':[34.6654,135.5066],'우메다':[34.7025,135.4959],
+  '고베난킨마치':[34.6893,135.1880],'고베하버랜드':[34.6795,135.1786],
+  '다자이후텐만구':[33.5213,130.5349],'캐널시티':[33.5897,130.4114],'하카타역':[33.5899,130.4207],'후쿠오카타워':[33.5931,130.3517],'텐진':[33.5914,130.3989],
+  '야나가와':[33.1636,130.4066],'유후인':[33.2647,131.3550],'벳푸지옥':[33.4190,131.4840],'구마모토성':[32.8060,130.7060],'아소':[32.9300,131.1000],
+  '하우스텐보스':[33.0865,129.7917],'구주쿠시마':[33.1700,129.6800],'사쿠라지마':[31.5931,130.6574],
+  '오타루운하':[43.1991,140.9945],'스스키노':[43.0548,141.3536],'오도리공원':[43.0606,141.3469],'노보리베츠':[42.4900,141.1500],'시코츠호':[42.7510,141.3330],'하코다테':[41.7700,140.7250],'후라노비에이':[43.3416,142.3836],
+  '알펜루트':[36.5800,137.6000],'가와구치코':[35.5171,138.7560],
+  '신주쿠':[35.6896,139.7006],'아사쿠사':[35.7148,139.7967],'나리타신쇼지':[35.7863,140.3180],
+  '나고야':[35.1709,136.8816],'센트레아':[34.8584,136.8048],'다카마츠':[34.3400,134.0500],'마쓰야마':[33.8400,132.7700],'우치코':[33.5358,132.6539],'이마바리':[34.0663,132.9976],
+  '닛코':[36.7580,139.5990],'오키나와':[26.2124,127.6809],'쓰시마':[34.2039,129.2876],
+};
+// ── 동선(코리더) 계산: 두 지점 A→B 사이 '통로'에 든 식당 골라내기 (좌표 기반, 키 불필요) ──
+function _hav(a,b){ // [lat,lng] 두 점 거리(m)
+  const R=6371000, toR=Math.PI/180;
+  const dLat=(b[0]-a[0])*toR, dLon=(b[1]-a[1])*toR;
+  const la1=a[0]*toR, la2=b[0]*toR;
+  const h=Math.sin(dLat/2)**2 + Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+// 점 P가 선분 A-B '사이'에 있고(투영 t 0~1) 선에서 수직거리(m). 사이 아니면 null.
+function _corridorDist(P,A,B){
+  // 위경도를 평면근사(미터): x=경도차*cos(위도), y=위도차
+  const toM=111320, latR=Math.cos((A[0]+B[0])/2*Math.PI/180);
+  const ax=0, ay=0;
+  const bx=(B[1]-A[1])*toM*latR, by=(B[0]-A[0])*toM;
+  const px=(P[1]-A[1])*toM*latR, py=(P[0]-A[0])*toM;
+  const len2=bx*bx+by*by; if(len2<1) return null;
+  const t=(px*bx+py*by)/len2;
+  if(t<0 || t>1) return null;            // 두 점 '사이'가 아님
+  const projx=ax+t*bx, projy=ay+t*by;
+  return Math.hypot(px-projx, py-projy);
+}
+function _placeCoord(p){ const g=_canonOf(p); return (g && CANON_COORD[g.canon]) ? CANON_COORD[g.canon] : null; }
+function _restCoord(r){ return (typeof r.lat==='number' && typeof r.lng==='number') ? [r.lat,r.lng] : null; }
 // near가 비어도 주소(구·동네 글자)로 권역 추정. 구 이름이 도시마다 겹쳐서 반드시 '그 도시'일 때만 적용.
 const CITY_ADDR_ZONE = {
  '오사카':[
@@ -5083,12 +5123,26 @@ function recommendFood(di){
       const g = _canonOf(p); if (g){ dayCanon.add(g.canon); if (g.city) dayCity.add(g.city); }
       const z = _zoneOfPlace(p); if (z) dayZone.add(z);
     });
+    // 이 날 이동 동선: 관광지·숙소 좌표를 방문 순서대로 이어 구간(leg) 만들기
+    const CORRIDOR_M = 1000;   // 동선에서 이 거리(m) 안이면 '길목 위'로 봄
+    const LEG_MAX_M  = 25000;  // 너무 먼 구간(도시간 이동)은 길목 계산 제외
+    const coords = []; places.forEach(p => { const c=_placeCoord(p); if (c) coords.push(c); });
+    const legs = [];
+    for (let k=0; k<coords.length-1; k++){ if (_hav(coords[k],coords[k+1])<=LEG_MAX_M) legs.push([coords[k],coords[k+1]]); }
     const scored = [];
     rests.forEach(r => {
       const gR = _canonOf(r.near), cityR = _restCity(r), zoneR = _restZone(r);
-      let best = 0, reason = '';
+      let best = 0, reason = '', cdist = Infinity;
       // 1) 바로 그 관광지 근처
       if (gR && dayCanon.has(gR.canon)){ best=100; reason=gR.canon+' 근처'; }
+      // 1.5) 동선(길목) 위 — 좌표가 있고 두 지점 사이 통로에 들면
+      if (best<90 && legs.length){
+        const rc=_restCoord(r);
+        if (rc){
+          for (const [A,B] of legs){ const dd=_corridorDist(rc,A,B); if (dd!=null && dd<cdist) cdist=dd; }
+          if (cdist<=CORRIDOR_M){ best=90; reason='동선 위'; }
+        }
+      }
       // 2) near 글자가 그 날 관광지명과 겹침
       if (best<85){
         const nn=_norm(r.near);
@@ -5102,10 +5156,10 @@ function recommendFood(di){
       if (best<75 && zoneR && dayZone.has(zoneR)){ best=75; reason=zoneR.split('·').pop()+' 권역'; }
       // 4) 같은 도시 (그 외)
       if (best<50 && cityR && dayCity.has(cityR)){ best=50; reason=cityR+' 지역'; }
-      if (best>0) scored.push({r, sc:best, reason});
+      if (best>0) scored.push({r, sc:best, reason, cdist});
     });
-    // 근처 > 권역 > 도시 순, 동점이면 등록 최신순
-    scored.sort((a,b)=> b.sc-a.sc || (b.r.n||0)-(a.r.n||0));
+    // 근처(100) > 동선(90) > near(85) > 권역(75) > 도시(50) 순. 동선끼리는 길에 가까운 순, 그 외 동점은 등록 최신순
+    scored.sort((a,b)=> b.sc-a.sc || (a.sc===90 ? (a.cdist-b.cdist) : ((b.r.n||0)-(a.r.n||0))) );
     window._foodList = scored.slice(0, 50);
     window._foodDay = di;
     showFoodModal(di, places, window._foodList);
